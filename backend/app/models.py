@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Any, List, Literal, Optional
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 AssetKind = Literal[
     "module",
@@ -243,17 +243,18 @@ def _as_topology_list(value: Any) -> Any:
     return [value]
 
 
-ItsAssetKind = Literal["module", "string", "string_box", "its", "tracker"]
+ItsAssetKind = Literal["module", "string", "string_box", "sectioning_box", "its", "tracker"]
 
 ITS_ASSET_KINDS: tuple[ItsAssetKind, ...] = (
     "module",
     "string",
     "string_box",
+    "sectioning_box",
     "its",
     "tracker",
 )
 
-ItsItemKind = Literal["table", "string_box", "its"]
+ItsItemKind = Literal["table", "string_box", "sectioning_box", "its", "node"]
 
 
 class ItsAssetSpec(BaseModel):
@@ -276,7 +277,7 @@ class ItsAssetSpec(BaseModel):
     modules_in_series: Optional[int] = None
     polarity_notes: str = ""
     module_spec_id: Optional[str] = None
-    # String box
+    # String / combiner / sectioning box
     inputs: Optional[int] = None
     fuse_rating_a: Optional[float] = None
     outgoing_cable: str = ""
@@ -305,6 +306,9 @@ class ItsPlacedItem(BaseModel):
     rows: int = Field(ge=1, default=4)
     tables_per_row: int = Field(ge=1, default=8)
     sort_order: int = 0
+    level_id: Optional[str] = None
+    max_inputs: Optional[int] = None
+    max_current_a: Optional[float] = None
 
 
 class ItsString(BaseModel):
@@ -313,11 +317,30 @@ class ItsString(BaseModel):
     table_id: Optional[str] = None
     spec_id: Optional[str] = None
     sort_order: int = 0
+    start_x: Optional[float] = None
+    start_y: Optional[float] = None
+    cable_length_m: Optional[float] = None
 
 
 class ItsAssignments(BaseModel):
+    """Connection table: parent_of is the source of truth (child id → parent id).
+
+    string_to_box / box_to_its are legacy mirrors so old .pvdes.json files still load
+    and remain writable for older readers.
+    """
+
+    parent_of: dict[str, str] = Field(default_factory=dict)
     string_to_box: dict[str, str] = Field(default_factory=dict)
     box_to_its: dict[str, str] = Field(default_factory=dict)
+
+    @model_validator(mode="after")
+    def migrate_legacy_maps(self) -> "ItsAssignments":
+        if self.parent_of:
+            return self
+        merged = {**self.string_to_box, **self.box_to_its}
+        if merged:
+            self.parent_of = dict(merged)
+        return self
 
 
 ItsHierarchyType = Literal["its", "string_box", "table", "string", "module"]
@@ -329,14 +352,28 @@ class ItsHierarchyLevel(BaseModel):
     order: int = 0
 
 
+class ItsElectricalLevel(BaseModel):
+    """One electrical grouping level. order 0 is the lowest (strings)."""
+
+    id: str
+    key: str
+    label: str
+    order: int = 0
+    enabled: bool = True
+    item_kind: Optional[str] = None
+    count: int = Field(ge=0, default=0)
+
+
 class ItsHierarchy(BaseModel):
     modules_per_string: int = Field(ge=1, default=28)
     strings_per_table: int = Field(ge=1, default=2)
     table_count: int = Field(ge=0, default=32)
     string_box_count: int = Field(ge=0, default=8)
+    sectioning_box_count: int = Field(ge=0, default=0)
     its_count: int = Field(ge=0, default=1)
     auto_assign: bool = True
     levels: list[ItsHierarchyLevel] = Field(default_factory=list)
+    electrical_levels: list[ItsElectricalLevel] = Field(default_factory=list)
 
 
 class ItsHierarchyMove(BaseModel):
@@ -382,6 +419,19 @@ class ItsWarning(BaseModel):
     code: str
     level: Literal["info", "warn", "fail"] = "warn"
     message: str
+    asset_id: Optional[str] = None
+    level_id: Optional[str] = None
+
+
+class ItsLevelSummary(BaseModel):
+    level_id: str
+    key: str
+    label: str
+    enabled: bool = True
+    instance_count: int = 0
+    assigned: int = 0
+    orphans: int = 0
+    overloaded: int = 0
 
 
 class ItsValidation(BaseModel):
@@ -394,7 +444,31 @@ class ItsValidation(BaseModel):
     orphan_strings: int = 0
     orphan_boxes: int = 0
     overloaded_boxes: int = 0
+    overloaded_current: int = 0
+    cycles: int = 0
+    missing_levels: int = 0
+    levels: list[ItsLevelSummary] = Field(default_factory=list)
     warnings: list[ItsWarning] = Field(default_factory=list)
+
+
+class ItsCapacityPatch(BaseModel):
+    id: str
+    max_inputs: Optional[int] = None
+    max_current_a: Optional[float] = None
+
+
+class ItsConnectionApply(BaseModel):
+    parent_of: dict[str, str] = Field(default_factory=dict)
+    capacities: list[ItsCapacityPatch] = Field(default_factory=list)
+    mode: Literal["replace", "merge"] = "replace"
+
+
+class ItsAutoAssignRequest(BaseModel):
+    level_id: Optional[str] = None
+
+
+class ItsElectricalLevelsPatch(BaseModel):
+    electrical_levels: list[ItsElectricalLevel]
 
 
 AppModule = Literal["layout_config", "its_design"]

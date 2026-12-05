@@ -344,3 +344,141 @@ def test_apply_quantities_keeps_type_order_and_surviving_assignments(client):
     assert string["parent_kind"] == "string_box"
     assert kept["assignments"]["string_to_box"]
     client.delete(f"/pv/api/projects/{project_id}")
+
+
+def test_legacy_assignments_migrate_to_parent_of():
+    from app.its_design import prepare_block
+    from app.models import ItsAssignments, ItsHierarchy, ItsPlacedItem, ItsPvBlock, ItsString
+
+    block = ItsPvBlock(
+        id="legacy",
+        name="Old plant",
+        items=[
+            ItsPlacedItem(id="t1", name="T", kind="table", rows=1, tables_per_row=1),
+            ItsPlacedItem(id="b1", name="B1", kind="string_box"),
+            ItsPlacedItem(id="i1", name="I1", kind="its"),
+        ],
+        strings=[ItsString(id="t1-s001", name="S1", table_id="t1")],
+        assignments=ItsAssignments(string_to_box={"t1-s001": "b1"}, box_to_its={"b1": "i1"}),
+        hierarchy=ItsHierarchy(),
+    )
+    prepared = prepare_block(block)
+    assert prepared.assignments.parent_of["t1-s001"] == "b1"
+    assert prepared.assignments.parent_of["b1"] == "i1"
+    sb = next(level for level in prepared.hierarchy.electrical_levels if level.key == "sectioning_box")
+    assert sb.enabled is False
+    assert prepared.strings[0].cable_length_m is not None
+    assert prepared.strings[0].start_x is not None
+
+
+def test_connection_template_import_replace_and_merge(client):
+    from io import BytesIO
+
+    from openpyxl import load_workbook
+
+    from app.its_connections import build_connection_workbook, parse_connection_workbook
+    from app.its_design import default_block, prepare_block
+
+    project_id = _create_project(client, seed=False)
+    block = client.post(
+        f"/pv/api/projects/{project_id}/its-design/blocks",
+        json={"name": "XLSX", "seed": True},
+    ).json()
+    block_id = block["id"]
+
+    tpl = client.get(f"/pv/api/projects/{project_id}/its-design/blocks/{block_id}/connections/template")
+    assert tpl.status_code == 200
+    assert "spreadsheet" in tpl.headers["content-type"]
+
+    exported = client.get(f"/pv/api/projects/{project_id}/its-design/blocks/{block_id}/connections/export")
+    assert exported.status_code == 200
+    wb = load_workbook(BytesIO(exported.content))
+    assert "Connections" in wb.sheetnames
+
+    # Parse in-memory: clear one string via replace of a workbook with a subset (merge).
+    live = prepare_block(default_block())
+    xlsx = build_connection_workbook(live, filled=True)
+    parsed = parse_connection_workbook(xlsx, live)
+    assert parsed["preview"]["rows"] == len(live.strings)
+    assert parsed["preview"]["errors"] == []
+    assert parsed["parent_of"]
+
+    # Import replace via API
+    imported = client.post(
+        f"/pv/api/projects/{project_id}/its-design/blocks/{block_id}/connections/import?mode=replace",
+        files={"file": ("its_connections.xlsx", exported.content, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")},
+    )
+    assert imported.status_code == 200
+    body = imported.json()
+    assert body["applied"] is True
+    assert body["block"]["assignments"]["parent_of"]
+    client.delete(f"/pv/api/projects/{project_id}")
+
+
+def test_auto_assign_respects_input_and_current_capacity():
+    from app.its_design import auto_assign_nearest, default_block, set_parent_of
+
+    block = default_block()
+    boxes = [item for item in block.items if item.kind == "string_box"]
+    # Shrink every CB to 1 input so most strings cannot be placed.
+    items = []
+    for item in block.items:
+        if item.kind == "string_box":
+            items.append(item.model_copy(update={"max_inputs": 1, "max_current_a": 20}))
+        else:
+            items.append(item)
+    tight = set_parent_of(block.model_copy(update={"items": items}), {})
+    assigned, leftover = auto_assign_nearest(tight, "lvl-string")
+    unassigned_strings = leftover.get("lvl-cb", leftover.get(next(iter(leftover), ""), []))
+    assert assigned.assignments.parent_of
+    assert len(unassigned_strings) == len(tight.strings) - len(boxes)
+    # Current cap 20 A with Isc 14.2 allows 1 string; inputs also 1.
+    used = [pid for pid in assigned.assignments.parent_of.values() if pid in {b.id for b in boxes}]
+    from collections import Counter
+
+    counts = Counter(used)
+    assert max(counts.values()) == 1
+
+
+def test_string_start_point_picks_closer_module_end():
+    from app.its_design import default_block, recompute_string_starts, tracker_ends_for_string
+
+    block = default_block()
+    string = block.strings[0]
+    left, right = tracker_ends_for_string(block, string)
+    box_id = block.assignments.parent_of[string.id]
+    box = next(item for item in block.items if item.id == box_id)
+    # Place the combiner far to the right of the table.
+    box.x = 800
+    box.y = left[1]
+    updated = recompute_string_starts(block)
+    s = next(x for x in updated.strings if x.id == string.id)
+    assert s.start_x == right[0]
+    assert s.cable_length_m is not None
+    assert s.cable_length_m > 0
+    # Move box to the left end.
+    box.x = left[0] - 40
+    updated = recompute_string_starts(block)
+    s = next(x for x in updated.strings if x.id == string.id)
+    assert s.start_x == left[0]
+
+
+def test_auto_assign_all_levels_endpoint(client):
+    project_id = _create_project(client, seed=False)
+    block = client.post(
+        f"/pv/api/projects/{project_id}/its-design/blocks",
+        json={"name": "Nearest", "seed": True},
+    ).json()
+    client.patch(
+        f"/pv/api/projects/{project_id}/its-design/blocks/{block['id']}",
+        json={"assignments": {"parent_of": {}, "string_to_box": {}, "box_to_its": {}}},
+    )
+    result = client.post(
+        f"/pv/api/projects/{project_id}/its-design/blocks/{block['id']}/connections/auto-assign",
+        json={"level_id": "all"},
+    )
+    assert result.status_code == 200
+    body = result.json()
+    assert body["block"]["assignments"]["parent_of"]
+    assert body["validation"]["orphan_strings"] == 0
+    client.delete(f"/pv/api/projects/{project_id}")

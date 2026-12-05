@@ -2,23 +2,39 @@ from __future__ import annotations
 
 from uuid import uuid4
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, File, HTTPException, Query, UploadFile
+from fastapi.responses import Response
 
+from app.its_connections import (
+    apply_parsed_connections,
+    build_connection_workbook,
+    connection_overlays,
+    connection_rows,
+    parse_connection_workbook,
+)
 from app.its_design import (
     HierarchyMoveError,
+    add_electrical_level,
+    apply_connection_table,
     apply_hierarchy,
+    auto_assign_nearest,
     default_block,
     empty_block,
     find_block,
     move_hierarchy_node,
+    prepare_block,
     replace_block,
+    set_electrical_levels,
     sync_strings_from_tables,
     validate_block,
 )
 from app.models import (
+    ItsAutoAssignRequest,
     ItsBlockCreate,
     ItsBlockPatch,
+    ItsConnectionApply,
     ItsDesign,
+    ItsElectricalLevelsPatch,
     ItsHierarchy,
     ItsHierarchyMove,
     ItsPvBlock,
@@ -27,6 +43,24 @@ from app.models import (
 from app import storage
 
 router = APIRouter(prefix="/api/projects", tags=["its-design"])
+
+
+def _xlsx_response(content: bytes, filename: str) -> Response:
+    return Response(
+        content=content,
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
+
+
+async def _read_xlsx(file: UploadFile) -> bytes:
+    filename = file.filename or "upload.xlsx"
+    if not filename.lower().endswith((".xlsx", ".xlsm")):
+        raise HTTPException(status_code=400, detail="Upload an .xlsx workbook.")
+    data = await file.read()
+    if not data:
+        raise HTTPException(status_code=400, detail="Empty file.")
+    return data
 
 
 def _require_project(project_id: str) -> Project:
@@ -42,7 +76,15 @@ def _require_block(project: Project, block_id: str) -> ItsPvBlock:
     block = find_block(project.its_design, block_id)
     if block is None:
         raise HTTPException(status_code=404, detail="ITS block not found")
-    return block
+    return prepare_block(block)
+
+
+def _save_block(project: Project, block: ItsPvBlock) -> ItsPvBlock:
+    project.its_design = replace_block(project.its_design, block)
+    saved = storage.save_project(project)
+    found = find_block(saved.its_design, block.id)
+    assert found is not None
+    return found
 
 
 @router.get("/{project_id}/its-design")
@@ -69,10 +111,7 @@ def create_its_block(project_id: str, body: ItsBlockCreate):
         block.id = str(uuid4())
     else:
         block = empty_block(str(uuid4()), name, body.notes)
-    project.its_design = replace_block(project.its_design, block)
-    saved = storage.save_project(project)
-    created = find_block(saved.its_design, block.id)
-    return created
+    return _save_block(project, block)
 
 
 @router.get("/{project_id}/its-design/blocks/{block_id}")
@@ -92,9 +131,7 @@ def patch_its_block(project_id: str, block_id: str, body: ItsBlockPatch):
         block = apply_hierarchy(block, body.hierarchy)
     else:
         block = sync_strings_from_tables(block)
-    project.its_design = replace_block(project.its_design, block)
-    saved = storage.save_project(project)
-    return find_block(saved.its_design, block_id)
+    return _save_block(project, block)
 
 
 @router.delete("/{project_id}/its-design/blocks/{block_id}", status_code=204)
@@ -111,9 +148,7 @@ def delete_its_block(project_id: str, block_id: str):
 def apply_its_hierarchy(project_id: str, block_id: str, body: ItsHierarchy):
     project = _require_project(project_id)
     block = apply_hierarchy(_require_block(project, block_id), body)
-    project.its_design = replace_block(project.its_design, block)
-    saved = storage.save_project(project)
-    applied = find_block(saved.its_design, block_id)
+    applied = _save_block(project, block)
     return {"block": applied, "validation": validate_block(applied)}
 
 
@@ -124,19 +159,39 @@ def move_its_hierarchy(project_id: str, block_id: str, body: ItsHierarchyMove):
         block = move_hierarchy_node(_require_block(project, block_id), body)
     except HierarchyMoveError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
-    project.its_design = replace_block(project.its_design, block)
-    saved = storage.save_project(project)
-    moved = find_block(saved.its_design, block_id)
+    moved = _save_block(project, block)
     return {"block": moved, "validation": validate_block(moved)}
+
+
+@router.put("/{project_id}/its-design/blocks/{block_id}/electrical-levels")
+def put_electrical_levels(project_id: str, block_id: str, body: ItsElectricalLevelsPatch):
+    project = _require_project(project_id)
+    try:
+        block = set_electrical_levels(_require_block(project, block_id), body.electrical_levels)
+    except HierarchyMoveError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    saved = _save_block(project, block)
+    return {"block": saved, "validation": validate_block(saved)}
+
+
+@router.post("/{project_id}/its-design/blocks/{block_id}/electrical-levels")
+def create_electrical_level(
+    project_id: str,
+    block_id: str,
+    label: str = Query(default="Custom level"),
+    after_id: str | None = Query(default=None),
+):
+    project = _require_project(project_id)
+    block = add_electrical_level(_require_block(project, block_id), label, after_id)
+    saved = _save_block(project, block)
+    return {"block": saved, "validation": validate_block(saved)}
 
 
 @router.post("/{project_id}/its-design/blocks/{block_id}/sync-strings")
 def sync_its_strings(project_id: str, block_id: str):
     project = _require_project(project_id)
     block = sync_strings_from_tables(_require_block(project, block_id))
-    project.its_design = replace_block(project.its_design, block)
-    saved = storage.save_project(project)
-    synced = find_block(saved.its_design, block_id)
+    synced = _save_block(project, block)
     return {"block": synced, "validation": validate_block(synced)}
 
 
@@ -144,3 +199,98 @@ def sync_its_strings(project_id: str, block_id: str):
 def validate_its_block(project_id: str, block_id: str):
     project = _require_project(project_id)
     return validate_block(_require_block(project, block_id))
+
+
+@router.get("/{project_id}/its-design/blocks/{block_id}/connections")
+def get_connections(project_id: str, block_id: str):
+    project = _require_project(project_id)
+    block = _require_block(project, block_id)
+    return {
+        "rows": connection_rows(block),
+        "overlays": connection_overlays(block),
+        "validation": validate_block(block),
+        "cable_metric": "manhattan",
+    }
+
+
+@router.post("/{project_id}/its-design/blocks/{block_id}/connections")
+def post_connections(project_id: str, block_id: str, body: ItsConnectionApply):
+    project = _require_project(project_id)
+    block = apply_connection_table(
+        _require_block(project, block_id),
+        body.parent_of,
+        mode=body.mode,
+        capacities=body.capacities,
+    )
+    saved = _save_block(project, block)
+    return {"block": saved, "validation": validate_block(saved)}
+
+
+@router.get("/{project_id}/its-design/blocks/{block_id}/connections/template")
+def download_connection_template(project_id: str, block_id: str):
+    project = _require_project(project_id)
+    block = _require_block(project, block_id)
+    return _xlsx_response(build_connection_workbook(block, filled=False), "its_connections_template.xlsx")
+
+
+@router.get("/{project_id}/its-design/blocks/{block_id}/connections/export")
+def export_connections(project_id: str, block_id: str):
+    project = _require_project(project_id)
+    block = _require_block(project, block_id)
+    return _xlsx_response(build_connection_workbook(block, filled=True), "its_connections.xlsx")
+
+
+@router.post("/{project_id}/its-design/blocks/{block_id}/connections/parse")
+async def parse_connections(project_id: str, block_id: str, file: UploadFile = File(...)):
+    project = _require_project(project_id)
+    block = _require_block(project, block_id)
+    data = await _read_xlsx(file)
+    try:
+        parsed = parse_connection_workbook(data, block)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return parsed
+
+
+@router.post("/{project_id}/its-design/blocks/{block_id}/connections/import")
+async def import_connections(
+    project_id: str,
+    block_id: str,
+    file: UploadFile = File(...),
+    mode: str = Query(default="replace"),
+):
+    if mode not in ("replace", "merge"):
+        raise HTTPException(status_code=400, detail="mode must be replace or merge")
+    project = _require_project(project_id)
+    block = _require_block(project, block_id)
+    data = await _read_xlsx(file)
+    try:
+        parsed = parse_connection_workbook(data, block)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    if parsed["preview"]["errors"]:
+        return {"applied": False, "preview": parsed["preview"], "block": block}
+    saved = _save_block(project, apply_parsed_connections(block, parsed, mode))
+    return {
+        "applied": True,
+        "mode": mode,
+        "preview": parsed["preview"],
+        "block": saved,
+        "validation": validate_block(saved),
+    }
+
+
+@router.post("/{project_id}/its-design/blocks/{block_id}/connections/auto-assign")
+def auto_assign_connections(project_id: str, block_id: str, body: ItsAutoAssignRequest | None = None):
+    project = _require_project(project_id)
+    level_id = body.level_id if body else None
+    block, unassigned = auto_assign_nearest(_require_block(project, block_id), level_id)
+    saved = _save_block(project, block)
+    leftover = sum(len(v) for v in unassigned.values())
+    return {
+        "block": saved,
+        "validation": validate_block(saved),
+        "unassigned": unassigned,
+        "unassigned_count": leftover,
+        "cable_metric": "manhattan",
+    }

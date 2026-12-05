@@ -3,9 +3,29 @@
 Utility-scale PV plant design tool. Choose a module first; each module has its own plants.
 
 - **Layout configuration** — independent plants for placing table fields, string boxes, and the ITS. Optional catalog / BT-MV / conceptual / plant layout live inside these plants.
-- **ITS Design** — independent plants for asset specs, conceptual type hierarchy, quantities, and strings → string box → ITS grouping.
+- **ITS Design** — independent plants for asset specs, a **configurable electrical hierarchy**, quantities, and a single **connection table** (Excel, in-place grid, or 2D canvas).
 
 Plants are tagged `module: layout_config | its_design` and do not share a home.
+
+### ITS Design workflow
+
+Pages: **Assets → Hierarchy → Quantities → Grouping** (connections).
+
+1. **Assets** — module, string, tracker, combiner box (CB), sectioning box (SB), and ITS/skid ratings (inputs, Isc, max current).
+2. **Hierarchy** — electrical levels for this plant. Add, skip, rename, and reorder. Default stack:
+   **String → Combiner box (CB) → Sectioning box (SB) → Inverter/transformer skid**.
+   Skipping a level jumps parent mapping to the next enabled level. Old plants without an SB keep that level skipped so String → CB → skid is preserved.
+3. **Quantities** — table geometry plus instance counts per enabled level. Apply creates the assets you will connect. Optional round-robin assign.
+4. **Grouping / connections** — one parent map (`assignments.parent_of`: child id → parent id) is the source of truth, editable three ways that stay in sync:
+   - **Excel** — download a `.xlsx` template generated from the current levels (one row per string, a column per level, optional capacity columns, cable length). Parse with preview/errors, then replace or merge. Export the live table the same way.
+   - **Table** — spreadsheet-like grid (paste from Excel, bulk fill) for parents and per-asset max inputs / max current.
+   - **Canvas** — click / shift-click / lasso strings (or a whole table), then click a CB to connect; same for CB→SB and SB→skid. Connection lines are colored by parent. Orphans and over-capacity assets are highlighted. **Auto-assign nearest** (one hop or all levels) is greedy by Euclidean distance and never exceeds max inputs or max current (current = module Isc × strings in the subtree). Anything that does not fit is reported.
+
+**String start point.** Each string starts at the module end of its tracker/table cell that is closest to its connected combiner box. The string-to-CB cable is drawn from that point. **Cable length is Manhattan (axis-aligned) in metres**: each tracker cell’s 22×12 px inner rectangle maps to that tracker’s `table_length_m` × `table_width_m` (defaults 64 m × 2.4 m). Lengths recompute when the connection or geometry changes, show in the grid, and are included in Excel export.
+
+**Validation** lists orphans, input/current overload, missing (empty enabled) levels, assignment cycles, and per-level counts.
+
+**Compatibility.** Existing `.pvdes.json` files still load. Legacy `string_to_box` / `box_to_its` maps are migrated into `parent_of` and kept as mirrors on save. The `/pv` base path and `X-Powerlearn-*` identity headers are unchanged.
 
 ## Run locally
 

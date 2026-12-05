@@ -16,7 +16,7 @@ const COPY: Record<
   },
   its_design: {
     title: "ITS Design plants",
-    blurb: "Independent plants for specs and electrical grouping. Not shared with layout plants.",
+    blurb: "Independent plants for specs, electrical levels, and connection grouping. Not shared with layout plants.",
     open: (id) => `/its/${id}/assets`,
     seedLabel: "Seed demo specs and grouping",
   },

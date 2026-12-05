@@ -7,6 +7,7 @@ from threading import Lock
 from typing import Optional
 from uuid import uuid4
 
+from app.its_design import prepare_design
 from app.models import AppModule, Project, ProjectSummary
 from app.seed import demo_its_project, demo_project, utc_now
 
@@ -77,10 +78,13 @@ def get_project(project_id: str) -> Optional[Project]:
         return None
     with _lock:
         data = json.loads(path.read_text(encoding="utf-8"))
-    return Project.model_validate(data)
+    project = Project.model_validate(data)
+    project.its_design = prepare_design(project.its_design)
+    return project
 
 
 def save_project(project: Project) -> Project:
+    project.its_design = prepare_design(project.its_design)
     project.updated_at = utc_now()
     with _lock:
         _ensure_dirs()

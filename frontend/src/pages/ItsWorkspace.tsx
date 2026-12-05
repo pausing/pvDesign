@@ -58,7 +58,7 @@ export function PvBlockWorkspace({ module }: { module: AppModule }) {
         <h1 className="text-2xl font-medium">{title}</h1>
         <p className="mt-2 text-muted">
           This plant has no PV block yet. Create one to{" "}
-          {module === "layout_config" ? "place equipment" : "edit specs and grouping"}.
+          {module === "layout_config" ? "place equipment" : "edit specs, levels, and connections"}.
         </p>
         <Card className="mt-6 space-y-3 p-4">
           <label className="flex flex-col gap-1 text-[12px] text-muted">

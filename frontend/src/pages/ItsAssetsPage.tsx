@@ -58,8 +58,8 @@ export function ItsAssetsPage() {
           <div>
             <h2 className="text-[15px] font-medium">Asset specs</h2>
             <p className="text-[12px] text-muted">
-              Define module, string, tracker, string box, and ITS ratings. Then set type order on
-              Hierarchy and counts on Quantities.
+              Define module, string, tracker, combiner, sectioning box, and ITS ratings. Then set
+              electrical levels on Hierarchy and counts on Quantities.
             </p>
           </div>
           <div className="flex items-center gap-2">
