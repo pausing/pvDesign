@@ -46,6 +46,10 @@ TABLE_INNER_W_PX = 22.0
 TABLE_INNER_H_PX = 12.0
 TABLE_PAD_PX = 3.0
 
+
+def grid_tracker_id(table_id: str, row: int, col: int) -> str:
+    return f"{table_id}:r{row}c{col}"
+
 LEVEL_KEY_STRING = "string"
 LEVEL_KEY_CB = "combiner_box"
 LEVEL_KEY_SB = "sectioning_box"
@@ -304,7 +308,11 @@ def tracker_geometry_bytes(block: ItsPvBlock) -> bytes:
         for item in sorted((i for i in block.items if i.kind == "table"), key=lambda i: i.id)
     ]
     geos = [tracker.model_dump(mode="json") for tracker in sorted(block.geo_trackers, key=lambda t: t.id)]
-    payload = {"tables": tables, "geo_trackers": geos}
+    poses = {
+        key: pose.model_dump(mode="json")
+        for key, pose in sorted((block.tracker_poses or {}).items())
+    }
+    payload = {"tables": tables, "geo_trackers": geos, "tracker_poses": poses}
     return json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
 
 
@@ -320,6 +328,7 @@ def lock_tracker_geometry(original: ItsPvBlock, proposed: ItsPvBlock) -> ItsPvBl
         update={
             "items": [*tables, *rest],
             "geo_trackers": [tracker.model_copy() for tracker in original.geo_trackers],
+            "tracker_poses": {k: v.model_copy() for k, v in (original.tracker_poses or {}).items()},
         }
     )
 
@@ -1125,6 +1134,12 @@ def tracker_ends_for_string(block: ItsPvBlock, string: ItsString) -> tuple[tuple
     left_x = table.x + TABLE_PAD_PX + col * TABLE_CELL_W_PX
     y = table.y + TABLE_PAD_PX + row * TABLE_CELL_H_PX + TABLE_INNER_H_PX / 2
     right_x = left_x + TABLE_INNER_W_PX
+    pose = (block.tracker_poses or {}).get(grid_tracker_id(table.id, row, col))
+    if pose is not None:
+        half = TABLE_INNER_W_PX / 2.0
+        rad = math.radians(pose.rotation_deg)
+        dx, dy = math.cos(rad) * half, math.sin(rad) * half
+        return (pose.x - dx, pose.y - dy), (pose.x + dx, pose.y + dy)
     return (left_x, y), (right_x, y)
 
 

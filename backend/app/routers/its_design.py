@@ -29,9 +29,20 @@ from app.its_design import (
     sync_strings_from_tables,
     validate_block,
 )
+from app.its_assets import (
+    apply_asset_patch,
+    apply_assets_workbook,
+    build_assets_workbook,
+    default_coord_space,
+    list_project_assets,
+    offset_assets,
+    parse_assets_workbook,
+)
 from app.its_optimize import optimize_block
 from app.its_trackers import assign_trackers, distribute_trackers
 from app.models import (
+    ItsAssetOffsetRequest,
+    ItsAssetPatch,
     ItsAutoAssignRequest,
     ItsDistributeRequest,
     ItsBlockCreate,
@@ -374,3 +385,103 @@ def optimize_connections(project_id: str, block_id: str, body: ItsOptimizeReques
         "validation": validate_block(proposed),
         "cable_metric": "manhattan",
     }
+
+
+@router.get("/{project_id}/assets")
+def get_plant_assets(project_id: str, block_id: str | None = Query(default=None)):
+    project = _require_project(project_id)
+    rows = list_project_assets(project, block_id=block_id)
+    return {
+        "coord_space": default_coord_space(project),
+        "crs": project.crs,
+        "count": len(rows),
+        "assets": rows,
+    }
+
+
+@router.get("/{project_id}/assets/export")
+def export_plant_assets(project_id: str, coord: str | None = Query(default=None)):
+    project = _require_project(project_id)
+    space = coord if coord in ("crs", "local") else None
+    return _xlsx_response(build_assets_workbook(project, coord_space=space), "plant_assets.xlsx")
+
+
+@router.post("/{project_id}/assets/parse")
+async def parse_plant_assets(
+    project_id: str,
+    file: UploadFile = File(...),
+    coord: str | None = Query(default=None),
+):
+    project = _require_project(project_id)
+    data = await _read_xlsx(file)
+    try:
+        parsed = parse_assets_workbook(
+            data, project, coord_space=coord if coord in ("crs", "local") else None
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return parsed["preview"]
+
+
+@router.post("/{project_id}/assets/import")
+async def import_plant_assets(
+    project_id: str,
+    file: UploadFile = File(...),
+    coord: str | None = Query(default=None),
+    update_existing: bool = Query(default=True),
+    create_new: bool = Query(default=True),
+    delete_missing: bool = Query(default=False),
+):
+    project = _require_project(project_id)
+    data = await _read_xlsx(file)
+    try:
+        parsed = parse_assets_workbook(
+            data, project, coord_space=coord if coord in ("crs", "local") else None
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    result = apply_assets_workbook(
+        project,
+        parsed,
+        update_existing=update_existing,
+        create_new=create_new,
+        delete_missing=delete_missing,
+    )
+    if not result["applied"]:
+        return {"applied": False, "preview": result["preview"], "project": project}
+    saved = storage.save_project(result["project"])
+    return {
+        "applied": True,
+        "preview": result["preview"],
+        "created_ids": result.get("created_ids", []),
+        "deleted_ids": result.get("deleted_ids", []),
+        "project": saved,
+        "validation": result.get("validation"),
+    }
+
+
+@router.patch("/{project_id}/assets/{asset_id}")
+def patch_plant_asset(project_id: str, asset_id: str, body: ItsAssetPatch):
+    project = _require_project(project_id)
+    data = body.model_dump(exclude_unset=True)
+    coord = data.pop("coord_space", None) or "local"
+    clear_parent = data.pop("clear_parent", False)
+    try:
+        apply_asset_patch(
+            project,
+            asset_id,
+            {**data, "clear_parent": clear_parent},
+            coord_space=coord,
+        )
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    saved = storage.save_project(project)
+    return {"project": saved, "assets": list_project_assets(saved)}
+
+
+@router.post("/{project_id}/assets/offset")
+def offset_plant_assets(project_id: str, body: ItsAssetOffsetRequest):
+    project = _require_project(project_id)
+    offset_assets(project, body.ids, body.dx, body.dy, coord_space=body.coord_space)
+    saved = storage.save_project(project)
+    return {"project": saved, "assets": list_project_assets(saved)}

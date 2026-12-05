@@ -3,6 +3,7 @@ import { AppChrome } from "./components/AppChrome";
 import { AppShell } from "./components/AppShell";
 import { ConceptualPage } from "./pages/ConceptualPage";
 import { ConfigPage } from "./pages/ConfigPage";
+import { ItsAssetListPage } from "./pages/ItsAssetListPage";
 import { ItsAssetsPage } from "./pages/ItsAssetsPage";
 import { ItsGroupingPage } from "./pages/ItsGroupingPage";
 import { ItsHierarchyPage } from "./pages/ItsHierarchyPage";
@@ -34,6 +35,7 @@ export default function App() {
           <Route path="/layout-config/:id" element={<AppShell module="layout_config" />}>
             <Route element={<LayoutConfigWorkspace />}>
               <Route index element={<ItsLayoutPage />} />
+              <Route path="asset-list" element={<ItsAssetListPage />} />
             </Route>
             <Route path="tools/config" element={<ConfigPage />} />
             <Route path="tools/conceptual" element={<ConceptualPage />} />
@@ -43,6 +45,7 @@ export default function App() {
             <Route element={<ItsWorkspace />}>
               <Route index element={<Navigate to="assets" replace />} />
               <Route path="assets" element={<ItsAssetsPage />} />
+              <Route path="asset-list" element={<ItsAssetListPage />} />
               <Route path="hierarchy" element={<ItsHierarchyPage />} />
               <Route path="quantities" element={<ItsQuantitiesPage />} />
               <Route path="grouping" element={<ItsGroupingPage />} />

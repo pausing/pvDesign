@@ -21,6 +21,7 @@ from app.its_design import (
     capacity_of,
     children_of,
     first_spec,
+    grid_tracker_id,
     items_of,
     lock_tracker_geometry,
     manhattan_m,
@@ -107,10 +108,6 @@ def _cluster_axis(values: list[float], gap: float) -> list[int]:
         labels[i] = cluster
         prev = values[i]
     return labels
-
-
-def grid_tracker_id(table_id: str, row: int, col: int) -> str:
-    return f"{table_id}:r{row}c{col}"
 
 
 def list_trackers(block: ItsPvBlock) -> list[TrackerUnit]:
@@ -232,7 +229,38 @@ def list_trackers(block: ItsPvBlock) -> list[TrackerUnit]:
         )
 
     units.sort(key=lambda t: (t.field_id, t.row, t.col, t.id))
-    return units
+    posed: list[TrackerUnit] = []
+    poses = block.tracker_poses or {}
+    for unit in units:
+        pose = poses.get(unit.id)
+        if pose is None or unit.geo:
+            posed.append(unit)
+            continue
+        w, h = unit.x1 - unit.x0, unit.y1 - unit.y0
+        cx, cy = pose.x, pose.y
+        dx, dy = cx - (unit.x0 + unit.x1) / 2.0, cy - (unit.y0 + unit.y1) / 2.0
+        posed.append(
+            TrackerUnit(
+                id=unit.id,
+                name=pose.name or unit.name,
+                field_id=unit.field_id,
+                row=unit.row,
+                col=unit.col,
+                string_ids=unit.string_ids,
+                left=(unit.left[0] + dx, unit.left[1] + dy),
+                right=(unit.right[0] + dx, unit.right[1] + dy),
+                x0=cx - w / 2.0,
+                y0=cy - h / 2.0,
+                x1=cx + w / 2.0,
+                y1=cy + h / 2.0,
+                sx=unit.sx,
+                sy=unit.sy,
+                current=unit.current,
+                rotation_deg=pose.rotation_deg,
+                geo=unit.geo,
+            )
+        )
+    return posed
 
 
 def tracker_by_id(block: ItsPvBlock, tracker_id: str) -> Optional[TrackerUnit]:

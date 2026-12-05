@@ -19,8 +19,10 @@ export function AppShell({ module }: { module: AppModule }) {
   const groupingActive = location.pathname.endsWith("/grouping");
   const quantitiesActive = location.pathname.endsWith("/quantities");
   const hierarchyActive = location.pathname.endsWith("/hierarchy");
-  const assetsActive = location.pathname.endsWith("/assets");
-  const canvasActive = module === "layout_config" && !location.pathname.includes("/tools/");
+  const assetsActive = location.pathname.endsWith("/assets") && !location.pathname.endsWith("/asset-list");
+  const assetListActive = location.pathname.endsWith("/asset-list");
+  const canvasActive =
+    module === "layout_config" && !location.pathname.includes("/tools/") && !location.pathname.endsWith("/asset-list");
   const toolActive = location.pathname.includes("/tools/");
 
   const exportProject = () => {
@@ -70,6 +72,18 @@ export function AppShell({ module }: { module: AppModule }) {
                 }
               >
                 Placement
+              </NavLink>
+              <NavLink
+                to="asset-list"
+                className={() =>
+                  `rounded-md px-3 py-1.5 text-[13px] ${
+                    assetListActive
+                      ? "bg-accent-dim text-accent"
+                      : "text-muted hover:bg-raised hover:text-text"
+                  }`
+                }
+              >
+                Assets list
               </NavLink>
               <select
                 className={`ml-1 text-[12px] ${toolActive ? "text-accent" : "text-muted"}`}
@@ -135,6 +149,18 @@ export function AppShell({ module }: { module: AppModule }) {
                 }
               >
                 Grouping
+              </NavLink>
+              <NavLink
+                to="asset-list"
+                className={() =>
+                  `rounded-md px-3 py-1.5 text-[13px] ${
+                    assetListActive
+                      ? "bg-accent-dim text-accent"
+                      : "text-muted hover:bg-raised hover:text-text"
+                  }`
+                }
+              >
+                Assets list
               </NavLink>
             </>
           )}

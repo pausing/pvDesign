@@ -86,6 +86,7 @@ export function newItsItem(kind: ItsItemKind, specId: string | null, name: strin
     rows: 4,
     tables_per_row: 8,
     sort_order: 0,
+    rotation_deg: 0,
   };
 }
 

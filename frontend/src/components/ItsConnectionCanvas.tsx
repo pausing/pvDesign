@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type MouseEvent, type WheelEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type MouseEvent, type WheelEvent } from "react";
 import { Button } from "./ui";
 import { GeoBoundary, GeoEquipment, GeoHud, GeoTrackers } from "./GeoCanvasLayer";
 import { firstSpec, itemsOf, specById, stringsForTable } from "../lib/itsDesign";
@@ -44,6 +44,8 @@ export function ItsConnectionCanvas({
   crs,
   busy,
   readOnly,
+  focusId,
+  onSelectionChange,
 }: {
   block: ItsPvBlock;
   onChange: (next: ItsPvBlock) => void;
@@ -54,6 +56,8 @@ export function ItsConnectionCanvas({
   crs?: PlantCrs | null;
   busy?: boolean;
   readOnly?: boolean;
+  focusId?: string | null;
+  onSelectionChange?: (ids: string[]) => void;
 }) {
   const svgRef = useRef<SVGSVGElement>(null);
   const [selection, setSelection] = useState<string[]>([]);
@@ -92,15 +96,40 @@ export function ItsConnectionCanvas({
 
   const toggleSelect = (ids: string[], additive: boolean) => {
     setSelection((prev) => {
-      if (!additive) return ids;
-      const set = new Set(prev);
-      ids.forEach((id) => {
-        if (set.has(id)) set.delete(id);
-        else set.add(id);
-      });
-      return [...set];
+      let next: string[];
+      if (!additive) next = ids;
+      else {
+        const set = new Set(prev);
+        ids.forEach((id) => {
+          if (set.has(id)) set.delete(id);
+          else set.add(id);
+        });
+        next = [...set];
+      }
+      return next;
     });
   };
+
+  useEffect(() => {
+    onSelectionChange?.(selection);
+  }, [selection, onSelectionChange]);
+
+  useEffect(() => {
+    if (!focusId) return;
+    toggleSelect([focusId], false);
+    const unit = byTracker.get(focusId);
+    const item = block.items.find((i) => i.id === focusId);
+    const x = unit ? (unit.x0 + unit.x1) / 2 : item?.x;
+    const y = unit ? (unit.y0 + unit.y1) / 2 : item?.y;
+    if (x == null || y == null) return;
+    const svg = svgRef.current;
+    if (!svg) return;
+    const rect = svg.getBoundingClientRect();
+    const z = view.zoom || 1;
+    if (geo) setView({ x: rect.width / 2 - z * x, y: rect.height / 2 + z * y, zoom: Math.max(z, 0.4) });
+    else setView({ x: rect.width / 2 - z * x, y: rect.height / 2 - z * y });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [focusId]);
 
   const hitsInRect = (x0: number, y0: number, x1: number, y1: number) => {
     const minX = Math.min(x0, x1);
@@ -174,7 +203,7 @@ export function ItsConnectionCanvas({
       setDrag({ kind: "lasso", x0: world.x, y0: world.y, x1: world.x, y1: world.y });
       return;
     }
-    if (!e.shiftKey) setSelection([]);
+    if (!e.shiftKey) toggleSelect([], false);
     setDrag({ kind: "pan", startX: e.clientX, startY: e.clientY, origX: view.x, origY: view.y });
   };
 
@@ -410,9 +439,9 @@ export function ItsConnectionCanvas({
                 }}
               />
             ) : null}
-            {overlays.map((line) => (
+            {overlays.map((line, i) => (
               <polyline
-                key={`${line.fromId}-${line.toId}`}
+                key={`${line.fromId}-${line.toId}-${i}`}
                 fill="none"
                 stroke={parentColor(line.parentId)}
                 strokeWidth={geo ? Math.max(0.25, 1.4 / view.zoom) : 1.4}

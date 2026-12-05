@@ -79,8 +79,9 @@ export function GeoEquipment({
 }) {
   const { w, h } = equipmentScreenSize(item.kind, zoom);
   const fs = 11 / zoom;
+  const rot = item.rotation_deg ?? 0;
   return (
-    <g transform={`translate(${item.x} ${item.y})`} className="cursor-pointer" onMouseDown={onMouseDown}>
+    <g transform={`translate(${item.x} ${item.y}) rotate(${rot})`} className="cursor-pointer" onMouseDown={onMouseDown}>
       <g transform="scale(1,-1)">
         <rect x={-w / 2} y={-h / 2} width={w} height={h} rx={4 / zoom} fill={fill} stroke={stroke} strokeWidth={(selected ? 2 : 1) / zoom} />
         <text x={-w / 2 + 4 / zoom} y={-2 / zoom} fill="#e8eaef" fontSize={fs}>

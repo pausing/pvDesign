@@ -166,7 +166,26 @@ export function listTrackers(block: ItsPvBlock): TrackerUnit[] {
     });
   }
 
-  return units.sort((a, b) => a.fieldId.localeCompare(b.fieldId) || a.row - b.row || a.col - b.col || a.id.localeCompare(b.id));
+  units.sort((a, b) => a.fieldId.localeCompare(b.fieldId) || a.row - b.row || a.col - b.col || a.id.localeCompare(b.id));
+  return units.map((unit) => {
+    const pose = block.tracker_poses?.[unit.id];
+    if (!pose || unit.geo) return unit;
+    const w = unit.x1 - unit.x0;
+    const h = unit.y1 - unit.y0;
+    const dx = pose.x - (unit.x0 + unit.x1) / 2;
+    const dy = pose.y - (unit.y0 + unit.y1) / 2;
+    return {
+      ...unit,
+      name: pose.name || unit.name,
+      left: { x: unit.left.x + dx, y: unit.left.y + dy },
+      right: { x: unit.right.x + dx, y: unit.right.y + dy },
+      x0: pose.x - w / 2,
+      y0: pose.y - h / 2,
+      x1: pose.x + w / 2,
+      y1: pose.y + h / 2,
+      rotationDeg: pose.rotation_deg ?? unit.rotationDeg,
+    };
+  });
 }
 
 export function trackerCb(block: ItsPvBlock, unit: TrackerUnit): string | null {
