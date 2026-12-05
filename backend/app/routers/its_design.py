@@ -21,6 +21,7 @@ from app.its_design import (
     default_block,
     empty_block,
     find_block,
+    lock_tracker_geometry,
     move_hierarchy_node,
     prepare_block,
     replace_block,
@@ -29,8 +30,10 @@ from app.its_design import (
     validate_block,
 )
 from app.its_optimize import optimize_block
+from app.its_trackers import assign_trackers, distribute_trackers
 from app.models import (
     ItsAutoAssignRequest,
+    ItsDistributeRequest,
     ItsBlockCreate,
     ItsBlockPatch,
     ItsConnectionApply,
@@ -282,6 +285,50 @@ async def import_connections(
     }
 
 
+@router.post("/{project_id}/its-design/blocks/{block_id}/connections/distribute")
+def distribute_connections(project_id: str, block_id: str, body: ItsDistributeRequest | None = None):
+    project = _require_project(project_id)
+    request = body or ItsDistributeRequest()
+    original = _require_block(project, block_id)
+    block, report = distribute_trackers(
+        original,
+        mode=request.mode,
+        scope=request.scope,
+        tracker_ids=request.tracker_ids,
+        field_id=request.field_id,
+        target=request.target,
+        cb_ids=request.cb_ids,
+    )
+    block = lock_tracker_geometry(original, block)
+    saved = _save_block(project, block) if request.apply else block
+    return {
+        "applied": request.apply,
+        "block": saved,
+        "validation": validate_block(saved),
+        "report": report,
+        "cable_metric": "manhattan",
+    }
+
+
+@router.post("/{project_id}/its-design/blocks/{block_id}/connections/assign-trackers")
+def assign_tracker_connections(project_id: str, block_id: str, body: dict):
+    project = _require_project(project_id)
+    tracker_ids = list(body.get("tracker_ids") or [])
+    parent_id = body.get("parent_id")
+    allow_over = bool(body.get("allow_over"))
+    block, error = assign_trackers(
+        _require_block(project, block_id), tracker_ids, parent_id, allow_over=allow_over
+    )
+    if error and not allow_over:
+        raise HTTPException(status_code=400, detail=error)
+    saved = _save_block(project, block)
+    return {
+        "block": saved,
+        "validation": validate_block(saved),
+        "warning": error,
+    }
+
+
 @router.post("/{project_id}/its-design/blocks/{block_id}/connections/auto-assign")
 def auto_assign_connections(project_id: str, block_id: str, body: ItsAutoAssignRequest | None = None):
     project = _require_project(project_id)
@@ -307,6 +354,7 @@ def optimize_connections(project_id: str, block_id: str, body: ItsOptimizeReques
         proposed, result = optimize_block(block, request)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+    proposed = lock_tracker_geometry(block, proposed)
     if request.apply:
         saved = _save_block(project, proposed)
         return {

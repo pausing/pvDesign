@@ -6,16 +6,22 @@ import { ITS_KIND_COLOR } from "../lib/itsKinds";
 export function GeoTrackers({
   trackers,
   selectedId,
+  selectedIds,
+  fillOf,
+  strokeOf,
   onTrackerDown,
 }: {
   trackers: GeoTracker[];
   selectedId?: string | null;
+  selectedIds?: Set<string>;
+  fillOf?: (id: string) => string;
+  strokeOf?: (id: string) => string;
   onTrackerDown?: (e: MouseEvent, tracker: GeoTracker) => void;
 }) {
   return (
     <>
       {trackers.map((t) => {
-        const selected = selectedId === t.id;
+        const selected = selectedIds?.has(t.id) || selectedId === t.id;
         return (
           <g
             key={t.id}
@@ -29,9 +35,9 @@ export function GeoTrackers({
               width={t.length_m}
               height={t.width_m}
               rx={Math.min(0.4, t.width_m / 6)}
-              fill="#2a6b4c"
-              stroke={selected ? "#3dcc8c" : ITS_KIND_COLOR.table}
-              strokeWidth={selected ? 0.35 : 0.18}
+              fill={fillOf?.(t.id) ?? "#2a6b4c"}
+              stroke={strokeOf?.(t.id) ?? (selected ? "#3dcc8c" : ITS_KIND_COLOR.table)}
+              strokeWidth={selected ? 0.4 : 0.18}
             />
           </g>
         );

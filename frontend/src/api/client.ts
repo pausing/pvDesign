@@ -11,6 +11,8 @@ import type {
   PortalUser,
   ItsConnectionPreview,
   ItsDesign,
+  ItsDistributeReport,
+  ItsDistributeRequest,
   ItsOptimizePreview,
   ItsElectricalLevel,
   ItsHierarchy,
@@ -214,6 +216,18 @@ export const api = {
       body,
     });
   },
+
+  distributeItsTrackers: (id: string, blockId: string, body: ItsDistributeRequest) =>
+    request<{
+      applied: boolean;
+      block: ItsPvBlock;
+      validation: ItsValidation;
+      report: ItsDistributeReport;
+      cable_metric: string;
+    }>(`/pv/api/projects/${id}/its-design/blocks/${blockId}/connections/distribute`, {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
 
   autoAssignItsConnections: (id: string, blockId: string, levelId?: string | null) =>
     request<{

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import math
 from collections import defaultdict
 from typing import Iterable, Optional
@@ -284,6 +285,42 @@ def mirror_legacy_assignments(block: ItsPvBlock) -> ItsPvBlock:
 
     return block.model_copy(
         update={"assignments": ItsAssignments(parent_of=parent_of, string_to_box=string_to_box, box_to_its=box_to_its)}
+    )
+
+
+def tracker_geometry_bytes(block: ItsPvBlock) -> bytes:
+    """Canonical dump of grid table fields and DXF geo_trackers (not string starts or boxes)."""
+    tables = [
+        {
+            "id": item.id,
+            "name": item.name,
+            "kind": item.kind,
+            "spec_id": item.spec_id,
+            "x": item.x,
+            "y": item.y,
+            "rows": item.rows,
+            "tables_per_row": item.tables_per_row,
+        }
+        for item in sorted((i for i in block.items if i.kind == "table"), key=lambda i: i.id)
+    ]
+    geos = [tracker.model_dump(mode="json") for tracker in sorted(block.geo_trackers, key=lambda t: t.id)]
+    payload = {"tables": tables, "geo_trackers": geos}
+    return json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
+
+
+def lock_tracker_geometry(original: ItsPvBlock, proposed: ItsPvBlock) -> ItsPvBlock:
+    """Keep table fields and geo_trackers from original; proposed may only change boxes/assignments.
+
+    Optimize and Distribute may move combiner (and next-level) boxes and rewrite parent_of.
+    Tracker position, rotation, and geometry are never taken from a proposed payload.
+    """
+    tables = [item.model_copy() for item in original.items if item.kind == "table"]
+    rest = [item for item in proposed.items if item.kind != "table"]
+    return proposed.model_copy(
+        update={
+            "items": [*tables, *rest],
+            "geo_trackers": [tracker.model_copy() for tracker in original.geo_trackers],
+        }
     )
 
 
@@ -617,17 +654,25 @@ def apply_hierarchy(block: ItsPvBlock, hierarchy: Optional[ItsHierarchy] = None)
 
 
 def round_robin_assign(block: ItsPvBlock) -> ItsPvBlock:
+    from app.its_trackers import distribute_trackers
+
     parent_of = dict(parent_of_map(block))
     stack = connection_levels(block)
+    working = block
     for index, level in enumerate(stack[:-1]):
         parent_level = stack[index + 1]
-        children = list(instances_for_level(block, level))
-        parents = list(instances_for_level(block, parent_level))
+        children = list(instances_for_level(working, level))
+        parents = list(instances_for_level(working, parent_level))
         if not children or not parents:
+            continue
+        if is_string_level(level) and any(p.kind == "string_box" for p in parents if hasattr(p, "kind")):
+            working, _report = distribute_trackers(working, mode="balanced", scope="block", target="all")
+            parent_of = dict(parent_of_map(working))
             continue
         for child_index, child in enumerate(children):
             parent_of[child.id] = parents[child_index % len(parents)].id
-    return set_parent_of(block, parent_of)
+        working = set_parent_of(working, parent_of)
+    return set_parent_of(working, parent_of)
 
 
 class HierarchyMoveError(ValueError):
@@ -1231,30 +1276,52 @@ def auto_assign_nearest(
 
         tentative: dict[str, list[str]] = defaultdict(list)
         leftover: list[str] = []
-        for child in children:
-            cx, cy = _item_xy(working, child.id)
-            extra_current = (
-                string_current(working, child.id)
-                if is_string_level(child_level)
-                else subtree_current(working, child.id)
-            )
-            ranked = sorted(
-                parents,
-                key=lambda parent: (
-                    (cx - asset_anchor(parent, working)[0]) ** 2 + (cy - asset_anchor(parent, working)[1]) ** 2,
-                    parent.name,
-                    parent.id,
-                ),
-            )
-            placed = False
-            for parent in ranked:
-                if remaining_capacity(working, parent, 1, extra_current, tentative):
-                    tentative[parent.id].append(child.id)
-                    parent_of[child.id] = parent.id
-                    placed = True
-                    break
-            if not placed:
-                leftover.append(child.id)
+        if is_string_level(child_level):
+            from app.its_trackers import list_trackers, manhattan_to_cb, sweep_order
+
+            trackers = sweep_order(list_trackers(working))
+            for unit in trackers:
+                extra_current = unit.current
+                extra_inputs = unit.inputs
+                ranked = sorted(
+                    parents,
+                    key=lambda parent: (
+                        manhattan_to_cb(unit, parent, working),
+                        parent.name,
+                        parent.id,
+                    ),
+                )
+                placed = False
+                for parent in ranked:
+                    if remaining_capacity(working, parent, extra_inputs, extra_current, tentative):
+                        for sid in unit.string_ids:
+                            tentative[parent.id].append(sid)
+                            parent_of[sid] = parent.id
+                        placed = True
+                        break
+                if not placed:
+                    leftover.extend(unit.string_ids)
+        else:
+            for child in children:
+                cx, cy = _item_xy(working, child.id)
+                extra_current = subtree_current(working, child.id)
+                ranked = sorted(
+                    parents,
+                    key=lambda parent: (
+                        (cx - asset_anchor(parent, working)[0]) ** 2 + (cy - asset_anchor(parent, working)[1]) ** 2,
+                        parent.name,
+                        parent.id,
+                    ),
+                )
+                placed = False
+                for parent in ranked:
+                    if remaining_capacity(working, parent, 1, extra_current, tentative):
+                        tentative[parent.id].append(child.id)
+                        parent_of[child.id] = parent.id
+                        placed = True
+                        break
+                if not placed:
+                    leftover.append(child.id)
         working = set_parent_of(working, parent_of)
         if leftover:
             unassigned[parent_level.id] = leftover

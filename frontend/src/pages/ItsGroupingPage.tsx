@@ -4,12 +4,19 @@ import { api, downloadBlob } from "../api/client";
 import { DxfImportDialog } from "../components/DxfImportDialog";
 import { ItsConnectionCanvas } from "../components/ItsConnectionCanvas";
 import { ItsConnectionGrid } from "../components/ItsConnectionGrid";
+import { ItsDistributeDialog } from "../components/ItsDistributeDialog";
 import { ItsOptimizeDialog, OptimizePreviewBar, defaultOptimizeForm } from "../components/ItsOptimizeDialog";
 import { ItsValidationPanel } from "../components/ItsValidationPanel";
 import { Button, Card } from "../components/ui";
 import { CABLE_METRIC } from "../lib/itsConnections";
 import { itsDesignOf, replaceItsBlock, validateItsBlock } from "../lib/itsDesign";
-import type { ItsConnectionPreview, ItsOptimizePreview, ItsOptimizeSettings, ItsPvBlock } from "../types/project";
+import type {
+  ItsConnectionPreview,
+  ItsDistributeRequest,
+  ItsOptimizePreview,
+  ItsOptimizeSettings,
+  ItsPvBlock,
+} from "../types/project";
 import type { ItsOutletContext } from "./ItsWorkspace";
 
 type Tab = "grid" | "canvas" | "excel";
@@ -46,6 +53,16 @@ export function ItsGroupingPage() {
   const [optError, setOptError] = useState<string | null>(null);
   const [optPreview, setOptPreview] = useState<ItsOptimizePreview | null>(null);
   const [optBlock, setOptBlock] = useState<ItsPvBlock | null>(null);
+  const [distOpen, setDistOpen] = useState(false);
+  const [distError, setDistError] = useState<string | null>(null);
+  const [distForm, setDistForm] = useState<ItsDistributeRequest>({
+    mode: "nearest",
+    scope: "block",
+    tracker_ids: [],
+    target: "all",
+    cb_ids: [],
+    apply: true,
+  });
 
   const validation = useMemo(() => validateItsBlock(optBlock ?? block), [block, optBlock]);
 
@@ -208,9 +225,10 @@ export function ItsGroupingPage() {
         <div className="border-b border-line px-4 py-3">
           <h2 className="text-[15px] font-medium">Connections</h2>
           <p className="text-[12px] text-muted">
-            One connection table is the source of truth. Edit it as a grid, on the layout canvas, or
-            via Excel. String-to-CB cables start at the tracker module end closest to the combiner;
-            length is {CABLE_METRIC} (metres).
+            One connection table is the source of truth. Each table-field cell is one tracker (same as
+            a DXF tracker). Select trackers on the canvas and assign them to a combiner, or distribute
+            them automatically. String-to-CB cables start at the tracker end closest to the combiner;
+            length is {CABLE_METRIC} (metres). Split a tracker’s strings only in the Table tab.
           </p>
         </div>
         <div className="flex flex-wrap gap-2 border-b border-line px-4 py-2">
@@ -240,12 +258,51 @@ export function ItsGroupingPage() {
             onChange={(next) => updateBlock(() => next)}
             onAutoAssign={autoAssign}
             onOptimize={openOptimize}
+            onDistribute={({ trackers, cbs }) => {
+              setDistError(null);
+              setDistForm((prev) => ({
+                ...prev,
+                tracker_ids: trackers,
+                cb_ids: cbs,
+                field_id: null,
+                scope: trackers.length ? "selected" : "block",
+                target: cbs.length ? "selected" : "all",
+              }));
+              setDistOpen(true);
+            }}
             onImportDxf={() => setDxfOpen(true)}
             crs={project?.crs}
             busy={busy}
             readOnly={Boolean(optBlock)}
           />
         ) : null}
+        <ItsDistributeDialog
+          open={distOpen}
+          form={distForm}
+          onChange={setDistForm}
+          onClose={() => setDistOpen(false)}
+          busy={busy}
+          error={distError}
+          selectedTrackers={distForm.tracker_ids.length}
+          selectedCbs={distForm.cb_ids.length}
+          onRun={() => {
+            void (async () => {
+              if (!id) return;
+              try {
+                setBusy(true);
+                setDistError(null);
+                const result = await api.distributeItsTrackers(id, block.id, { ...distForm, apply: true });
+                replaceBlock(result.block);
+                setDistOpen(false);
+                setAutoNote(result.report.message);
+              } catch (err) {
+                setDistError(err instanceof Error ? err.message : "Distribute failed");
+              } finally {
+                setBusy(false);
+              }
+            })();
+          }}
+        />
         <ItsOptimizeDialog
           open={optOpen}
           block={block}

@@ -479,6 +479,26 @@ export interface ItsConnectionPreview {
   cable_metric?: string;
 }
 
+export interface ItsDistributeRequest {
+  mode: "nearest" | "balanced";
+  scope: "selected" | "field" | "block";
+  tracker_ids: string[];
+  field_id?: string | null;
+  target: "selected" | "all";
+  cb_ids: string[];
+  apply?: boolean;
+}
+
+export interface ItsDistributeReport {
+  mode: string;
+  leftovers: string[];
+  leftover_strings: number;
+  fills: { id: string; name: string; used: number; capacity: number | null; current_a: number; trackers: number }[];
+  components: Record<string, number>;
+  message: string;
+  assigned_trackers?: number;
+}
+
 export type AppModule = "layout_config" | "its_design";
 
 export interface Project {

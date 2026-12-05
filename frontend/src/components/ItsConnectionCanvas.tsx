@@ -16,8 +16,17 @@ import {
   parentColor,
   parentOfMap,
   subtreeCurrent,
-  trackerEndsForString,
 } from "../lib/itsConnections";
+import {
+  capacityMessage,
+  expandTrackersToStrings,
+  listTrackers,
+  mixHex,
+  rectHitsTracker,
+  trackerCb,
+  trackerFillColor,
+  trackerSplit,
+} from "../lib/itsTrackers";
 import type { ItsElectricalLevel, ItsPlacedItem, ItsPvBlock, PlantCrs } from "../types/project";
 
 type Drag =
@@ -31,6 +40,7 @@ export function ItsConnectionCanvas({
   onAutoAssign,
   onOptimize,
   onImportDxf,
+  onDistribute,
   crs,
   busy,
   readOnly,
@@ -40,6 +50,7 @@ export function ItsConnectionCanvas({
   onAutoAssign: (levelId: string | null) => void;
   onOptimize?: () => void;
   onImportDxf?: () => void;
+  onDistribute?: (sel: { trackers: string[]; cbs: string[] }) => void;
   crs?: PlantCrs | null;
   busy?: boolean;
   readOnly?: boolean;
@@ -47,6 +58,7 @@ export function ItsConnectionCanvas({
   const svgRef = useRef<SVGSVGElement>(null);
   const [selection, setSelection] = useState<string[]>([]);
   const [drag, setDrag] = useState<Drag | null>(null);
+  const [note, setNote] = useState<string | null>(null);
   const moved = useRef(false);
   const view = block.view ?? { x: 0, y: 0, zoom: 1 };
   const geo = hasGeo(block);
@@ -59,6 +71,9 @@ export function ItsConnectionCanvas({
   const overlays = useMemo(() => connectionOverlays(block), [block]);
   const stack = connectionLevels(block);
   const parentOf = parentOfMap(block);
+  const trackers = useMemo(() => listTrackers(block), [block]);
+  const trackerIds = useMemo(() => new Set(trackers.map((t) => t.id)), [trackers]);
+  const byTracker = useMemo(() => new Map(trackers.map((t) => [t.id, t])), [trackers]);
 
   const clientToWorld = (e: MouseEvent | WheelEvent) => {
     const svg = svgRef.current;
@@ -87,32 +102,34 @@ export function ItsConnectionCanvas({
     });
   };
 
-  const stringsInRect = (x0: number, y0: number, x1: number, y1: number) => {
+  const hitsInRect = (x0: number, y0: number, x1: number, y1: number) => {
     const minX = Math.min(x0, x1);
     const maxX = Math.max(x0, x1);
     const minY = Math.min(y0, y1);
     const maxY = Math.max(y0, y1);
     const hits: string[] = [];
-    for (const string of block.strings) {
-      const { left } = trackerEndsForString(block, string);
-      const x = string.start_x ?? left.x;
-      const y = string.start_y ?? left.y;
-      if (x >= minX && x <= maxX && y >= minY && y <= maxY) hits.push(string.id);
+    for (const unit of trackers) {
+      if (rectHitsTracker(unit, minX, minY, maxX, maxY)) hits.push(unit.id);
     }
     for (const item of [...boxes, ...sbs, ...skids, ...nodes]) {
-      const a = assetAnchor(item);
+      const a = assetAnchor(item, block);
       if (a.x >= minX && a.x <= maxX && a.y >= minY && a.y <= maxY) hits.push(item.id);
     }
     return hits;
   };
 
-  const connectTo = (parent: ItsPlacedItem) => {
-    if (!selection.length) {
+  const selectedTrackers = selection.filter((id) => trackerIds.has(id));
+  const selectedCbs = selection.filter((id) => boxes.some((b) => b.id === id));
+
+  const assignTo = (parent: ItsPlacedItem, extraIds?: string[]) => {
+    const ids = extraIds ?? selectedTrackers;
+    if (!ids.length) {
       toggleSelect([parent.id], false);
       return;
     }
     const parentLevel = levelOfInstance(block, parent.id);
-    const children = selection.filter((id) => {
+    const childIds = expandTrackersToStrings(block, ids);
+    const children = childIds.filter((id) => {
       const childLevel = levelOfInstance(block, id);
       if (!childLevel || !parentLevel) return false;
       const ci = stack.findIndex((l) => l.id === childLevel.id);
@@ -120,11 +137,32 @@ export function ItsConnectionCanvas({
       return ci >= 0 && pi === ci + 1;
     });
     if (!children.length) {
-      toggleSelect([parent.id], false);
+      const higher = selection.filter((id) => {
+        const childLevel = levelOfInstance(block, id);
+        if (!childLevel || !parentLevel) return false;
+        const ci = stack.findIndex((l) => l.id === childLevel.id);
+        const pi = stack.findIndex((l) => l.id === parentLevel.id);
+        return ci >= 0 && pi === ci + 1;
+      });
+      if (!higher.length) {
+        toggleSelect([parent.id], false);
+        return;
+      }
+      onChange(assignChildrenToParent(block, higher, parent.id));
+      setSelection([]);
       return;
+    }
+    const msg = capacityMessage(block, parent, ids);
+    if (msg) {
+      const ok = window.confirm(`${msg}\n\nAssign anyway? Split strings only from the Table tab.`);
+      if (!ok) {
+        setNote(msg);
+        return;
+      }
     }
     onChange(assignChildrenToParent(block, children, parent.id));
     setSelection([]);
+    setNote(null);
   };
 
   const onCanvasMouseDown = (e: MouseEvent<SVGSVGElement>) => {
@@ -148,7 +186,7 @@ export function ItsConnectionCanvas({
       toggleSelect([item.id], true);
       return;
     }
-    connectTo(item);
+    assignTo(item);
     setDrag({ kind: "item", id: item.id, startX: e.clientX, startY: e.clientY, origX: item.x, origY: item.y });
   };
 
@@ -175,7 +213,7 @@ export function ItsConnectionCanvas({
 
   const onMouseUp = () => {
     if (drag?.kind === "lasso") {
-      const hits = stringsInRect(drag.x0, drag.y0, drag.x1, drag.y1);
+      const hits = hitsInRect(drag.x0, drag.y0, drag.x1, drag.y1);
       toggleSelect(hits, true);
     }
     setDrag(null);
@@ -215,12 +253,31 @@ export function ItsConnectionCanvas({
     return !parentIds.has(parentOf[id] ?? "");
   };
 
-  const stringDot = (stringId: string) => {
-    const string = block.strings.find((s) => s.id === stringId);
-    if (!string) return null;
-    const { left } = trackerEndsForString(block, string);
-    return { x: string.start_x ?? left.x, y: string.start_y ?? left.y, orphan: orphan(string.id, stack[0] ?? null) };
+  const lastTracker = selectedTrackers.length ? byTracker.get(selectedTrackers[selectedTrackers.length - 1]) : undefined;
+
+  const selectRow = () => {
+    if (!lastTracker) return;
+    toggleSelect(
+      trackers.filter((t) => t.fieldId === lastTracker.fieldId && t.row === lastTracker.row).map((t) => t.id),
+      false,
+    );
   };
+  const selectColumn = () => {
+    if (!lastTracker) return;
+    toggleSelect(
+      trackers.filter((t) => t.fieldId === lastTracker.fieldId && t.col === lastTracker.col).map((t) => t.id),
+      false,
+    );
+  };
+  const selectField = () => {
+    if (!lastTracker) return;
+    toggleSelect(
+      trackers.filter((t) => t.fieldId === lastTracker.fieldId).map((t) => t.id),
+      false,
+    );
+  };
+
+  const unassignedCount = trackers.filter((t) => !trackerCb(block, t)).length;
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -228,6 +285,11 @@ export function ItsConnectionCanvas({
         <Button variant="primary" disabled={busy || readOnly} onClick={() => onAutoAssign(null)}>
           Auto-assign nearest
         </Button>
+        {onDistribute ? (
+          <Button disabled={busy || readOnly} onClick={() => onDistribute({ trackers: selectedTrackers, cbs: selectedCbs })}>
+            Distribute trackers
+          </Button>
+        ) : null}
         {onOptimize ? (
           <Button disabled={busy} onClick={onOptimize}>
             Optimize
@@ -256,26 +318,66 @@ export function ItsConnectionCanvas({
             Auto {level.label}
           </Button>
         ))}
+        <select
+          className="rounded-md border border-line bg-raised px-2 py-1 text-[12px]"
+          disabled={busy || readOnly || !selectedTrackers.length}
+          defaultValue=""
+          onChange={(e) => {
+            const id = e.target.value;
+            e.currentTarget.value = "";
+            if (!id) return;
+            if (id === "__none__") {
+              onChange(assignChildrenToParent(block, expandTrackersToStrings(block, selectedTrackers), null));
+              setSelection([]);
+              return;
+            }
+            const box = boxes.find((b) => b.id === id) ?? block.items.find((i) => i.id === id);
+            if (box) assignTo(box, selectedTrackers);
+          }}
+        >
+          <option value="">Assign to CB…</option>
+          {boxes.map((box) => {
+            const cap = capacityOf(block, box);
+            const used = childrenOf(block, box.id).length;
+            return (
+              <option key={box.id} value={box.id}>
+                {box.name} · {used}/{cap.inputs ?? "∞"}
+              </option>
+            );
+          })}
+          <option value="__none__">Unassign</option>
+        </select>
+        <Button disabled={!lastTracker} onClick={selectRow}>
+          Select row
+        </Button>
+        <Button disabled={!lastTracker} onClick={selectColumn}>
+          Select column
+        </Button>
+        <Button disabled={!lastTracker} onClick={selectField}>
+          Select field
+        </Button>
         <span className="text-[11px] text-muted">
-          Click or shift-click strings, then click a parent. Shift-drag to lasso. Lines are Manhattan, colored by parent.
+          Click trackers (shift-click, shift-drag lasso). Click a CB or pick one to assign all strings of
+          the selection. Unassigned trackers are highlighted. {unassignedCount} unassigned.
         </span>
       </div>
+      {note ? <p className="border-b border-line px-3 py-1.5 text-[12px] text-warn">{note}</p> : null}
       <div className="relative min-h-0 flex-1">
         <svg
           ref={svgRef}
           className="h-full w-full touch-none bg-ink"
           onMouseDown={onCanvasMouseDown}
-            onMouseMove={(e) => {
-              setCursor(clientToWorld(e));
-              onMouseMove(e);
-            }}
-            onMouseUp={onMouseUp}
-            onMouseLeave={() => {
-              setCursor(null);
-              onMouseUp();
-            }}
-            onWheel={onWheel}
-          >
+          onMouseMove={(e) => {
+            setCursor(clientToWorld(e));
+            onMouseMove(e);
+          }}
+          onMouseUp={onMouseUp}
+          onMouseLeave={() => {
+            setCursor(null);
+            onMouseUp();
+          }}
+          onWheel={onWheel}
+        >
           <g
             transform={
               geo
@@ -287,10 +389,24 @@ export function ItsConnectionCanvas({
             {geo ? (
               <GeoTrackers
                 trackers={block.geo_trackers ?? []}
+                selectedIds={new Set(selectedTrackers)}
+                fillOf={(id) => {
+                  const unit = byTracker.get(id);
+                  if (!unit) return "#2a6b4c";
+                  const cb = trackerCb(block, unit);
+                  return trackerFillColor(cb, trackerSplit(block, unit), !cb);
+                }}
+                strokeOf={(id) => {
+                  if (selectedTrackers.includes(id)) return "#e8eaef";
+                  const unit = byTracker.get(id);
+                  if (!unit) return ITS_KIND_COLOR.table;
+                  const cb = trackerCb(block, unit);
+                  if (!cb || trackerSplit(block, unit)) return "#e05a5a";
+                  return mixHex("#0c0e12", parentColor(cb), 0.85);
+                }}
                 onTrackerDown={(e, tracker) => {
                   e.stopPropagation();
-                  const ids = block.strings.filter((s) => s.table_id === tracker.id).map((s) => s.id);
-                  toggleSelect(ids, e.shiftKey);
+                  toggleSelect([tracker.id], e.shiftKey);
                 }}
               />
             ) : null}
@@ -307,52 +423,65 @@ export function ItsConnectionCanvas({
             {geo
               ? null
               : tables.map((table) => {
-              const tracker = specById(block, table.spec_id) ?? firstSpec(block, "tracker");
-              const w = 28 * table.tables_per_row;
-              const h = 18 * table.rows;
-              return (
-                <g
-                  key={table.id}
-                  transform={`translate(${table.x} ${table.y})`}
-                  onMouseDown={(e) => {
-                    e.stopPropagation();
-                    const ids = block.strings.filter((s) => s.table_id === table.id).map((s) => s.id);
-                    toggleSelect(ids, e.shiftKey);
-                  }}
-                  className="cursor-pointer"
-                >
-                  <rect width={w} height={h} rx={4} fill="#163326" stroke={ITS_KIND_COLOR.table} />
-                  {Array.from({ length: table.rows }).map((_, r) =>
-                    Array.from({ length: table.tables_per_row }).map((__, c) => (
-                      <rect key={`${r}-${c}`} x={3 + c * 28} y={3 + r * 18} width={22} height={12} rx={1} fill="#2a6b4c" />
-                    )),
-                  )}
-                  <text x={4} y={h + 12} fill="#8b93a7" fontSize={10}>
-                    {table.name} · {stringsForTable(table, tracker)} str
-                  </text>
-                </g>
-              );
-            })}
-            {block.strings.map((string) => {
-              const dot = stringDot(string.id);
-              if (!dot) return null;
-              const selected = selection.includes(string.id);
-              return (
-                <circle
-                  key={string.id}
-                  cx={dot.x}
-                  cy={dot.y}
-                  r={geo ? (selected ? 1.6 : 1.1) : selected ? 4.5 : 3}
-                  fill={dot.orphan ? "#e05a5a" : selected ? "#3dcc8c" : "#a3e635"}
-                  stroke={selected ? "#e8eaef" : "none"}
-                  className="cursor-pointer"
-                  onMouseDown={(e) => {
-                    e.stopPropagation();
-                    toggleSelect([string.id], e.shiftKey);
-                  }}
-                />
-              );
-            })}
+                  const tracker = specById(block, table.spec_id) ?? firstSpec(block, "tracker");
+                  const w = 28 * table.tables_per_row;
+                  const h = 18 * table.rows;
+                  return (
+                    <g key={table.id}>
+                      <rect
+                        x={table.x}
+                        y={table.y}
+                        width={w}
+                        height={h}
+                        rx={4}
+                        fill="#0f1c16"
+                        stroke="#2a6b4c"
+                      />
+                      <text
+                        x={table.x + 4}
+                        y={table.y + h + 12}
+                        fill="#8b93a7"
+                        fontSize={10}
+                        className="cursor-pointer"
+                        onMouseDown={(e) => {
+                          e.stopPropagation();
+                          const ids = trackers.filter((t) => t.fieldId === table.id).map((t) => t.id);
+                          toggleSelect(ids, e.shiftKey);
+                        }}
+                      >
+                        {table.name} · {stringsForTable(table, tracker)} str
+                      </text>
+                    </g>
+                  );
+                })}
+            {geo
+              ? null
+              : trackers.map((unit) => {
+                  const selected = selection.includes(unit.id);
+                  const cb = trackerCb(block, unit);
+                  const split = trackerSplit(block, unit);
+                  const fill = trackerFillColor(cb, split, !cb);
+                  const stroke = selected ? "#e8eaef" : !cb || split ? "#e05a5a" : mixHex("#0c0e12", parentColor(cb), 0.9);
+                  return (
+                    <rect
+                      key={unit.id}
+                      x={unit.x0}
+                      y={unit.y0}
+                      width={unit.x1 - unit.x0}
+                      height={unit.y1 - unit.y0}
+                      rx={1}
+                      fill={fill}
+                      stroke={stroke}
+                      strokeWidth={selected ? 1.4 : split || !cb ? 1.1 : 0.6}
+                      strokeDasharray={!cb ? "3 2" : undefined}
+                      className="cursor-pointer"
+                      onMouseDown={(e) => {
+                        e.stopPropagation();
+                        toggleSelect([unit.id], e.shiftKey);
+                      }}
+                    />
+                  );
+                })}
             {[...boxes, ...sbs, ...skids, ...nodes].map((item) => {
               const selected = selection.includes(item.id);
               const over = overloaded(item);
@@ -360,7 +489,7 @@ export function ItsConnectionCanvas({
               const w = item.kind === "its" ? 96 : item.kind === "sectioning_box" ? 78 : 70;
               const h = item.kind === "its" ? 52 : 40;
               const fill = over ? "#3d1c1c" : item.kind === "its" ? "#3d3216" : item.kind === "sectioning_box" ? "#2a1b3d" : "#1b2a3d";
-              const stroke = selected ? "#3dcc8c" : over || isOrphan ? "#e05a5a" : ITS_KIND_COLOR[item.kind];
+              const stroke = selected ? "#3dcc8c" : over || isOrphan ? "#e05a5a" : item.kind === "string_box" ? parentColor(item.id) : ITS_KIND_COLOR[item.kind];
               const cap = capacityOf(block, item);
               const used = childrenOf(block, item.id).length;
               if (geo) {

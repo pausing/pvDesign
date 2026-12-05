@@ -21,6 +21,10 @@ that is not inside a tracker cell:
 Candidates closer than 18 px to an already placed box are skipped. The
 placed item's (x, y) is the snapped anchor minus the kind's anchor offset
 (see asset_anchor).
+
+Hard constraint: tracker geometry is never modified. Grid table fields and
+DXF geo_trackers (position, rotation, length/width) stay as the plant had
+them; only combiner / next-level boxes and parent_of may change.
 """
 
 from __future__ import annotations
@@ -57,6 +61,7 @@ from app.its_design import (
     item_kind_for_level,
     items_of,
     level_by_id,
+    lock_tracker_geometry,
     parent_of_map,
     prepare_block,
     set_parent_of,
@@ -116,6 +121,11 @@ class Demand:
     sy: float
     current: float
     weight: float = 1.0
+    inputs: int = 1
+    member_ids: tuple[str, ...] = ()
+
+    def members(self) -> tuple[str, ...]:
+        return self.member_ids if self.member_ids else (self.id,)
 
 
 @dataclass
@@ -392,7 +402,10 @@ def assign_capacitated(
     if n == 0 or k == 0:
         return {}, list(range(n)), [0.0] * k
 
-    costs = [[_nearest_end(demands[i], sites[j].x, sites[j].y)[0] for j in range(k)] for i in range(n)]
+    costs = [
+        [_nearest_end(demands[i], sites[j].x, sites[j].y)[0] * max(1, demands[i].inputs) for j in range(k)]
+        for i in range(n)
+    ]
     order = sorted(range(n), key=lambda i: (min(costs[i]), demands[i].id))
     assignment: dict[int, int] = {}
     used_in = [0] * k
@@ -400,12 +413,13 @@ def assign_capacitated(
     leftover: list[int] = []
 
     for i in order:
+        extra_in = max(1, demands[i].inputs)
         ranked = sorted(range(k), key=lambda j: (costs[i][j], j))
         placed = False
         for j in ranked:
-            if _can_fit(sites[j], used_in[j], used_i[j], 1, demands[i].current):
+            if _can_fit(sites[j], used_in[j], used_i[j], extra_in, demands[i].current):
                 assignment[i] = j
-                used_in[j] += 1
+                used_in[j] += extra_in
                 used_i[j] += demands[i].current
                 placed = True
                 break
@@ -416,13 +430,14 @@ def assign_capacitated(
         j = assignment.get(i)
         if j is None or j == j2:
             return False
-        if not _can_fit(sites[j2], used_in[j2], used_i[j2], 1, demands[i].current):
+        extra_in = max(1, demands[i].inputs)
+        if not _can_fit(sites[j2], used_in[j2], used_i[j2], extra_in, demands[i].current):
             return False
         if costs[i][j2] >= costs[i][j] - _EPS:
             return False
-        used_in[j] -= 1
+        used_in[j] -= extra_in
         used_i[j] -= demands[i].current
-        used_in[j2] += 1
+        used_in[j2] += extra_in
         used_i[j2] += demands[i].current
         assignment[i] = j2
         return True
@@ -458,6 +473,10 @@ def assign_capacitated(
                 for i2 in list(members[j2]):
                     if i2 not in assignment:
                         continue
+                    in_j = used_in[j] - demands[i].inputs + demands[i2].inputs
+                    in_j2 = used_in[j2] - demands[i2].inputs + demands[i].inputs
+                    if in_j > sites[j].cap_inputs or in_j2 > sites[j2].cap_inputs:
+                        continue
                     cur_j = used_i[j] - demands[i].current + demands[i2].current
                     cur_j2 = used_i[j2] - demands[i2].current + demands[i].current
                     if sites[j].cap_current is not None and cur_j > sites[j].cap_current + 1e-6:
@@ -470,6 +489,8 @@ def assign_capacitated(
                         best_swap = i2
                 if best_swap is not None:
                     i2 = best_swap
+                    used_in[j] = used_in[j] - demands[i].inputs + demands[i2].inputs
+                    used_in[j2] = used_in[j2] - demands[i2].inputs + demands[i].inputs
                     used_i[j] = used_i[j] - demands[i].current + demands[i2].current
                     used_i[j2] = used_i[j2] - demands[i2].current + demands[i].current
                     assignment[i] = j2
@@ -552,7 +573,7 @@ def _score_assignment(
 ) -> float:
     length = 0.0
     for i, j in assignment.items():
-        length += _nearest_end(demands[i], sites[j].x, sites[j].y)[0]
+        length += _nearest_end(demands[i], sites[j].x, sites[j].y)[0] * max(1, demands[i].inputs)
     used = {j for j in assignment.values()}
     return length * cable_per_m + len(used) * box_cost
 
@@ -629,7 +650,25 @@ def locate_and_assign(
 
 
 def _demands_for_strings(block: ItsPvBlock) -> list[Demand]:
+    """One demand per tracker so Optimize never splits a table cell / geo tracker."""
+    from app.its_trackers import list_trackers
+
     out: list[Demand] = []
+    for unit in list_trackers(block):
+        out.append(
+            Demand(
+                id=unit.id,
+                ends=(unit.left, unit.right),
+                sx=unit.sx,
+                sy=unit.sy,
+                current=unit.current,
+                weight=float(unit.inputs),
+                inputs=unit.inputs,
+                member_ids=unit.string_ids,
+            )
+        )
+    if out:
+        return out
     for string in block.strings:
         left, right = tracker_ends_for_string(block, string)
         sx, sy = _scale_for_string(block, string.id)
@@ -640,6 +679,7 @@ def _demands_for_strings(block: ItsPvBlock) -> list[Demand]:
                 sx=sx,
                 sy=sy,
                 current=string_current(block, string.id),
+                member_ids=(string.id,),
             )
         )
     return out
@@ -724,6 +764,17 @@ def _downstream_length_m(block: ItsPvBlock, child_ids: set[str], parent_ids: set
     return total
 
 
+def _expand_assignment(demands: list[Demand], demand_to_box: dict[str, str]) -> dict[str, str]:
+    expanded: dict[str, str] = {}
+    for demand in demands:
+        parent = demand_to_box.get(demand.id)
+        if not parent:
+            continue
+        for mid in demand.members():
+            expanded[mid] = parent
+    return expanded
+
+
 def _plan_from_search(
     demands: list[Demand],
     search: _SearchBest,
@@ -732,7 +783,8 @@ def _plan_from_search(
     assignment: dict[str, str] = {}
     for i, j in search.assignment.items():
         assignment[demands[i].id] = box_ids[j]
-    unassigned = [demands[i].id for i in search.unassigned]
+    assignment = _expand_assignment(demands, assignment)
+    unassigned = [mid for i in search.unassigned for mid in demands[i].members()]
     used: dict[int, list[int]] = defaultdict(list)
     for i, j in search.assignment.items():
         used[j].append(i)
@@ -740,9 +792,9 @@ def _plan_from_search(
     length = 0.0
     for j, site in enumerate(search.sites):
         members = used.get(j, [])
-        used_n = len(members)
+        used_n = sum(demands[i].inputs for i in members)
         current = sum(demands[i].current for i in members)
-        hop_len = sum(_nearest_end(demands[i], site.x, site.y)[0] for i in members)
+        hop_len = sum(_nearest_end(demands[i], site.x, site.y)[0] * demands[i].inputs for i in members)
         length += hop_len
         fills.append((used_n, site.cap_inputs, current, hop_len))
     return HopPlan(
@@ -934,7 +986,8 @@ def optimize_block(block: ItsPvBlock, request: ItsOptimizeRequest) -> tuple[ItsP
     n = len(demands)
     if n == 0:
         raise ValueError("No children to assign.")
-    k_min = max(1, math.ceil(n / cap_in))
+    total_in = sum(max(1, d.inputs) for d in demands)
+    k_min = max(1, math.ceil(total_in / cap_in))
     if cap_i is not None:
         max_cur = max((d.current for d in demands), default=0.0)
         if max_cur > 0:
@@ -998,7 +1051,7 @@ def optimize_block(block: ItsPvBlock, request: ItsOptimizeRequest) -> tuple[ItsP
     real_ids = [item.id for item in parent_items]
     tmp_to_real = {f"tmp-{j}": real_ids[j] for j in range(k) if j < len(real_ids)}
     hop_map = {child: tmp_to_real[pid] for child, pid in plan.assignment.items() if pid in tmp_to_real}
-    child_ids = {d.id for d in demands}
+    child_ids = {mid for d in demands for mid in d.members()}
     parent_ids = set(real_ids)
     merged = _merge_parent_of(working, hop_map, child_ids, parent_ids)
     working = set_parent_of(working, merged)
@@ -1088,6 +1141,7 @@ def optimize_block(block: ItsPvBlock, request: ItsOptimizeRequest) -> tuple[ItsP
         level_id=parent_level.id,
         downstream_level_id=downstream_level.id if downstream_level and settings.optimize_downstream else None,
     )
+    working = lock_tracker_geometry(block, working)
     return working, result
 
 

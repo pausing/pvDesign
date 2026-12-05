@@ -522,6 +522,16 @@ class ItsAutoAssignRequest(BaseModel):
     level_id: Optional[str] = None
 
 
+class ItsDistributeRequest(BaseModel):
+    mode: Literal["nearest", "balanced"] = "nearest"
+    scope: Literal["selected", "field", "block"] = "block"
+    tracker_ids: list[str] = Field(default_factory=list)
+    field_id: Optional[str] = None
+    target: Literal["selected", "all"] = "all"
+    cb_ids: list[str] = Field(default_factory=list)
+    apply: bool = True
+
+
 class ItsOptimizeRequest(BaseModel):
     level_id: Optional[str] = None
     max_inputs: Optional[int] = None
