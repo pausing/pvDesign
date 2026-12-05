@@ -28,6 +28,7 @@ from app.its_design import (
     sync_strings_from_tables,
     validate_block,
 )
+from app.its_optimize import optimize_block
 from app.models import (
     ItsAutoAssignRequest,
     ItsBlockCreate,
@@ -37,6 +38,7 @@ from app.models import (
     ItsElectricalLevelsPatch,
     ItsHierarchy,
     ItsHierarchyMove,
+    ItsOptimizeRequest,
     ItsPvBlock,
     Project,
 )
@@ -292,5 +294,35 @@ def auto_assign_connections(project_id: str, block_id: str, body: ItsAutoAssignR
         "validation": validate_block(saved),
         "unassigned": unassigned,
         "unassigned_count": leftover,
+        "cable_metric": "manhattan",
+    }
+
+
+@router.post("/{project_id}/its-design/blocks/{block_id}/connections/optimize")
+def optimize_connections(project_id: str, block_id: str, body: ItsOptimizeRequest | None = None):
+    project = _require_project(project_id)
+    block = _require_block(project, block_id)
+    request = body or ItsOptimizeRequest()
+    try:
+        proposed, result = optimize_block(block, request)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    if request.apply:
+        saved = _save_block(project, proposed)
+        return {
+            "applied": True,
+            "block": saved,
+            "preview": result,
+            "validation": validate_block(saved),
+            "cable_metric": "manhattan",
+        }
+    # Persist dialog defaults only; layout is unchanged until Apply.
+    settings_only = block.model_copy(update={"optimize_settings": result.settings})
+    _save_block(project, settings_only)
+    return {
+        "applied": False,
+        "block": proposed,
+        "preview": result,
+        "validation": validate_block(proposed),
         "cable_metric": "manhattan",
     }

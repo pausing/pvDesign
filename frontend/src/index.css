@@ -62,3 +62,22 @@ textarea:focus {
 ::selection {
   background: #3dcc8c44;
 }
+
+dialog:modal {
+  overscroll-behavior: contain;
+  background: var(--color-panel);
+  color: var(--color-text);
+  border: 1px solid var(--color-line);
+  border-radius: 10px;
+  padding: 0;
+  max-width: 28rem;
+  width: calc(100% - 2rem);
+  inset: 0;
+  margin: auto;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: #0c0e12cc;
+}

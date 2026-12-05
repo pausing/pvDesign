@@ -27,12 +27,16 @@ export function ItsConnectionCanvas({
   block,
   onChange,
   onAutoAssign,
+  onOptimize,
   busy,
+  readOnly,
 }: {
   block: ItsPvBlock;
   onChange: (next: ItsPvBlock) => void;
   onAutoAssign: (levelId: string | null) => void;
+  onOptimize?: () => void;
   busy?: boolean;
+  readOnly?: boolean;
 }) {
   const svgRef = useRef<SVGSVGElement>(null);
   const [selection, setSelection] = useState<string[]>([]);
@@ -115,6 +119,7 @@ export function ItsConnectionCanvas({
   };
 
   const onCanvasMouseDown = (e: MouseEvent<SVGSVGElement>) => {
+    if (readOnly) return;
     if (e.button !== 0) return;
     moved.current = false;
     const world = clientToWorld(e);
@@ -128,6 +133,7 @@ export function ItsConnectionCanvas({
 
   const onItemMouseDown = (e: MouseEvent, item: ItsPlacedItem) => {
     e.stopPropagation();
+    if (readOnly) return;
     moved.current = false;
     if (e.shiftKey) {
       toggleSelect([item.id], true);
@@ -197,11 +203,16 @@ export function ItsConnectionCanvas({
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="flex flex-wrap items-center gap-2 border-b border-line px-3 py-2">
-        <Button variant="primary" disabled={busy} onClick={() => onAutoAssign(null)}>
+        <Button variant="primary" disabled={busy || readOnly} onClick={() => onAutoAssign(null)}>
           Auto-assign nearest
         </Button>
+        {onOptimize ? (
+          <Button disabled={busy} onClick={onOptimize}>
+            Optimize
+          </Button>
+        ) : null}
         {stack.slice(0, -1).map((level) => (
-          <Button key={level.id} disabled={busy} onClick={() => onAutoAssign(level.id)}>
+          <Button key={level.id} disabled={busy || readOnly} onClick={() => onAutoAssign(level.id)}>
             Auto {level.label}
           </Button>
         ))}

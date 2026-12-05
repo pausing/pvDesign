@@ -382,6 +382,20 @@ class ItsHierarchyMove(BaseModel):
     index: Optional[int] = None
 
 
+class ItsOptimizeSettings(BaseModel):
+    """Per-plant defaults for the combiner-box placement optimizer."""
+
+    max_inputs: Optional[int] = None
+    string_cable_cost_per_m: float = 8.0
+    downstream_cable_cost_per_m: float = 12.0
+    box_cost: float = 0.0
+    extra_boxes: int = 0
+    box_count: Optional[int] = None
+    optimize_downstream: bool = False
+    seed: int = 1
+    level_id: Optional[str] = None
+
+
 class ItsPvBlock(BaseModel):
     id: str
     name: str
@@ -392,6 +406,7 @@ class ItsPvBlock(BaseModel):
     assignments: ItsAssignments = Field(default_factory=ItsAssignments)
     hierarchy: ItsHierarchy = Field(default_factory=ItsHierarchy)
     view: LayoutView = Field(default_factory=LayoutView)
+    optimize_settings: Optional[ItsOptimizeSettings] = None
 
 
 class ItsDesign(BaseModel):
@@ -413,6 +428,7 @@ class ItsBlockPatch(BaseModel):
     assignments: Optional[ItsAssignments] = None
     hierarchy: Optional[ItsHierarchy] = None
     view: Optional[LayoutView] = None
+    optimize_settings: Optional[ItsOptimizeSettings] = None
 
 
 class ItsWarning(BaseModel):
@@ -465,6 +481,52 @@ class ItsConnectionApply(BaseModel):
 
 class ItsAutoAssignRequest(BaseModel):
     level_id: Optional[str] = None
+
+
+class ItsOptimizeRequest(BaseModel):
+    level_id: Optional[str] = None
+    max_inputs: Optional[int] = None
+    string_cable_cost_per_m: float = 8.0
+    downstream_cable_cost_per_m: float = 12.0
+    box_cost: float = 0.0
+    extra_boxes: int = 0
+    box_count: Optional[int] = None
+    optimize_downstream: bool = False
+    seed: int = 1
+    apply: bool = False
+
+
+class ItsOptimizeMetrics(BaseModel):
+    string_length_m: float = 0.0
+    string_cost: float = 0.0
+    downstream_length_m: float = 0.0
+    downstream_cost: float = 0.0
+    box_count: int = 0
+    box_cost_total: float = 0.0
+    total_cost: float = 0.0
+    unassigned: int = 0
+
+
+class ItsOptimizeFill(BaseModel):
+    id: str
+    name: str
+    used: int = 0
+    capacity: int = 0
+    current_a: float = 0.0
+    length_m: float = 0.0
+
+
+class ItsOptimizeResult(BaseModel):
+    before: ItsOptimizeMetrics
+    after: ItsOptimizeMetrics
+    fills: list[ItsOptimizeFill] = Field(default_factory=list)
+    unassigned: list[str] = Field(default_factory=list)
+    snap_rule: str = ""
+    settings: ItsOptimizeSettings = Field(default_factory=ItsOptimizeSettings)
+    k_min: int = 0
+    k_used: int = 0
+    level_id: str = ""
+    downstream_level_id: Optional[str] = None
 
 
 class ItsElectricalLevelsPatch(BaseModel):

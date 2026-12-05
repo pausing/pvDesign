@@ -355,6 +355,52 @@ export interface ItsPvBlock {
   assignments: ItsAssignments;
   hierarchy?: ItsHierarchy;
   view: LayoutView;
+  optimize_settings?: ItsOptimizeSettings | null;
+}
+
+export interface ItsOptimizeSettings {
+  max_inputs: number | null;
+  string_cable_cost_per_m: number;
+  downstream_cable_cost_per_m: number;
+  box_cost: number;
+  extra_boxes: number;
+  box_count: number | null;
+  optimize_downstream: boolean;
+  seed: number;
+  level_id?: string | null;
+}
+
+export interface ItsOptimizeMetrics {
+  string_length_m: number;
+  string_cost: number;
+  downstream_length_m: number;
+  downstream_cost: number;
+  box_count: number;
+  box_cost_total: number;
+  total_cost: number;
+  unassigned: number;
+}
+
+export interface ItsOptimizeFill {
+  id: string;
+  name: string;
+  used: number;
+  capacity: number;
+  current_a: number;
+  length_m: number;
+}
+
+export interface ItsOptimizePreview {
+  before: ItsOptimizeMetrics;
+  after: ItsOptimizeMetrics;
+  fills: ItsOptimizeFill[];
+  unassigned: string[];
+  snap_rule: string;
+  settings: ItsOptimizeSettings;
+  k_min: number;
+  k_used: number;
+  level_id: string;
+  downstream_level_id?: string | null;
 }
 
 export interface ItsDesign {
