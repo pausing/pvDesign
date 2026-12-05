@@ -32,6 +32,7 @@ export function useProject(id: string | undefined) {
           electrical_bt: next.electrical_bt,
           electrical_mv: next.electrical_mv,
           its_design: next.its_design ?? { blocks: [] },
+          crs: next.crs ?? null,
         })
         .then((saved) => {
           if (latest.current && latest.current.id === saved.id) {

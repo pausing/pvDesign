@@ -32,6 +32,14 @@ from dataclasses import dataclass, field
 from typing import Optional
 from uuid import uuid4
 
+from app.geo import (
+    GEO_BOX_CLEAR_M,
+    GEO_GRID_STEP_M,
+    GEO_OUTSET_M,
+    geo_bbox,
+    has_geo,
+    point_in_obb,
+)
 from app.its_design import (
     TABLE_CELL_H_PX,
     TABLE_CELL_W_PX,
@@ -75,6 +83,13 @@ SNAP_RULE = (
     "the layout bounding box excluding an inflated table rectangle (so the 70×40 "
     "combiner glyph does not sit on modules). Candidates closer than 76 px to an "
     "already placed box are skipped; anchors are clamped onto the canvas."
+)
+SNAP_RULE_GEO = (
+    "Georeferenced layout: each box snaps in metres to the nearest free candidate "
+    "that does not overlap a tracker footprint: (1) points just beyond each tracker "
+    "axis end, (2) points in the row gap perpendicular to the axis, (3) a coarse "
+    "grid over the plant bounding box. Cable length is Manhattan in metres (true "
+    "CRS distances); Euclidean length is stored for reference."
 )
 
 _SNAP_CLEAR_PX = 76.0
@@ -138,10 +153,12 @@ def _kind_offset(kind: str) -> tuple[float, float]:
 
 def _mean_scale(block: ItsPvBlock) -> tuple[float, float]:
     tracker = first_spec(block, "tracker")
-    return table_scale_m_per_px(tracker)
+    return table_scale_m_per_px(tracker, block)
 
 
 def _scale_for_string(block: ItsPvBlock, string_id: str) -> tuple[float, float]:
+    if has_geo(block):
+        return table_scale_m_per_px(None, block)
     string = next((s for s in block.strings if s.id == string_id), None)
     specs = {spec.id: spec for spec in block.catalog}
     tracker = first_spec(block, "tracker")
@@ -149,7 +166,7 @@ def _scale_for_string(block: ItsPvBlock, string_id: str) -> tuple[float, float]:
         table = next((item for item in items_of(block, "table") if item.id == string.table_id), None)
         if table and table.spec_id and table.spec_id in specs:
             tracker = specs[table.spec_id]
-    return table_scale_m_per_px(tracker)
+    return table_scale_m_per_px(tracker, block)
 
 
 def manhattan_to_point(
@@ -185,8 +202,56 @@ def _inside_rect(x: float, y: float, rect: tuple[float, float, float, float], pa
     return (x0 - pad) <= x <= (x1 + pad) and (y0 - pad) <= y <= (y1 + pad)
 
 
+def _geo_snap_candidates(block: ItsPvBlock) -> list[tuple[float, float]]:
+    """Anchors in metres: tracker ends, row gaps, coarse grid off footprints."""
+    seen: set[tuple[int, int]] = set()
+    points: list[tuple[float, float]] = []
+
+    def add(x: float, y: float) -> None:
+        if any(point_in_obb(x, y, t, pad=0.4) for t in block.geo_trackers):
+            return
+        key = (int(round(x * 4)), int(round(y * 4)))
+        if key in seen:
+            return
+        seen.add(key)
+        points.append((x, y))
+
+    for t in block.geo_trackers:
+        rad = math.radians(t.rotation_deg)
+        c, s = math.cos(rad), math.sin(rad)
+        along = t.length_m / 2.0 + GEO_OUTSET_M
+        across = t.width_m / 2.0 + GEO_OUTSET_M
+        add(t.x + c * along, t.y + s * along)
+        add(t.x - c * along, t.y - s * along)
+        add(t.x - s * across, t.y + c * across)
+        add(t.x + s * across, t.y - c * across)
+        for frac in (-0.5, 0.0, 0.5):
+            px = t.x + c * (t.length_m * frac / 2.0)
+            py = t.y + s * (t.length_m * frac / 2.0)
+            add(px - s * across, py + c * across)
+            add(px + s * across, py - c * across)
+
+    min_x, min_y, max_x, max_y = geo_bbox(block)
+    min_x -= 12
+    min_y -= 12
+    max_x += 12
+    max_y += 12
+    x = min_x
+    while x <= max_x:
+        y = min_y
+        while y <= max_y:
+            add(x, y)
+            y += GEO_GRID_STEP_M
+        x += GEO_GRID_STEP_M
+    if not points:
+        points.append((0.0, 0.0))
+    return points
+
+
 def snap_candidates(block: ItsPvBlock) -> list[tuple[float, float]]:
     """Valid box-anchor candidates (see SNAP_RULE)."""
+    if has_geo(block):
+        return _geo_snap_candidates(block)
     rects = _occupied_tracker_rects(block)
     seen: set[tuple[int, int]] = set()
     points: list[tuple[float, float]] = []
@@ -256,10 +321,14 @@ def snap_anchor(
     taken: list[tuple[float, float]],
     sx: float,
     sy: float,
+    *,
+    geo: bool = False,
 ) -> tuple[float, float]:
+    clear = GEO_BOX_CLEAR_M if geo else _SNAP_CLEAR_PX
+
     def blocked(cx: float, cy: float) -> bool:
         for tx, ty in taken:
-            if abs(cx - tx) + abs(cy - ty) < _SNAP_CLEAR_PX:
+            if abs(cx - tx) + abs(cy - ty) < clear:
                 return True
         return False
 
@@ -269,10 +338,10 @@ def snap_anchor(
     )
     for cx, cy in ranked:
         if not blocked(cx, cy):
-            return max(36.0, cx), max(28.0, cy)
+            return (cx, cy) if geo else (max(36.0, cx), max(28.0, cy))
     if ranked:
-        return max(36.0, ranked[0][0]), max(28.0, ranked[0][1])
-    return max(36.0, x), max(28.0, y)
+        return (ranked[0][0], ranked[0][1]) if geo else (max(36.0, ranked[0][0]), max(28.0, ranked[0][1]))
+    return (x, y) if geo else (max(36.0, x), max(28.0, y))
 
 
 def _weighted_median(values: list[float], weights: list[float]) -> float:
@@ -501,6 +570,7 @@ def locate_and_assign(
     box_cost: float,
     seed: int,
     initial: Optional[list[Site]] = None,
+    geo: bool = False,
 ) -> _SearchBest:
     best = _SearchBest()
 
@@ -518,7 +588,7 @@ def locate_and_assign(
         taken: list[tuple[float, float]] = []
         snapped: list[Site] = []
         for site in sites:
-            x, y = snap_anchor(site.x, site.y, candidates, taken, sx_mean, sy_mean)
+            x, y = snap_anchor(site.x, site.y, candidates, taken, sx_mean, sy_mean, geo=geo)
             taken.append((x, y))
             snapped.append(Site(x, y, cap_inputs, cap_current))
         sites = snapped
@@ -547,7 +617,7 @@ def locate_and_assign(
                 mx, my = relocate_site_given_anchor(demands, members[j], site.x, site.y, sx_mean, sy_mean)
                 if not members[j]:
                     mx, my = site.x, site.y
-                x, y = snap_anchor(mx, my, candidates, taken, sx_mean, sy_mean)
+                x, y = snap_anchor(mx, my, candidates, taken, sx_mean, sy_mean, geo=geo)
                 taken.append((x, y))
                 next_sites.append(Site(x, y, cap_inputs, cap_current))
             if all(abs(a.x - b.x) < 0.5 and abs(a.y - b.y) < 0.5 for a, b in zip(sites, next_sites)):
@@ -578,7 +648,7 @@ def _demands_for_strings(block: ItsPvBlock) -> list[Demand]:
 def _demands_for_items(block: ItsPvBlock, items: list[ItsPlacedItem], sx: float, sy: float) -> list[Demand]:
     out: list[Demand] = []
     for item in items:
-        ax, ay = asset_anchor(item)
+        ax, ay = asset_anchor(item, block)
         out.append(
             Demand(
                 id=item.id,
@@ -648,8 +718,8 @@ def _downstream_length_m(block: ItsPvBlock, child_ids: set[str], parent_ids: set
         p_item = by_item.get(parent)
         if not c_item or not p_item:
             continue
-        x1, y1 = asset_anchor(c_item)
-        x2, y2 = asset_anchor(p_item)
+        x1, y1 = asset_anchor(c_item, block)
+        x2, y2 = asset_anchor(p_item, block)
         total += abs(x1 - x2) * sx + abs(y1 - y2) * sy
     return total
 
@@ -699,7 +769,7 @@ def _resize_level_items(
     ]
     existing = sorted(existing, key=lambda item: (item.sort_order, item.name, item.id))
     spec = first_spec(block, kind if kind != "node" else "string_box")
-    ox, oy = _kind_offset(kind)
+    ox, oy = (0.0, 0.0) if has_geo(block) else _kind_offset(kind)
     prefix = {"string_box": "opt-cb", "sectioning_box": "opt-sb", "its": "opt-its"}.get(kind, "opt-node")
     label = level.label.split("(")[0].strip() or "Box"
     next_items: list[ItsPlacedItem] = []
@@ -885,7 +955,7 @@ def optimize_block(block: ItsPvBlock, request: ItsOptimizeRequest) -> tuple[ItsP
         while len(padded) < k_user:
             padded.append(existing_parents[len(padded) % len(existing_parents)])
         initial_sites = [
-            Site(asset_anchor(item)[0], asset_anchor(item)[1], cap_in, cap_i) for item in padded[:k_user]
+            Site(asset_anchor(item, working)[0], asset_anchor(item, working)[1], cap_in, cap_i) for item in padded[:k_user]
         ]
 
     best_k_plan: Optional[tuple[int, HopPlan, float]] = None
@@ -893,7 +963,7 @@ def optimize_block(block: ItsPvBlock, request: ItsOptimizeRequest) -> tuple[ItsP
         init = initial_sites if initial_sites and len(initial_sites) == k else None
         if init is None and existing_parents:
             sweep_from_existing = [
-                Site(asset_anchor(existing_parents[i % len(existing_parents)])[0], asset_anchor(existing_parents[i % len(existing_parents)])[1], cap_in, cap_i)
+                Site(asset_anchor(existing_parents[i % len(existing_parents)], working)[0], asset_anchor(existing_parents[i % len(existing_parents)], working)[1], cap_in, cap_i)
                 for i in range(k)
             ]
             init = sweep_from_existing
@@ -909,6 +979,7 @@ def optimize_block(block: ItsPvBlock, request: ItsOptimizeRequest) -> tuple[ItsP
             box_cost=settings.box_cost,
             seed=settings.seed + k * 17,
             initial=init,
+            geo=has_geo(working),
         )
         # Placeholder ids until resize
         fake_ids = [f"tmp-{j}" for j in range(k)]
@@ -1010,7 +1081,7 @@ def optimize_block(block: ItsPvBlock, request: ItsOptimizeRequest) -> tuple[ItsP
         after=after,
         fills=fills,
         unassigned=plan.unassigned,
-        snap_rule=SNAP_RULE,
+        snap_rule=SNAP_RULE_GEO if has_geo(working) else SNAP_RULE,
         settings=settings,
         k_min=k_min,
         k_used=k,
@@ -1037,7 +1108,7 @@ def _optimize_downstream(
     k_min = max(1, math.ceil(n / cap_in)) if n else 1
     k = max(k_min, len(parents) or k_min)
     initial = [
-        Site(asset_anchor(item)[0], asset_anchor(item)[1], cap_in, cap_i)
+        Site(asset_anchor(item, block)[0], asset_anchor(item, block)[1], cap_in, cap_i)
         for item in (parents[:k] or [])
     ]
     while len(initial) < k and initial:
@@ -1054,6 +1125,7 @@ def _optimize_downstream(
         box_cost=settings.box_cost,
         seed=settings.seed + 97,
         initial=initial or None,
+        geo=has_geo(block),
     )
     items = _resize_level_items(block, parent_level, k, search.sites, cap_in)
     working = block.model_copy(update={"items": items})

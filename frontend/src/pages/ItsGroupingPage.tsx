@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from "react";
 import { useNavigate, useOutletContext, useParams } from "react-router-dom";
 import { api, downloadBlob } from "../api/client";
+import { DxfImportDialog } from "../components/DxfImportDialog";
 import { ItsConnectionCanvas } from "../components/ItsConnectionCanvas";
 import { ItsConnectionGrid } from "../components/ItsConnectionGrid";
 import { ItsOptimizeDialog, OptimizePreviewBar, defaultOptimizeForm } from "../components/ItsOptimizeDialog";
@@ -33,7 +34,8 @@ function pickXlsx(): Promise<File> {
 export function ItsGroupingPage() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { block, updateBlock, update } = useOutletContext<ItsOutletContext>();
+  const { block, updateBlock, update, project, replaceProject } = useOutletContext<ItsOutletContext>();
+  const [dxfOpen, setDxfOpen] = useState(false);
   const [tab, setTab] = useState<Tab>("canvas");
   const [busy, setBusy] = useState(false);
   const [preview, setPreview] = useState<ItsConnectionPreview | null>(null);
@@ -238,6 +240,8 @@ export function ItsGroupingPage() {
             onChange={(next) => updateBlock(() => next)}
             onAutoAssign={autoAssign}
             onOptimize={openOptimize}
+            onImportDxf={() => setDxfOpen(true)}
+            crs={project?.crs}
             busy={busy}
             readOnly={Boolean(optBlock)}
           />
@@ -252,6 +256,15 @@ export function ItsGroupingPage() {
           busy={busy}
           error={optError}
         />
+        {id ? (
+          <DxfImportDialog
+            open={dxfOpen}
+            projectId={id}
+            blockId={block.id}
+            onClose={() => setDxfOpen(false)}
+            onApplied={(next) => replaceProject(next)}
+          />
+        ) : null}
         {tab === "excel" ? (
           <div className="space-y-3 overflow-auto p-4">
             <p className="text-[13px] text-muted">
