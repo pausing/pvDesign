@@ -9,7 +9,10 @@ import type {
   ElectricalMvConfig,
   ElectricalMvPreview,
   PortalUser,
+  CoordSpace,
   ItsConnectionPreview,
+  PlantAssetImportPreview,
+  PlantAssetRow,
   ItsDesign,
   ItsDistributeReport,
   ItsDistributeRequest,
@@ -267,6 +270,45 @@ export const api = {
       method: "POST",
       body: JSON.stringify(body),
     }),
+
+  listPlantAssets: (id: string, blockId?: string) => {
+    const q = blockId ? `?block_id=${encodeURIComponent(blockId)}` : "";
+    return request<{ coord_space: CoordSpace; count: number; assets: PlantAssetRow[] }>(
+      `/pv/api/projects/${id}/assets${q}`,
+    );
+  },
+
+  exportPlantAssets: (id: string, coord?: CoordSpace) =>
+    request<Blob>(`/pv/api/projects/${id}/assets/export${coord ? `?coord=${coord}` : ""}`),
+
+  parsePlantAssets: (id: string, file: File, coord?: CoordSpace) => {
+    const body = new FormData();
+    body.append("file", file);
+    const q = coord ? `?coord=${coord}` : "";
+    return request<PlantAssetImportPreview>(`/pv/api/projects/${id}/assets/parse${q}`, { method: "POST", body });
+  },
+
+  importPlantAssets: (
+    id: string,
+    file: File,
+    opts?: { coord?: CoordSpace; updateExisting?: boolean; createNew?: boolean; deleteMissing?: boolean },
+  ) => {
+    const body = new FormData();
+    body.append("file", file);
+    const params = new URLSearchParams();
+    if (opts?.coord) params.set("coord", opts.coord);
+    if (opts?.updateExisting === false) params.set("update_existing", "false");
+    if (opts?.createNew === false) params.set("create_new", "false");
+    if (opts?.deleteMissing) params.set("delete_missing", "true");
+    const q = params.toString() ? `?${params}` : "";
+    return request<{
+      applied: boolean;
+      preview: PlantAssetImportPreview;
+      project: Project;
+      created_ids?: string[];
+      deleted_ids?: string[];
+    }>(`/pv/api/projects/${id}/assets/import${q}`, { method: "POST", body });
+  },
 
   inspectDxf: (id: string, file: File) => {
     const body = new FormData();

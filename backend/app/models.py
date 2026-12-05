@@ -309,6 +309,7 @@ class ItsPlacedItem(BaseModel):
     level_id: Optional[str] = None
     max_inputs: Optional[int] = None
     max_current_a: Optional[float] = None
+    rotation_deg: float = 0.0
 
 
 class PlantCrs(BaseModel):
@@ -332,6 +333,15 @@ class GeoTracker(BaseModel):
     strings: int = Field(ge=1, default=2)
     pv_block_id: Optional[str] = None
     source_id: Optional[str] = None
+
+
+class TrackerPose(BaseModel):
+    """Independent canvas pose for a grid-cell tracker (px). Geo plants mutate GeoTracker instead."""
+
+    x: float
+    y: float
+    rotation_deg: float = 0.0
+    name: Optional[str] = None
 
 
 class GeoRing(BaseModel):
@@ -444,6 +454,7 @@ class ItsPvBlock(BaseModel):
     optimize_settings: Optional[ItsOptimizeSettings] = None
     geo_trackers: list[GeoTracker] = Field(default_factory=list)
     geo_boundary: list[GeoRing] = Field(default_factory=list)
+    tracker_poses: dict[str, TrackerPose] = Field(default_factory=dict)
 
 
 class ItsDesign(BaseModel):
@@ -468,6 +479,7 @@ class ItsBlockPatch(BaseModel):
     optimize_settings: Optional[ItsOptimizeSettings] = None
     geo_trackers: Optional[list[GeoTracker]] = None
     geo_boundary: Optional[list[GeoRing]] = None
+    tracker_poses: Optional[dict[str, TrackerPose]] = None
 
 
 class ItsWarning(BaseModel):
@@ -679,3 +691,30 @@ class DxfApplyRequest(DxfPreviewRequest):
 
 class CatalogPayload(BaseModel):
     catalog: list[AssetDefinition]
+
+
+ItsPlantAssetType = Literal["tracker", "string_box", "sectioning_box", "its"]
+CoordSpace = Literal["local", "crs"]
+
+
+class ItsAssetOffsetRequest(BaseModel):
+    ids: list[str] = Field(default_factory=list)
+    dx: float = 0.0
+    dy: float = 0.0
+    coord_space: CoordSpace = "local"
+
+
+class ItsAssetPatch(BaseModel):
+    name: Optional[str] = None
+    x: Optional[float] = None
+    y: Optional[float] = None
+    rotation_deg: Optional[float] = None
+    coord_space: CoordSpace = "local"
+    tracker_type: Optional[str] = None
+    strings: Optional[int] = None
+    length_m: Optional[float] = None
+    width_m: Optional[float] = None
+    parent_id: Optional[str] = None
+    clear_parent: bool = False
+    max_inputs: Optional[int] = None
+    max_current_a: Optional[float] = None

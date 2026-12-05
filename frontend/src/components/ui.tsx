@@ -66,13 +66,13 @@ export function TextInput({
   ...props
 }: Omit<InputHTMLAttributes<HTMLInputElement>, "value" | "onChange"> & {
   value: string;
-  onChange: (v: string) => void;
+  onChange?: (v: string) => void;
 }) {
   return (
     <input
       type="text"
       value={value}
-      onChange={(e) => onChange(e.target.value)}
+      onChange={(e) => onChange?.(e.target.value)}
       className="w-full"
       {...props}
     />

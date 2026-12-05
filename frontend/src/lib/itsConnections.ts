@@ -158,6 +158,14 @@ export function trackerEndsForString(block: ItsPvBlock, string: ItsString): { le
   const col = cell % cols;
   const leftX = table.x + TABLE_PAD_PX + col * TABLE_CELL_W_PX;
   const y = table.y + TABLE_PAD_PX + row * TABLE_CELL_H_PX + TABLE_INNER_H_PX / 2;
+  const pose = block.tracker_poses?.[`${table.id}:r${row}c${col}`];
+  if (pose) {
+    const half = TABLE_INNER_W_PX / 2;
+    const rad = ((pose.rotation_deg ?? 0) * Math.PI) / 180;
+    const dx = Math.cos(rad) * half;
+    const dy = Math.sin(rad) * half;
+    return { left: { x: pose.x - dx, y: pose.y - dy }, right: { x: pose.x + dx, y: pose.y + dy } };
+  }
   return { left: { x: leftX, y }, right: { x: leftX + TABLE_INNER_W_PX, y } };
 }
 

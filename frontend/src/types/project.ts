@@ -290,6 +290,7 @@ export interface ItsPlacedItem {
   level_id?: string | null;
   max_inputs?: number | null;
   max_current_a?: number | null;
+  rotation_deg?: number;
 }
 
 export interface PlantCrs {
@@ -309,6 +310,13 @@ export interface GeoTracker {
   strings: number;
   pv_block_id?: string | null;
   source_id?: string | null;
+}
+
+export interface TrackerPose {
+  x: number;
+  y: number;
+  rotation_deg?: number;
+  name?: string | null;
 }
 
 export interface GeoRing {
@@ -383,6 +391,7 @@ export interface ItsPvBlock {
   optimize_settings?: ItsOptimizeSettings | null;
   geo_trackers?: GeoTracker[];
   geo_boundary?: GeoRing[];
+  tracker_poses?: Record<string, TrackerPose>;
 }
 
 export interface ItsOptimizeSettings {
@@ -497,6 +506,43 @@ export interface ItsDistributeReport {
   components: Record<string, number>;
   message: string;
   assigned_trackers?: number;
+}
+
+export type PlantAssetType = "tracker" | "string_box" | "sectioning_box" | "its";
+export type CoordSpace = "local" | "crs";
+
+export interface PlantAssetRow {
+  id: string;
+  type: PlantAssetType;
+  name: string;
+  pv_block: string;
+  pv_block_id: string;
+  x_local: number | null;
+  y_local: number | null;
+  x_crs: number | null;
+  y_crs: number | null;
+  rotation_deg: number | null;
+  length_m: number | null;
+  width_m: number | null;
+  strings: number | null;
+  tracker_type: string;
+  parent_id: string | null;
+  parent_name: string | null;
+  max_inputs: number | null;
+  max_current_a: number | null;
+  spec_id: string | null;
+  field_id?: string | null;
+}
+
+export interface PlantAssetImportPreview {
+  coord_space: CoordSpace | string;
+  rows: number;
+  moved: { id: string; from: number[]; to: number[] }[];
+  changed: { id: string; fields: string[] }[];
+  new: { id: string; type: string; name: string }[];
+  missing: { id: string; type: string; name: string }[];
+  errors: string[];
+  warnings: string[];
 }
 
 export type AppModule = "layout_config" | "its_design";

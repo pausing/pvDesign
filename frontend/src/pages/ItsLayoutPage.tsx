@@ -1,8 +1,9 @@
-import { useRef, useState, type MouseEvent, type WheelEvent } from "react";
-import { useOutletContext, useParams } from "react-router-dom";
+import { useEffect, useRef, useState, type MouseEvent, type WheelEvent } from "react";
+import { useNavigate, useOutletContext, useParams, useSearchParams } from "react-router-dom";
+import { AssetPropertiesPanel } from "../components/AssetPropertiesPanel";
 import { DxfImportDialog } from "../components/DxfImportDialog";
 import { GeoBoundary, GeoEquipment, GeoHud, GeoTrackers } from "../components/GeoCanvasLayer";
-import { Button, Field, NumInput, TextInput } from "../components/ui";
+import { Button } from "../components/ui";
 import {
   firstSpec,
   itemsOf,
@@ -12,19 +13,21 @@ import {
 } from "../lib/itsDesign";
 import { clientToGeoWorld, fitGeoView, hasGeo } from "../lib/geo";
 import { childrenOf } from "../lib/itsConnections";
+import { listTrackers } from "../lib/itsTrackers";
 import { ITS_ITEM_LABEL, ITS_KIND_COLOR } from "../lib/itsKinds";
 import type { ItsItemKind, ItsPlacedItem } from "../types/project";
 import type { ItsOutletContext } from "./ItsWorkspace";
 
 type Tool = "select" | ItsItemKind;
-type Selection = { type: "item"; id: string } | null;
 
 export function ItsLayoutPage() {
   const { id } = useParams();
+  const navigate = useNavigate();
+  const [search] = useSearchParams();
   const { block, updateBlock, project, replaceProject } = useOutletContext<ItsOutletContext>();
   const svgRef = useRef<SVGSVGElement>(null);
   const [tool, setTool] = useState<Tool>("select");
-  const [selection, setSelection] = useState<Selection>(null);
+  const [selection, setSelection] = useState<string[]>([]);
   const [dxfOpen, setDxfOpen] = useState(false);
   const [cursor, setCursor] = useState<{ x: number; y: number } | null>(null);
   const geo = hasGeo(block);
@@ -41,9 +44,28 @@ export function ItsLayoutPage() {
   const view = block.view ?? { x: 0, y: 0, zoom: 1 };
   const tables = itemsOf(block, "table");
   const boxes = itemsOf(block, "string_box");
+  const sbs = itemsOf(block, "sectioning_box");
   const skids = itemsOf(block, "its");
   const stringCount = block.strings.length;
-  const selectedItem = selection?.type === "item" ? block.items.find((i) => i.id === selection.id) : null;
+  const trackers = listTrackers(block);
+  const selectedItem = selection.length === 1 ? block.items.find((i) => i.id === selection[0]) : null;
+
+  const toggleSelect = (ids: string[], additive: boolean) => {
+    setSelection((prev) => {
+      if (!additive) return ids;
+      const set = new Set(prev);
+      ids.forEach((id) => {
+        if (set.has(id)) set.delete(id);
+        else set.add(id);
+      });
+      return [...set];
+    });
+  };
+
+  useEffect(() => {
+    const focus = search.get("focus");
+    if (focus) toggleSelect([focus], false);
+  }, [search]);
 
   const clientToWorld = (e: MouseEvent | WheelEvent) => {
     const svg = svgRef.current;
@@ -70,7 +92,7 @@ export function ItsLayoutPage() {
       y,
     };
     updateBlock((current) => ({ ...current, items: [...current.items, item] }));
-    setSelection({ type: "item", id: item.id });
+    setSelection([item.id]);
     setTool("select");
   };
 
@@ -86,7 +108,7 @@ export function ItsLayoutPage() {
       ...current,
       items: current.items.filter((item) => item.id !== id),
     }));
-    setSelection(null);
+    setSelection([]);
   };
 
   const onCanvasMouseDown = (e: MouseEvent<SVGSVGElement>) => {
@@ -97,13 +119,14 @@ export function ItsLayoutPage() {
       addItem(tool, world.x, world.y);
       return;
     }
+    if (!e.shiftKey) setSelection([]);
     drag.current = { kind: "pan", startX: e.clientX, startY: e.clientY, origX: view.x, origY: view.y };
   };
 
   const onItemMouseDown = (e: MouseEvent, item: ItsPlacedItem) => {
     e.stopPropagation();
     moved.current = false;
-    setSelection({ type: "item", id: item.id });
+    toggleSelect([item.id], e.shiftKey);
     drag.current = {
       kind: "item",
       id: item.id,
@@ -176,6 +199,7 @@ export function ItsLayoutPage() {
             </Button>
           ))}
           <Button onClick={() => setDxfOpen(true)}>Import DXF</Button>
+          <Button onClick={() => id && navigate(`/layout-config/${id}/asset-list`)}>Assets list</Button>
           {geo ? (
             <Button onClick={fitExtents}>Fit to extents</Button>
           ) : null}
@@ -212,10 +236,10 @@ export function ItsLayoutPage() {
               {geo ? (
                 <GeoTrackers
                   trackers={block.geo_trackers ?? []}
-                  selectedId={selectedItem?.id}
+                  selectedIds={new Set(selection)}
                   onTrackerDown={(e, tracker) => {
                     e.stopPropagation();
-                    setSelection({ type: "item", id: tracker.id });
+                    toggleSelect([tracker.id], e.shiftKey);
                   }}
                 />
               ) : null}
@@ -225,7 +249,7 @@ export function ItsLayoutPage() {
                 const tracker = specById(block, table.spec_id) ?? firstSpec(block, "tracker");
                 const w = 28 * table.tables_per_row;
                 const h = 18 * table.rows;
-                const selected = selectedItem?.id === table.id;
+                const selected = selection.includes(table.id);
                 return (
                   <g
                     key={table.id}
@@ -242,17 +266,27 @@ export function ItsLayoutPage() {
                       strokeWidth={selected ? 2 : 1}
                     />
                     {Array.from({ length: table.rows }).map((_, r) =>
-                      Array.from({ length: table.tables_per_row }).map((__, c) => (
-                        <rect
-                          key={`${r}-${c}`}
-                          x={3 + c * 28}
-                          y={3 + r * 18}
-                          width={22}
-                          height={12}
-                          rx={1}
-                          fill="#2a6b4c"
-                        />
-                      )),
+                      Array.from({ length: table.tables_per_row }).map((__, c) => {
+                        const tid = `${table.id}:r${r}c${c}`;
+                        const hit = selection.includes(tid);
+                        return (
+                          <rect
+                            key={`${r}-${c}`}
+                            x={3 + c * 28}
+                            y={3 + r * 18}
+                            width={22}
+                            height={12}
+                            rx={1}
+                            fill="#2a6b4c"
+                            stroke={hit ? "#3dcc8c" : "transparent"}
+                            strokeWidth={hit ? 1.5 : 0}
+                            onMouseDown={(ev) => {
+                              ev.stopPropagation();
+                              toggleSelect([tid], ev.shiftKey);
+                            }}
+                          />
+                        );
+                      }),
                     )}
                     <text x={4} y={h + 12} fill="#8b93a7" fontSize={10}>
                       {table.name} · {stringsForTable(table, tracker)} str
@@ -265,7 +299,7 @@ export function ItsLayoutPage() {
                 const used = usedOnBox(box.id);
                 const cap = spec?.inputs ?? null;
                 const overload = cap != null && used > cap;
-                const selected = selectedItem?.id === box.id;
+                const selected = selection.includes(box.id);
                 if (geo) {
                   return (
                     <GeoEquipment
@@ -307,7 +341,7 @@ export function ItsLayoutPage() {
               })}
               {skids.map((skid) => {
                 const spec = specById(block, skid.spec_id);
-                const selected = selectedItem?.id === skid.id;
+                const selected = selection.includes(skid.id);
                 if (geo) {
                   return (
                     <GeoEquipment
@@ -360,92 +394,55 @@ export function ItsLayoutPage() {
             onApplied={(next) => replaceProject(next)}
           />
         ) : null}
-        {selectedItem ? (
-          <div className="grid grid-cols-2 gap-3 border-t border-line px-3 py-2 sm:grid-cols-5">
-            <Field label="Name">
-              <TextInput value={selectedItem.name} onChange={(v) => patchItem(selectedItem.id, { name: v })} />
-            </Field>
-            <Field label="Spec">
-              <select
-                className="w-full text-[13px]"
-                value={selectedItem.spec_id ?? ""}
-                onChange={(e) => patchItem(selectedItem.id, { spec_id: e.target.value || null })}
-              >
-                <option value="">None</option>
-                {block.catalog
-                  .filter((s) =>
-                    selectedItem.kind === "table" ? s.kind === "tracker" : s.kind === selectedItem.kind,
-                  )
-                  .map((s) => (
-                    <option key={s.id} value={s.id}>
-                      {s.name}
-                    </option>
-                  ))}
-              </select>
-            </Field>
-            {selectedItem.kind === "table" ? (
-              <>
-                <Field label="Rows">
-                  <NumInput
-                    value={selectedItem.rows}
-                    min={1}
-                    onChange={(v) => patchItem(selectedItem.id, { rows: Math.max(1, v ?? 1) })}
-                  />
-                </Field>
-                <Field label="Tables / row">
-                  <NumInput
-                    value={selectedItem.tables_per_row}
-                    min={1}
-                    onChange={(v) =>
-                      patchItem(selectedItem.id, { tables_per_row: Math.max(1, v ?? 1) })
-                    }
-                  />
-                </Field>
-              </>
-            ) : (
-              <div />
-            )}
-            <div className="flex items-end">
-              <Button variant="danger" onClick={() => removeItem(selectedItem.id)}>
-                Remove
-              </Button>
-            </div>
-          </div>
-        ) : (
-          <div className="border-t border-line px-3 py-2 text-[12px] text-muted">
+        <div className="flex items-center gap-2 border-t border-line px-3 py-2 text-[12px] text-muted">
+          <span className="flex-1">
             {geo
-              ? "Georeferenced trackers at true scale (metres). Wheel zoom, drag pan, Fit to extents. Boxes and ITS drag in metres."
-              : "Drag to pan. Place tables, string boxes, and the ITS. Table geometry syncs strings on this layout plant. Import DXF for true-scale georeferenced trackers."}
-          </div>
-        )}
+              ? "Select any tracker or box for properties. Shift-click multi-select to offset. Trackers can be moved here; Optimize/Distribute still never move them."
+              : "Select a tracker cell or box. Properties edit ID/name, X/Y (local metres), rotation, and parent. Shift-click for offset move."}
+          </span>
+          {selectedItem ? (
+            <Button variant="danger" onClick={() => removeItem(selectedItem.id)}>
+              Remove
+            </Button>
+          ) : null}
+        </div>
       </section>
 
-      <aside className="flex min-h-0 flex-col overflow-auto p-4">
-        <h3 className="text-[13px] font-medium">Placed equipment</h3>
-        <p className="mt-1 text-[12px] text-muted">
-          Equipment for this layout plant only. ITS Design has its own plants.
-        </p>
-        <ul className="mt-3 space-y-2 text-[12px]">
-          {tables.map((table) => {
-            const tracker = specById(block, table.spec_id) ?? firstSpec(block, "tracker");
-            return (
-              <li key={table.id}>
-                <button type="button" className="text-left hover:text-accent" onClick={() => setSelection({ type: "item", id: table.id })}>
-                  {table.name} · {table.rows}×{table.tables_per_row} · {stringsForTable(table, tracker)} str
-                </button>
-              </li>
-            );
-          })}
+      <aside className="flex min-h-0 flex-col overflow-auto">
+        {project ? (
+          <AssetPropertiesPanel
+            project={project}
+            block={block}
+            selectedIds={selection}
+            onChange={(next) => updateBlock(() => next)}
+            onOpenList={() => id && navigate(`/layout-config/${id}/asset-list`)}
+          />
+        ) : null}
+        <ul className="max-h-48 shrink-0 space-y-1 overflow-auto border-t border-line px-4 py-3 text-[12px]">
+          {trackers.slice(0, 8).map((unit) => (
+            <li key={unit.id}>
+              <button type="button" className="text-left hover:text-accent" onClick={() => setSelection([unit.id])}>
+                {unit.name}
+              </button>
+            </li>
+          ))}
           {boxes.map((box) => (
             <li key={box.id}>
-              <button type="button" className="text-left hover:text-accent" onClick={() => setSelection({ type: "item", id: box.id })}>
-                {box.name} · {usedOnBox(box.id)} strings attached
+              <button type="button" className="text-left hover:text-accent" onClick={() => setSelection([box.id])}>
+                {box.name} · {usedOnBox(box.id)} in
+              </button>
+            </li>
+          ))}
+          {sbs.map((sb) => (
+            <li key={sb.id}>
+              <button type="button" className="text-left hover:text-accent" onClick={() => setSelection([sb.id])}>
+                {sb.name}
               </button>
             </li>
           ))}
           {skids.map((skid) => (
             <li key={skid.id}>
-              <button type="button" className="text-left hover:text-accent" onClick={() => setSelection({ type: "item", id: skid.id })}>
+              <button type="button" className="text-left hover:text-accent" onClick={() => setSelection([skid.id])}>
                 {skid.name}
               </button>
             </li>

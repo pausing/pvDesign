@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from "react";
-import { useNavigate, useOutletContext, useParams } from "react-router-dom";
+import { useNavigate, useOutletContext, useParams, useSearchParams } from "react-router-dom";
 import { api, downloadBlob } from "../api/client";
 import { DxfImportDialog } from "../components/DxfImportDialog";
 import { ItsConnectionCanvas } from "../components/ItsConnectionCanvas";
@@ -7,6 +7,7 @@ import { ItsConnectionGrid } from "../components/ItsConnectionGrid";
 import { ItsDistributeDialog } from "../components/ItsDistributeDialog";
 import { ItsOptimizeDialog, OptimizePreviewBar, defaultOptimizeForm } from "../components/ItsOptimizeDialog";
 import { ItsValidationPanel } from "../components/ItsValidationPanel";
+import { AssetPropertiesPanel } from "../components/AssetPropertiesPanel";
 import { Button, Card } from "../components/ui";
 import { CABLE_METRIC } from "../lib/itsConnections";
 import { itsDesignOf, replaceItsBlock, validateItsBlock } from "../lib/itsDesign";
@@ -41,7 +42,9 @@ function pickXlsx(): Promise<File> {
 export function ItsGroupingPage() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const [search] = useSearchParams();
   const { block, updateBlock, update, project, replaceProject } = useOutletContext<ItsOutletContext>();
+  const [canvasSelection, setCanvasSelection] = useState<string[]>([]);
   const [dxfOpen, setDxfOpen] = useState(false);
   const [tab, setTab] = useState<Tab>("canvas");
   const [busy, setBusy] = useState(false);
@@ -274,6 +277,8 @@ export function ItsGroupingPage() {
             crs={project?.crs}
             busy={busy}
             readOnly={Boolean(optBlock)}
+            focusId={search.get("focus")}
+            onSelectionChange={setCanvasSelection}
           />
         ) : null}
         <ItsDistributeDialog
@@ -368,12 +373,23 @@ export function ItsGroupingPage() {
           </div>
         ) : null}
       </section>
-      <aside className="min-h-0 overflow-auto p-4">
-        <ItsValidationPanel validation={validation} />
-        <p className="mt-3 text-[11px] text-muted">
-          Grouping is this connection view. Hierarchy sets which levels exist; Quantities creates
-          the instances you wire here.
-        </p>
+      <aside className="flex min-h-0 flex-col overflow-hidden">
+        {project ? (
+          <AssetPropertiesPanel
+            project={project}
+            block={canvasBlock}
+            selectedIds={canvasSelection}
+            onChange={(next) => updateBlock(() => next)}
+            onOpenList={() => id && navigate(`/its/${id}/asset-list`)}
+          />
+        ) : null}
+        <div className="border-t border-line p-4">
+          <ItsValidationPanel validation={validation} />
+          <p className="mt-3 text-[11px] text-muted">
+            Grouping is this connection view. Hierarchy sets which levels exist; Quantities creates
+            the instances you wire here. Optimize/Distribute never move trackers; manual edits here can.
+          </p>
+        </div>
       </aside>
     </div>
   );
