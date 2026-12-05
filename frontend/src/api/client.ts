@@ -7,6 +7,7 @@ import type {
   PortalUser,
   ItsConnectionPreview,
   ItsDesign,
+  ItsOptimizePreview,
   ItsElectricalLevel,
   ItsHierarchy,
   ItsHierarchyMove,
@@ -220,6 +221,33 @@ export const api = {
     }>(`/pv/api/projects/${id}/its-design/blocks/${blockId}/connections/auto-assign`, {
       method: "POST",
       body: JSON.stringify({ level_id: levelId ?? null }),
+    }),
+
+  optimizeItsConnections: (
+    id: string,
+    blockId: string,
+    body: {
+      level_id?: string | null;
+      max_inputs?: number | null;
+      string_cable_cost_per_m: number;
+      downstream_cable_cost_per_m: number;
+      box_cost: number;
+      extra_boxes: number;
+      box_count?: number | null;
+      optimize_downstream: boolean;
+      seed?: number;
+      apply: boolean;
+    },
+  ) =>
+    request<{
+      applied: boolean;
+      block: ItsPvBlock;
+      preview: ItsOptimizePreview;
+      validation: ItsValidation;
+      cable_metric: string;
+    }>(`/pv/api/projects/${id}/its-design/blocks/${blockId}/connections/optimize`, {
+      method: "POST",
+      body: JSON.stringify(body),
     }),
 
   importMvElectrical: (id: string, file: File, mode: "replace" | "merge") => {

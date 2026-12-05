@@ -3,11 +3,12 @@ import { useNavigate, useOutletContext, useParams } from "react-router-dom";
 import { api, downloadBlob } from "../api/client";
 import { ItsConnectionCanvas } from "../components/ItsConnectionCanvas";
 import { ItsConnectionGrid } from "../components/ItsConnectionGrid";
+import { ItsOptimizeDialog, OptimizePreviewBar, defaultOptimizeForm } from "../components/ItsOptimizeDialog";
 import { ItsValidationPanel } from "../components/ItsValidationPanel";
 import { Button, Card } from "../components/ui";
 import { CABLE_METRIC } from "../lib/itsConnections";
 import { itsDesignOf, replaceItsBlock, validateItsBlock } from "../lib/itsDesign";
-import type { ItsConnectionPreview, ItsPvBlock } from "../types/project";
+import type { ItsConnectionPreview, ItsOptimizePreview, ItsOptimizeSettings, ItsPvBlock } from "../types/project";
 import type { ItsOutletContext } from "./ItsWorkspace";
 
 type Tab = "grid" | "canvas" | "excel";
@@ -38,8 +39,13 @@ export function ItsGroupingPage() {
   const [preview, setPreview] = useState<ItsConnectionPreview | null>(null);
   const pending = useRef<File | null>(null);
   const [autoNote, setAutoNote] = useState<string | null>(null);
+  const [optOpen, setOptOpen] = useState(false);
+  const [optForm, setOptForm] = useState<ItsOptimizeSettings>(() => defaultOptimizeForm(block));
+  const [optError, setOptError] = useState<string | null>(null);
+  const [optPreview, setOptPreview] = useState<ItsOptimizePreview | null>(null);
+  const [optBlock, setOptBlock] = useState<ItsPvBlock | null>(null);
 
-  const validation = useMemo(() => validateItsBlock(block), [block]);
+  const validation = useMemo(() => validateItsBlock(optBlock ?? block), [block, optBlock]);
 
   const replaceBlock = (next: ItsPvBlock) => {
     update((p) => ({ ...p, its_design: replaceItsBlock(itsDesignOf(p), next) }));
@@ -118,6 +124,82 @@ export function ItsGroupingPage() {
     }
   };
 
+  const openOptimize = () => {
+    setOptForm(defaultOptimizeForm(block));
+    setOptError(null);
+    setOptOpen(true);
+  };
+
+  const persistSettings = (settings: ItsOptimizeSettings) => {
+    setOptForm(settings);
+    updateBlock((current) => ({ ...current, optimize_settings: settings }));
+  };
+
+  const runOptimize = async () => {
+    if (!id) return;
+    try {
+      setBusy(true);
+      setOptError(null);
+      persistSettings(optForm);
+      const result = await api.optimizeItsConnections(id, block.id, {
+        level_id: optForm.level_id,
+        max_inputs: optForm.max_inputs,
+        string_cable_cost_per_m: optForm.string_cable_cost_per_m,
+        downstream_cable_cost_per_m: optForm.downstream_cable_cost_per_m,
+        box_cost: optForm.box_cost,
+        extra_boxes: optForm.extra_boxes,
+        box_count: optForm.box_count,
+        optimize_downstream: optForm.optimize_downstream,
+        seed: optForm.seed,
+        apply: false,
+      });
+      setOptPreview(result.preview);
+      setOptBlock(result.block);
+      setOptOpen(false);
+      setAutoNote(null);
+    } catch (err) {
+      setOptError(err instanceof Error ? err.message : "Optimize failed");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const applyOptimize = async () => {
+    if (!id) return;
+    try {
+      setBusy(true);
+      const result = await api.optimizeItsConnections(id, block.id, {
+        level_id: optForm.level_id,
+        max_inputs: optForm.max_inputs,
+        string_cable_cost_per_m: optForm.string_cable_cost_per_m,
+        downstream_cable_cost_per_m: optForm.downstream_cable_cost_per_m,
+        box_cost: optForm.box_cost,
+        extra_boxes: optForm.extra_boxes,
+        box_count: optForm.box_count,
+        optimize_downstream: optForm.optimize_downstream,
+        seed: optForm.seed,
+        apply: true,
+      });
+      replaceBlock(result.block);
+      setOptPreview(null);
+      setOptBlock(null);
+      setAutoNote(
+        `Optimize applied · ${result.preview.after.string_length_m.toFixed(1)} m cable · $${result.preview.after.total_cost.toFixed(0)} · ${result.preview.after.box_count} boxes.`,
+      );
+    } catch (err) {
+      window.alert(err instanceof Error ? err.message : "Apply failed");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const cancelOptimize = () => {
+    setOptPreview(null);
+    setOptBlock(null);
+  };
+
+  const canvasBlock = optBlock ?? block;
+
   return (
     <div className="grid h-full min-h-0 grid-cols-1 lg:grid-cols-[1fr_300px]">
       <section className="flex min-h-0 flex-col overflow-hidden border-b border-line lg:border-b-0 lg:border-r">
@@ -146,15 +228,30 @@ export function ItsGroupingPage() {
           </Button>
         </div>
         {autoNote ? <p className="border-b border-line px-4 py-2 text-[12px] text-accent">{autoNote}</p> : null}
+        {optPreview ? (
+          <OptimizePreviewBar preview={optPreview} onApply={() => void applyOptimize()} onCancel={cancelOptimize} busy={busy} />
+        ) : null}
         {tab === "grid" ? <ItsConnectionGrid block={block} onChange={(next) => updateBlock(() => next)} /> : null}
         {tab === "canvas" ? (
           <ItsConnectionCanvas
-            block={block}
+            block={canvasBlock}
             onChange={(next) => updateBlock(() => next)}
             onAutoAssign={autoAssign}
+            onOptimize={openOptimize}
             busy={busy}
+            readOnly={Boolean(optBlock)}
           />
         ) : null}
+        <ItsOptimizeDialog
+          open={optOpen}
+          block={block}
+          form={optForm}
+          onChange={persistSettings}
+          onClose={() => setOptOpen(false)}
+          onRun={() => void runOptimize()}
+          busy={busy}
+          error={optError}
+        />
         {tab === "excel" ? (
           <div className="space-y-3 overflow-auto p-4">
             <p className="text-[13px] text-muted">
