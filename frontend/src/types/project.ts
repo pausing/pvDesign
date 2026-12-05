@@ -240,8 +240,8 @@ export interface PortalUser {
   admin: boolean | null;
 }
 
-export type ItsAssetKind = "module" | "string" | "string_box" | "its" | "tracker";
-export type ItsItemKind = "table" | "string_box" | "its";
+export type ItsAssetKind = "module" | "string" | "string_box" | "sectioning_box" | "its" | "tracker";
+export type ItsItemKind = "table" | "string_box" | "sectioning_box" | "its" | "node";
 
 export interface ItsAssetSpec {
   id: string;
@@ -287,6 +287,9 @@ export interface ItsPlacedItem {
   rows: number;
   tables_per_row: number;
   sort_order?: number;
+  level_id?: string | null;
+  max_inputs?: number | null;
+  max_current_a?: number | null;
 }
 
 export interface ItsString {
@@ -295,6 +298,9 @@ export interface ItsString {
   table_id: string | null;
   spec_id: string | null;
   sort_order?: number;
+  start_x?: number | null;
+  start_y?: number | null;
+  cable_length_m?: number | null;
 }
 
 export type ItsHierarchyType = "its" | "string_box" | "table" | "string" | "module";
@@ -312,8 +318,19 @@ export interface ItsHierarchyMove {
 }
 
 export interface ItsAssignments {
+  parent_of?: Record<string, string>;
   string_to_box: Record<string, string>;
   box_to_its: Record<string, string>;
+}
+
+export interface ItsElectricalLevel {
+  id: string;
+  key: string;
+  label: string;
+  order: number;
+  enabled: boolean;
+  item_kind?: string | null;
+  count: number;
 }
 
 export interface ItsHierarchy {
@@ -321,9 +338,11 @@ export interface ItsHierarchy {
   strings_per_table: number;
   table_count: number;
   string_box_count: number;
+  sectioning_box_count?: number;
   its_count: number;
   auto_assign: boolean;
   levels?: ItsHierarchyLevel[];
+  electrical_levels?: ItsElectricalLevel[];
 }
 
 export interface ItsPvBlock {
@@ -346,6 +365,19 @@ export interface ItsWarning {
   code: string;
   level: "info" | "warn" | "fail";
   message: string;
+  asset_id?: string | null;
+  level_id?: string | null;
+}
+
+export interface ItsLevelSummary {
+  level_id: string;
+  key: string;
+  label: string;
+  enabled: boolean;
+  instance_count: number;
+  assigned: number;
+  orphans: number;
+  overloaded: number;
 }
 
 export interface ItsValidation {
@@ -358,7 +390,20 @@ export interface ItsValidation {
   orphan_strings: number;
   orphan_boxes: number;
   overloaded_boxes: number;
+  overloaded_current?: number;
+  cycles?: number;
+  missing_levels?: number;
+  levels?: ItsLevelSummary[];
   warnings: ItsWarning[];
+}
+
+export interface ItsConnectionPreview {
+  rows: number;
+  assignments: number;
+  errors: string[];
+  warnings: string[];
+  sample: { string_id: string; parents: Record<string, string>; row: number }[];
+  cable_metric?: string;
 }
 
 export type AppModule = "layout_config" | "its_design";

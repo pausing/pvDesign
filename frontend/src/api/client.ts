@@ -5,7 +5,9 @@ import type {
   ElectricalMvConfig,
   ElectricalMvPreview,
   PortalUser,
+  ItsConnectionPreview,
   ItsDesign,
+  ItsElectricalLevel,
   ItsHierarchy,
   ItsHierarchyMove,
   ItsPvBlock,
@@ -162,6 +164,63 @@ export const api = {
 
   validateItsBlock: (id: string, blockId: string) =>
     request<ItsValidation>(`/pv/api/projects/${id}/its-design/blocks/${blockId}/validate`),
+
+  putItsElectricalLevels: (id: string, blockId: string, electrical_levels: ItsElectricalLevel[]) =>
+    request<{ block: ItsPvBlock; validation: ItsValidation }>(
+      `/pv/api/projects/${id}/its-design/blocks/${blockId}/electrical-levels`,
+      { method: "PUT", body: JSON.stringify({ electrical_levels }) },
+    ),
+
+  addItsElectricalLevel: (id: string, blockId: string, label: string, afterId?: string) => {
+    const params = new URLSearchParams({ label });
+    if (afterId) params.set("after_id", afterId);
+    return request<{ block: ItsPvBlock; validation: ItsValidation }>(
+      `/pv/api/projects/${id}/its-design/blocks/${blockId}/electrical-levels?${params}`,
+      { method: "POST" },
+    );
+  },
+
+  downloadItsConnectionTemplate: (id: string, blockId: string) =>
+    request<Blob>(`/pv/api/projects/${id}/its-design/blocks/${blockId}/connections/template`),
+
+  exportItsConnections: (id: string, blockId: string) =>
+    request<Blob>(`/pv/api/projects/${id}/its-design/blocks/${blockId}/connections/export`),
+
+  parseItsConnections: (id: string, blockId: string, file: File) => {
+    const body = new FormData();
+    body.append("file", file);
+    return request<{ preview: ItsConnectionPreview; parent_of: Record<string, string> }>(
+      `/pv/api/projects/${id}/its-design/blocks/${blockId}/connections/parse`,
+      { method: "POST", body },
+    );
+  },
+
+  importItsConnections: (id: string, blockId: string, file: File, mode: "replace" | "merge") => {
+    const body = new FormData();
+    body.append("file", file);
+    return request<{
+      applied: boolean;
+      mode?: string;
+      preview: ItsConnectionPreview;
+      block: ItsPvBlock;
+      validation?: ItsValidation;
+    }>(`/pv/api/projects/${id}/its-design/blocks/${blockId}/connections/import?mode=${mode}`, {
+      method: "POST",
+      body,
+    });
+  },
+
+  autoAssignItsConnections: (id: string, blockId: string, levelId?: string | null) =>
+    request<{
+      block: ItsPvBlock;
+      validation: ItsValidation;
+      unassigned: Record<string, string[]>;
+      unassigned_count: number;
+      cable_metric: string;
+    }>(`/pv/api/projects/${id}/its-design/blocks/${blockId}/connections/auto-assign`, {
+      method: "POST",
+      body: JSON.stringify({ level_id: levelId ?? null }),
+    }),
 
   importMvElectrical: (id: string, file: File, mode: "replace" | "merge") => {
     const body = new FormData();

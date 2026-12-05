@@ -1,20 +1,30 @@
 import type { FieldType, KindField } from "./kinds";
 import type { ItsAssetKind, ItsItemKind } from "../types/project";
 
-export const ITS_ASSET_KINDS: ItsAssetKind[] = ["module", "string", "tracker", "string_box", "its"];
+export const ITS_ASSET_KINDS: ItsAssetKind[] = [
+  "module",
+  "string",
+  "tracker",
+  "string_box",
+  "sectioning_box",
+  "its",
+];
 
 export const ITS_KIND_LABEL: Record<ItsAssetKind, string> = {
   module: "PV module",
   string: "String",
   tracker: "Tracker / table",
-  string_box: "String box",
+  string_box: "Combiner box",
+  sectioning_box: "Sectioning box",
   its: "ITS skid",
 };
 
 export const ITS_ITEM_LABEL: Record<ItsItemKind, string> = {
   table: "Table field",
-  string_box: "String box",
+  string_box: "Combiner box",
+  sectioning_box: "Sectioning box",
   its: "ITS",
+  node: "Custom node",
 };
 
 export const ITS_KIND_COLOR: Record<ItsAssetKind | ItsItemKind, string> = {
@@ -23,7 +33,9 @@ export const ITS_KIND_COLOR: Record<ItsAssetKind | ItsItemKind, string> = {
   tracker: "#34d399",
   table: "#34d399",
   string_box: "#60a5fa",
+  sectioning_box: "#a78bfa",
   its: "#fbbf24",
+  node: "#94a3b8",
 };
 
 export const ITS_KIND_FIELDS: Record<ItsAssetKind, KindField[]> = {
@@ -48,6 +60,13 @@ export const ITS_KIND_FIELDS: Record<ItsAssetKind, KindField[]> = {
     { key: "table_width_m", label: "Table width (m)", type: "number", step: "0.1" },
   ],
   string_box: [
+    { key: "inputs", label: "Inputs", type: "number" },
+    { key: "fuse_rating_a", label: "Fuse rating (A)", type: "number", step: "0.1" },
+    { key: "outgoing_cable", label: "Outgoing cable", type: "text" },
+    { key: "max_current_a", label: "Max current (A)", type: "number" },
+    { key: "max_voltage_v", label: "Max voltage (V)", type: "number" },
+  ],
+  sectioning_box: [
     { key: "inputs", label: "Inputs", type: "number" },
     { key: "fuse_rating_a", label: "Fuse rating (A)", type: "number", step: "0.1" },
     { key: "outgoing_cable", label: "Outgoing cable", type: "text" },

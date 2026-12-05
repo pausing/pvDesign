@@ -8,6 +8,7 @@ import {
   specById,
   stringsForTable,
 } from "../lib/itsDesign";
+import { childrenOf } from "../lib/itsConnections";
 import { ITS_ITEM_LABEL, ITS_KIND_COLOR } from "../lib/itsKinds";
 import type { ItsItemKind, ItsPlacedItem } from "../types/project";
 import type { ItsOutletContext } from "./ItsWorkspace";
@@ -52,7 +53,7 @@ export function ItsLayoutPage() {
   };
 
   const addItem = (kind: ItsItemKind, x: number, y: number) => {
-    const specKind = kind === "table" ? "tracker" : kind;
+    const specKind = kind === "table" ? "tracker" : kind === "node" ? "string_box" : kind;
     const spec = firstSpec(block, specKind);
     const count = itemsOf(block, kind).length + 1;
     const item = {
@@ -129,8 +130,7 @@ export function ItsLayoutPage() {
     setView({ zoom: nextZoom });
   };
 
-  const usedOnBox = (boxId: string) =>
-    Object.values(block.assignments.string_to_box).filter((xid) => xid === boxId).length;
+  const usedOnBox = (boxId: string) => childrenOf(block, boxId).length;
 
   return (
     <div className="grid h-full min-h-0 grid-cols-1 lg:grid-cols-[1fr_340px]">

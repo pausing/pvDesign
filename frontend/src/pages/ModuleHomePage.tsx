@@ -30,8 +30,8 @@ export function ModuleHomePage() {
           <div className="text-[11px] uppercase tracking-[0.16em] text-accent">Module</div>
           <h2 className="mt-2 text-xl font-medium">ITS Design</h2>
           <p className="mt-2 flex-1 text-[13px] text-muted">
-            Separate plants for asset specs and strings → string box → ITS grouping, with orphan
-            and overload checks.
+            Separate plants for asset specs, a configurable electrical stack, and string → CB → SB →
+            skid connections (table, canvas, or Excel).
           </p>
           <div className="mt-4">
             <Button variant="primary" onClick={() => navigate("/its")}>

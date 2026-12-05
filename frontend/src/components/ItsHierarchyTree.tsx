@@ -104,13 +104,13 @@ export function ItsHierarchyTree({
   return (
     <div className="space-y-2">
       <p className="text-[12px] text-muted">
-        Drag a type block to change conceptual nesting. This is not a list of plant instances — counts
-        live on Quantities.
+        Drag a type block to change conceptual nesting of catalog kinds. Electrical connections use
+        the level stack on Hierarchy, not this tree.
       </p>
       {!isDefaultTypeOrder(levels) ? (
         <p className="text-[12px] text-accent">
-          Type order differs from the default stack. Grouping still assigns strings → boxes → ITS;
-          existing instances are not moved by this change.
+          Type order differs from the default catalog stack. Electrical grouping still follows the
+          configurable levels (String → CB → SB → skid by default).
         </p>
       ) : null}
       {reason ? <p className="text-[12px] text-warn">{reason}</p> : null}

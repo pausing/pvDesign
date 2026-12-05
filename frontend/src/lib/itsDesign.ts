@@ -13,10 +13,24 @@ import type {
   ItsPvBlock,
   ItsString,
   ItsValidation,
-  ItsWarning,
   Project,
 } from "../types/project";
 import { EMPTY_ITS_SPEC_FIELDS } from "../types/project";
+import {
+  LEVEL_KEY_CB,
+  LEVEL_KEY_SB,
+  LEVEL_KEY_SKID,
+  assignChildrenToParent,
+  connectionLevels,
+  defaultElectricalLevels,
+  ensureElectricalLevels,
+  instancesForLevel,
+  isStringLevel,
+  itemKindForLevel,
+  parentOfMap,
+  setParentOf,
+  validateConnections,
+} from "./itsConnections";
 
 export function itsDesignOf(project: Project | null | undefined): ItsDesign {
   return project?.its_design ?? { blocks: [] };
@@ -59,12 +73,14 @@ export function newItsSpec(kind: ItsAssetKind): ItsAssetSpec {
 }
 
 export function newItsItem(kind: ItsItemKind, specId: string | null, name: string): ItsPlacedItem {
+  const prefix = kind === "string_box" ? "cb" : kind === "sectioning_box" ? "sec" : kind === "its" ? "its" : kind === "node" ? "node" : "tbl";
+  const x = kind === "table" ? 48 : kind === "string_box" ? 420 : kind === "sectioning_box" ? 520 : 600;
   return {
-    id: uid(kind === "string_box" ? "sb" : kind === "its" ? "its" : "tbl"),
+    id: uid(prefix),
     name,
     kind,
     spec_id: specId,
-    x: kind === "table" ? 48 : kind === "string_box" ? 420 : 600,
+    x,
     y: kind === "table" ? 48 : 80,
     rows: 4,
     tables_per_row: 8,
@@ -105,22 +121,13 @@ export function syncStringsFromTables(block: ItsPvBlock): ItsPvBlock {
     valid.add(string.id);
   }
 
-  const boxIds = new Set(itemsOf(block, "string_box").map((b) => b.id));
-  const itsIds = new Set(itemsOf(block, "its").map((b) => b.id));
-  const string_to_box: Record<string, string> = {};
-  for (const [sid, bid] of Object.entries(block.assignments.string_to_box)) {
-    if (valid.has(sid) && boxIds.has(bid)) string_to_box[sid] = bid;
-  }
-  const box_to_its: Record<string, string> = {};
-  for (const [bid, iid] of Object.entries(block.assignments.box_to_its)) {
-    if (boxIds.has(bid) && itsIds.has(iid)) box_to_its[bid] = iid;
+  const assetIds = new Set([...valid, ...block.items.map((item) => item.id)]);
+  const parent_of: Record<string, string> = {};
+  for (const [child, parent] of Object.entries(parentOfMap(block))) {
+    if (assetIds.has(child) && assetIds.has(parent)) parent_of[child] = parent;
   }
 
-  return {
-    ...block,
-    strings: nextStrings,
-    assignments: { string_to_box, box_to_its },
-  };
+  return setParentOf({ ...block, strings: nextStrings }, parent_of);
 }
 
 export const DEFAULT_HIERARCHY: ItsHierarchy = {
@@ -128,9 +135,11 @@ export const DEFAULT_HIERARCHY: ItsHierarchy = {
   strings_per_table: 2,
   table_count: 32,
   string_box_count: 8,
+  sectioning_box_count: 0,
   its_count: 1,
   auto_assign: true,
   levels: [],
+  electrical_levels: defaultElectricalLevels(true, 0),
 };
 
 export const HIERARCHY_TYPES: ItsHierarchyType[] = ["its", "string_box", "table", "string", "module"];
@@ -179,6 +188,13 @@ export function inferHierarchy(block: ItsPvBlock): ItsHierarchy {
   const string = firstSpec(block, "string");
   const tableCount = tables.reduce((sum, t) => sum + t.rows * t.tables_per_row, 0);
   const existing = block.hierarchy ?? DEFAULT_HIERARCHY;
+  const electrical = ensureElectricalLevels(block).map((level) => {
+    if (level.key === LEVEL_KEY_CB) return { ...level, count: boxes.length || existing.string_box_count };
+    if (level.key === LEVEL_KEY_SB) return { ...level, count: itemsOf(block, "sectioning_box").length || existing.sectioning_box_count || 0 };
+    if (level.key === LEVEL_KEY_SKID) return { ...level, count: skids.length || existing.its_count };
+    if (level.key === "string") return { ...level, count: block.strings.length };
+    return level;
+  });
   return {
     modules_per_string: string?.modules_in_series && string.modules_in_series > 0 ? string.modules_in_series : existing.modules_per_string,
     strings_per_table:
@@ -187,26 +203,38 @@ export function inferHierarchy(block: ItsPvBlock): ItsHierarchy {
         : existing.strings_per_table,
     table_count: tableCount || existing.table_count,
     string_box_count: boxes.length || existing.string_box_count,
+    sectioning_box_count: itemsOf(block, "sectioning_box").length || existing.sectioning_box_count || 0,
     its_count: skids.length || existing.its_count,
     auto_assign: existing.auto_assign,
     levels: ensureLevels(existing.levels),
+    electrical_levels: electrical,
   };
 }
 
 export function applyHierarchy(block: ItsPvBlock, hierarchy: ItsHierarchy): ItsPvBlock {
+  const electrical =
+    hierarchy.electrical_levels && hierarchy.electrical_levels.length
+      ? hierarchy.electrical_levels
+      : ensureElectricalLevels(block).map((level) => {
+          if (level.key === LEVEL_KEY_CB) return { ...level, count: hierarchy.string_box_count };
+          if (level.key === LEVEL_KEY_SKID) return { ...level, count: hierarchy.its_count };
+          if (level.key === LEVEL_KEY_SB && hierarchy.sectioning_box_count)
+            return { ...level, count: hierarchy.sectioning_box_count };
+          return level;
+        });
   const merged: ItsHierarchy = {
     ...hierarchy,
     levels: ensureLevels(hierarchy.levels?.length ? hierarchy.levels : block.hierarchy?.levels),
+    electrical_levels: electrical,
+    sectioning_box_count: hierarchy.sectioning_box_count ?? block.hierarchy?.sectioning_box_count ?? 0,
   };
-  let catalog = block.catalog.map((spec) => {
+  const catalog = block.catalog.map((spec) => {
     if (spec.kind === "string") return { ...spec, modules_in_series: merged.modules_per_string };
     if (spec.kind === "tracker") return { ...spec, strings_per_tracker: merged.strings_per_table };
     return spec;
   });
   const next: ItsPvBlock = { ...block, catalog, hierarchy: merged };
   const tracker = firstSpec(next, "tracker");
-  const boxSpec = firstSpec(next, "string_box");
-  const itsSpec = firstSpec(next, "its");
   const { rows, tables_per_row } = packGrid(merged.table_count);
   const existingTable = itemsOf(block, "table")[0];
   const tables =
@@ -225,25 +253,37 @@ export function applyHierarchy(block: ItsPvBlock, hierarchy: ItsHierarchy): ItsP
           },
         ]
       : [];
-  const boxes = resizeKind(itemsOf(block, "string_box"), merged.string_box_count, "string_box", "hier-sb", "SB", boxSpec?.id ?? null, 420, 56);
-  const skids = resizeKind(itemsOf(block, "its"), merged.its_count, "its", "hier-its", "ITS", itsSpec?.id ?? null, 620, 80, 100, 70);
-  let synced = syncStringsFromTables({ ...next, items: [...tables, ...boxes, ...skids] });
-  if (merged.auto_assign && synced.strings.length && boxes.length) {
-    const string_to_box: Record<string, string> = {};
-    synced.strings.forEach((s, i) => {
-      string_to_box[s.id] = boxes[i % boxes.length].id;
-    });
-    const box_to_its: Record<string, string> = {};
-    if (skids.length) {
-      boxes.forEach((b, i) => {
-        box_to_its[b.id] = skids[i % skids.length].id;
+  const slots: Record<string, { x: number; y: number; dx: number; dy: number; prefix: string; label: string }> = {
+    string_box: { x: 420, y: 56, dx: 80, dy: 56, prefix: "hier-cb", label: "CB" },
+    sectioning_box: { x: 520, y: 64, dx: 90, dy: 60, prefix: "hier-sec", label: "SB" },
+    its: { x: 640, y: 80, dx: 100, dy: 70, prefix: "hier-its", label: "ITS" },
+    node: { x: 360, y: 200, dx: 80, dy: 56, prefix: "hier-node", label: "Node" },
+  };
+  const electricalItems: ItsPlacedItem[] = [];
+  for (const level of [...electrical].sort((a, b) => a.order - b.order)) {
+    if (isStringLevel(level) || !level.enabled) continue;
+    const kind = itemKindForLevel(level) as ItsItemKind;
+    if (!["string_box", "sectioning_box", "its", "node"].includes(kind)) continue;
+    const spec = firstSpec(next, kind === "node" ? "string_box" : (kind as ItsAssetKind));
+    const slot = slots[kind] ?? slots.node;
+    const existing = block.items.filter((item) => item.kind === kind && (!item.level_id || item.level_id === level.id));
+    electricalItems.push(
+      ...resizeKind(existing, level.count, kind, `${slot.prefix}-${level.id.slice(0, 6)}`, level.label.split("(")[0].trim() || slot.label, spec?.id ?? null, slot.x, slot.y, slot.dx, slot.dy, level.id),
+    );
+  }
+  let synced = syncStringsFromTables({ ...next, items: [...tables, ...electricalItems] });
+  if (merged.auto_assign) {
+    const parent_of: Record<string, string> = {};
+    const stack = connectionLevels(synced);
+    for (let i = 0; i < stack.length - 1; i += 1) {
+      const children = instancesForLevel(synced, stack[i]);
+      const parents = instancesForLevel(synced, stack[i + 1]);
+      if (!children.length || !parents.length) continue;
+      children.forEach((child, index) => {
+        parent_of[child.id] = parents[index % parents.length].id;
       });
     }
-    synced = {
-      ...synced,
-      assignments: { string_to_box, box_to_its },
-      hierarchy: merged,
-    };
+    synced = setParentOf({ ...synced, hierarchy: merged }, parent_of);
   }
   return synced;
 }
@@ -259,13 +299,14 @@ function resizeKind(
   baseY: number,
   dx = 80,
   dy = 56,
+  levelId?: string,
 ): ItsPlacedItem[] {
   const next: ItsPlacedItem[] = [];
   const kept = sortItems(existing);
   for (let index = 0; index < count; index += 1) {
     const prev = kept[index];
     if (prev) {
-      next.push({ ...prev, spec_id: specId ?? prev.spec_id, sort_order: prev.sort_order ?? index });
+      next.push({ ...prev, spec_id: specId ?? prev.spec_id, sort_order: prev.sort_order ?? index, level_id: levelId ?? prev.level_id });
       continue;
     }
     next.push({
@@ -278,112 +319,14 @@ function resizeKind(
       rows: 1,
       tables_per_row: 1,
       sort_order: index,
+      level_id: levelId ?? null,
     });
   }
   return next;
 }
 
 export function validateItsBlock(block: ItsPvBlock): ItsValidation {
-  const boxes = itemsOf(block, "string_box");
-  const skids = itemsOf(block, "its");
-  const stringIds = new Set(block.strings.map((s) => s.id));
-  const boxIds = new Set(boxes.map((b) => b.id));
-  const itsIds = new Set(skids.map((s) => s.id));
-  const warnings: ItsWarning[] = [];
-
-  for (const [sid, bid] of Object.entries(block.assignments.string_to_box)) {
-    if (!stringIds.has(sid)) {
-      warnings.push({ code: "unknown_string", level: "warn", message: `Assignment references missing string ${sid}.` });
-    }
-    if (!boxIds.has(bid)) {
-      warnings.push({
-        code: "unknown_box",
-        level: "fail",
-        message: `String ${sid} is assigned to missing string box ${bid}.`,
-      });
-    }
-  }
-  for (const [bid, iid] of Object.entries(block.assignments.box_to_its)) {
-    if (!boxIds.has(bid)) {
-      warnings.push({ code: "unknown_box", level: "warn", message: `Assignment references missing string box ${bid}.` });
-    }
-    if (!itsIds.has(iid)) {
-      warnings.push({
-        code: "unknown_its",
-        level: "fail",
-        message: `String box ${bid} is assigned to missing ITS ${iid}.`,
-      });
-    }
-  }
-
-  const assignedStrings = [...stringIds].filter((id) => block.assignments.string_to_box[id]);
-  const orphanStrings = [...stringIds].filter((id) => !block.assignments.string_to_box[id]);
-  if (orphanStrings.length) {
-    const preview = orphanStrings.slice(0, 6).join(", ");
-    const extra = orphanStrings.length > 6 ? ` (+${orphanStrings.length - 6} more)` : "";
-    warnings.push({
-      code: "orphan_strings",
-      level: "warn",
-      message: `${orphanStrings.length} string(s) are not assigned to a string box: ${preview}${extra}.`,
-    });
-  }
-
-  const orphanBoxes = boxes.filter((b) => !block.assignments.box_to_its[b.id]);
-  if (orphanBoxes.length) {
-    warnings.push({
-      code: "orphan_boxes",
-      level: "warn",
-      message: `${orphanBoxes.length} string box(es) are not assigned to an ITS: ${orphanBoxes.map((b) => b.name).join(", ")}.`,
-    });
-  }
-
-  const usedByBox = new Map<string, number>();
-  for (const [sid, bid] of Object.entries(block.assignments.string_to_box)) {
-    if (stringIds.has(sid) && boxIds.has(bid)) {
-      usedByBox.set(bid, (usedByBox.get(bid) ?? 0) + 1);
-    }
-  }
-  let overloaded = 0;
-  for (const box of boxes) {
-    const spec = specById(block, box.spec_id);
-    const capacity = spec?.inputs ?? null;
-    const used = usedByBox.get(box.id) ?? 0;
-    if (capacity != null && used > capacity) {
-      overloaded += 1;
-      warnings.push({
-        code: "box_overload",
-        level: "fail",
-        message: `${box.name} has ${used} strings on ${capacity} inputs.`,
-      });
-    }
-  }
-
-  if (!skids.length) {
-    warnings.push({ code: "no_its", level: "warn", message: "No ITS is placed in this PV block." });
-  }
-  if (!boxes.length) {
-    warnings.push({ code: "no_boxes", level: "warn", message: "No string boxes are placed in this PV block." });
-  }
-  if (!block.strings.length) {
-    warnings.push({
-      code: "no_strings",
-      level: "info",
-      message: "No strings yet. Add tables or generate strings.",
-    });
-  }
-
-  return {
-    block_id: block.id,
-    table_count: itemsOf(block, "table").length,
-    string_count: block.strings.length,
-    string_box_count: boxes.length,
-    its_count: skids.length,
-    assigned_strings: assignedStrings.length,
-    orphan_strings: orphanStrings.length,
-    orphan_boxes: orphanBoxes.length,
-    overloaded_boxes: overloaded,
-    warnings,
-  };
+  return validateConnections(block);
 }
 
 export function replaceItsBlock(design: ItsDesign, block: ItsPvBlock): ItsDesign {
@@ -394,25 +337,15 @@ export function replaceItsBlock(design: ItsDesign, block: ItsPvBlock): ItsDesign
 }
 
 export function assignStringsToBox(block: ItsPvBlock, stringIds: string[], boxId: string | null): ItsPvBlock {
-  const string_to_box = { ...block.assignments.string_to_box };
-  for (const id of stringIds) {
-    if (boxId) string_to_box[id] = boxId;
-    else delete string_to_box[id];
-  }
-  return { ...block, assignments: { ...block.assignments, string_to_box } };
+  return assignChildrenToParent(block, stringIds, boxId);
 }
 
 export function assignBoxesToIts(block: ItsPvBlock, boxIds: string[], itsId: string | null): ItsPvBlock {
-  const box_to_its = { ...block.assignments.box_to_its };
-  for (const id of boxIds) {
-    if (itsId) box_to_its[id] = itsId;
-    else delete box_to_its[id];
-  }
-  return { ...block, assignments: { ...block.assignments, box_to_its } };
+  return assignChildrenToParent(block, boxIds, itsId);
 }
 
 export function emptyAssignments(): ItsAssignments {
-  return { string_to_box: {}, box_to_its: {} };
+  return { parent_of: {}, string_to_box: {}, box_to_its: {} };
 }
 
 export function levelsOf(block: ItsPvBlock): ItsHierarchyLevel[] {
