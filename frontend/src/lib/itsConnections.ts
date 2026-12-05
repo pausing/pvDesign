@@ -305,25 +305,31 @@ export function manhattanPolyline(x1: number, y1: number, x2: number, y2: number
 export function connectionOverlays(block: ItsPvBlock): { fromId: string; toId: string; points: { x: number; y: number }[]; parentId: string }[] {
   const parentOf = parentOfMap(block);
   const byItem = new Map(block.items.map((i) => [i.id, i]));
+  const stringIds = new Set(block.strings.map((s) => s.id));
   const lines: { fromId: string; toId: string; points: { x: number; y: number }[]; parentId: string }[] = [];
-  for (const [child, parent] of Object.entries(parentOf)) {
+  const trackerKeys = new Set<string>();
+  for (const string of block.strings) {
+    const parent = parentOf[string.id];
+    if (!parent) continue;
     const pItem = byItem.get(parent);
     if (!pItem) continue;
+    const { left } = trackerEndsForString(block, string);
+    const key = `${string.table_id ?? string.id}:${left.x}:${left.y}:${parent}`;
+    if (trackerKeys.has(key)) continue;
+    trackerKeys.add(key);
     const a2 = assetAnchor(pItem, block);
+    const x1 = string.start_x ?? left.x;
+    const y1 = string.start_y ?? left.y;
+    lines.push({ fromId: string.table_id ?? string.id, toId: parent, points: manhattanPolyline(x1, y1, a2.x, a2.y), parentId: parent });
+  }
+  for (const [child, parent] of Object.entries(parentOf)) {
+    if (stringIds.has(child)) continue;
+    const pItem = byItem.get(parent);
     const cItem = byItem.get(child);
-    let x1: number;
-    let y1: number;
-    if (cItem) {
-      const a1 = assetAnchor(cItem, block);
-      x1 = a1.x;
-      y1 = a1.y;
-    } else {
-      const string = block.strings.find((s) => s.id === child);
-      if (!string || string.start_x == null || string.start_y == null) continue;
-      x1 = string.start_x;
-      y1 = string.start_y;
-    }
-    lines.push({ fromId: child, toId: parent, points: manhattanPolyline(x1, y1, a2.x, a2.y), parentId: parent });
+    if (!pItem || !cItem) continue;
+    const a1 = assetAnchor(cItem, block);
+    const a2 = assetAnchor(pItem, block);
+    lines.push({ fromId: child, toId: parent, points: manhattanPolyline(a1.x, a1.y, a2.x, a2.y), parentId: parent });
   }
   return lines;
 }

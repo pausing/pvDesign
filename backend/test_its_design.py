@@ -276,7 +276,9 @@ def test_apply_hierarchy_overload_when_boxes_too_few(client):
         },
     ).json()["validation"]
     assert report["string_count"] == 32
-    assert report["overloaded_boxes"] == 1
+    # Auto-assign keeps trackers whole and will not exceed the 16-input CB.
+    assert report["overloaded_boxes"] == 0
+    assert report["orphan_strings"] == 16
     client.delete(f"/pv/api/projects/{project_id}")
 
 
@@ -430,14 +432,9 @@ def test_auto_assign_respects_input_and_current_capacity():
     tight = set_parent_of(block.model_copy(update={"items": items}), {})
     assigned, leftover = auto_assign_nearest(tight, "lvl-string")
     unassigned_strings = leftover.get("lvl-cb", leftover.get(next(iter(leftover), ""), []))
-    assert assigned.assignments.parent_of
-    assert len(unassigned_strings) == len(tight.strings) - len(boxes)
-    # Current cap 20 A with Isc 14.2 allows 1 string; inputs also 1.
-    used = [pid for pid in assigned.assignments.parent_of.values() if pid in {b.id for b in boxes}]
-    from collections import Counter
-
-    counts = Counter(used)
-    assert max(counts.values()) == 1
+    # Each tracker has 2 strings; a 1-input CB cannot take a whole tracker.
+    assert len(unassigned_strings) == len(tight.strings)
+    assert not any(sid in assigned.assignments.parent_of for sid in [s.id for s in tight.strings])
 
 
 def test_string_start_point_picks_closer_module_end():

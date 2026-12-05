@@ -14,13 +14,16 @@ from app.its_design import (  # noqa: E402
     auto_assign_nearest,
     children_of,
     default_block,
+    lock_tracker_geometry,
     prepare_block,
     set_parent_of,
+    sync_strings_from_tables,
+    tracker_geometry_bytes,
     validate_block,
 )
 from app.its_optimize import optimize_block, snap_candidates  # noqa: E402
 from app.main import app  # noqa: E402
-from app.models import ItsOptimizeRequest, ItsPvBlock  # noqa: E402
+from app.models import GeoTracker, ItsOptimizeRequest, ItsPvBlock  # noqa: E402
 
 IDENTITY = {
     "X-Powerlearn-User-Id": "user-42",
@@ -57,7 +60,7 @@ def _tiny_block() -> ItsPvBlock:
     for index, box in enumerate(boxes[:2]):
         box.x = 900
         box.y = 40 + index * 80
-        box.max_inputs = 2
+        box.max_inputs = 4
     keep_ids = {table.id, boxes[0].id, boxes[1].id}
     keep_ids.update(item.id for item in block.items if item.kind in ("sectioning_box", "its"))
     block.items = [item for item in block.items if item.id in keep_ids or item.kind in ("sectioning_box", "its")]
@@ -194,3 +197,35 @@ def test_legacy_parent_maps_survive_optimize():
     dumped.pop("optimize_settings", None)
     loaded = ItsPvBlock.model_validate(dumped)
     assert loaded.optimize_settings is None
+
+
+def test_optimize_apply_leaves_tracker_geometry_byte_identical():
+    block = prepare_block(default_block())
+    before = tracker_geometry_bytes(block)
+    proposed, _ = optimize_block(block, ItsOptimizeRequest(max_inputs=16, seed=5, apply=False))
+    assert tracker_geometry_bytes(proposed) == before
+    # A poisoned payload must not stick: apply ignores tracker geometry.
+    poisoned = proposed.model_copy(deep=True)
+    for item in poisoned.items:
+        if item.kind == "table":
+            item.x += 50
+            item.y += 50
+    restored = lock_tracker_geometry(block, poisoned)
+    assert tracker_geometry_bytes(restored) == before
+
+
+def test_optimize_apply_leaves_geo_trackers_byte_identical():
+    block = default_block()
+    geos = [
+        GeoTracker(id="geo-a", type="TRK_2x28", x=100.0, y=200.0, rotation_deg=12.5, length_m=64.0, width_m=2.4, strings=2),
+        GeoTracker(id="geo-b", type="TRK_2x28", x=180.0, y=205.0, rotation_deg=12.5, length_m=64.0, width_m=2.4, strings=2),
+    ]
+    block = sync_strings_from_tables(block.model_copy(update={"geo_trackers": geos}))
+    before = tracker_geometry_bytes(block)
+    proposed, _ = optimize_block(block, ItsOptimizeRequest(max_inputs=16, seed=6))
+    assert tracker_geometry_bytes(proposed) == before
+    poisoned = proposed.model_copy(deep=True)
+    poisoned.geo_trackers[0].x += 999
+    poisoned.geo_trackers[0].rotation_deg = 90
+    restored = lock_tracker_geometry(block, poisoned)
+    assert tracker_geometry_bytes(restored) == before
