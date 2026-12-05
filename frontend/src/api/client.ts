@@ -1,5 +1,9 @@
 import type {
   AssetDefinition,
+  DxfInspect,
+  DxfLayerMapping,
+  DxfPreview,
+  PlantCrs,
   ElectricalBtConfig,
   ElectricalBtPreview,
   ElectricalMvConfig,
@@ -249,6 +253,52 @@ export const api = {
       method: "POST",
       body: JSON.stringify(body),
     }),
+
+  inspectDxf: (id: string, file: File) => {
+    const body = new FormData();
+    body.append("file", file);
+    return request<DxfInspect>(`/pv/api/projects/${id}/dxf/inspect`, { method: "POST", body });
+  },
+
+  previewDxf: (
+    id: string,
+    body: {
+      token: string;
+      epsg: number;
+      mapping: DxfLayerMapping;
+      strings_by_type: Record<string, number>;
+      default_strings: number;
+      default_length_m: number;
+      default_width_m: number;
+      current_block_only: boolean;
+      import_boxes: boolean;
+      block_id?: string | null;
+    },
+  ) =>
+    request<{ preview: DxfPreview; token: string }>(`/pv/api/projects/${id}/dxf/preview`, {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
+
+  applyDxf: (
+    id: string,
+    body: {
+      token: string;
+      epsg: number;
+      mapping: DxfLayerMapping;
+      strings_by_type: Record<string, number>;
+      default_strings: number;
+      default_length_m: number;
+      default_width_m: number;
+      current_block_only: boolean;
+      import_boxes: boolean;
+      block_id?: string | null;
+    },
+  ) =>
+    request<{ applied: boolean; preview: DxfPreview; project: Project; crs: PlantCrs | null }>(
+      `/pv/api/projects/${id}/dxf/apply`,
+      { method: "POST", body: JSON.stringify(body) },
+    ),
 
   importMvElectrical: (id: string, file: File, mode: "replace" | "merge") => {
     const body = new FormData();

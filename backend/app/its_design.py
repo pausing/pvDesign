@@ -1,9 +1,11 @@
 from __future__ import annotations
 
+import math
 from collections import defaultdict
 from typing import Iterable, Optional
 from uuid import uuid4
 
+from app.geo import geo_axis_ends, geo_asset_anchor, geo_scale, has_geo, strings_for_geo_tracker, tracker_by_id
 from app.models import (
     ItsAssetSpec,
     ItsAssignments,
@@ -302,31 +304,51 @@ def prepare_design(design: ItsDesign) -> ItsDesign:
 
 
 def sync_strings_from_tables(block: ItsPvBlock) -> ItsPvBlock:
-    """Rebuild string instances from table geometry. IDs are stable per table index."""
+    """Rebuild string instances from table geometry (or geo trackers). IDs are stable per host index."""
     specs = _spec_map(block)
     string_spec = first_spec(block, "string")
     existing = {s.id: s for s in block.strings}
     next_strings: list[ItsString] = []
     valid_ids: set[str] = set()
 
-    for table in items_of(block, "table"):
-        tracker = specs.get(table.spec_id or "") if table.spec_id else first_spec(block, "tracker")
-        count = strings_for_table(table, tracker)
-        for index in range(1, count + 1):
-            sid = string_id_for(table.id, index)
-            valid_ids.add(sid)
-            prev = existing.get(sid)
-            next_strings.append(
-                ItsString(
-                    id=sid,
-                    name=prev.name if prev else f"{table.name} · S{index:02d}",
-                    table_id=table.id,
-                    spec_id=prev.spec_id if prev and prev.spec_id else (string_spec.id if string_spec else None),
-                    start_x=prev.start_x if prev else None,
-                    start_y=prev.start_y if prev else None,
-                    cable_length_m=prev.cable_length_m if prev else None,
+    if has_geo(block):
+        for tracker in block.geo_trackers:
+            count = strings_for_geo_tracker(tracker)
+            label = tracker.type or tracker.id
+            for index in range(1, count + 1):
+                sid = string_id_for(tracker.id, index)
+                valid_ids.add(sid)
+                prev = existing.get(sid)
+                next_strings.append(
+                    ItsString(
+                        id=sid,
+                        name=prev.name if prev else f"{label} · S{index:02d}",
+                        table_id=tracker.id,
+                        spec_id=prev.spec_id if prev and prev.spec_id else (string_spec.id if string_spec else None),
+                        start_x=prev.start_x if prev else None,
+                        start_y=prev.start_y if prev else None,
+                        cable_length_m=prev.cable_length_m if prev else None,
+                    )
                 )
-            )
+    else:
+        for table in items_of(block, "table"):
+            tracker = specs.get(table.spec_id or "") if table.spec_id else first_spec(block, "tracker")
+            count = strings_for_table(table, tracker)
+            for index in range(1, count + 1):
+                sid = string_id_for(table.id, index)
+                valid_ids.add(sid)
+                prev = existing.get(sid)
+                next_strings.append(
+                    ItsString(
+                        id=sid,
+                        name=prev.name if prev else f"{table.name} · S{index:02d}",
+                        table_id=table.id,
+                        spec_id=prev.spec_id if prev and prev.spec_id else (string_spec.id if string_spec else None),
+                        start_x=prev.start_x if prev else None,
+                        start_y=prev.start_y if prev else None,
+                        cable_length_m=prev.cable_length_m if prev else None,
+                    )
+                )
 
     for string in block.strings:
         if string.id in valid_ids:
@@ -364,7 +386,10 @@ def infer_hierarchy(block: ItsPvBlock) -> ItsHierarchy:
     skids = items_of(block, "its")
     tracker = first_spec(block, "tracker")
     string = first_spec(block, "string")
-    table_count = sum(table.rows * table.tables_per_row for table in tables)
+    if has_geo(block):
+        table_count = len(block.geo_trackers)
+    else:
+        table_count = sum(table.rows * table.tables_per_row for table in tables)
     strings_per = 1
     if tracker and tracker.strings_per_tracker and tracker.strings_per_tracker > 0:
         strings_per = tracker.strings_per_tracker
@@ -518,7 +543,10 @@ def apply_hierarchy(block: ItsPvBlock, hierarchy: Optional[ItsHierarchy] = None)
 
     rows, tpr = pack_grid(max(hier.table_count, 0))
     tables: list[ItsPlacedItem] = []
-    if hier.table_count > 0:
+    keep_geo_tables = has_geo(block)
+    if keep_geo_tables:
+        tables = [item for item in block.items if item.kind == "table"]
+    elif hier.table_count > 0:
         existing_tables = items_of(block, "table")
         first = existing_tables[0] if existing_tables else None
         tables = [
@@ -1020,7 +1048,9 @@ def validate_block(block: ItsPvBlock) -> ItsValidation:
     )
 
 
-def table_scale_m_per_px(tracker: Optional[ItsAssetSpec]) -> tuple[float, float]:
+def table_scale_m_per_px(tracker: Optional[ItsAssetSpec], block: Optional[ItsPvBlock] = None) -> tuple[float, float]:
+    if block is not None and has_geo(block):
+        return geo_scale()
     length_m = tracker.table_length_m if tracker and tracker.table_length_m and tracker.table_length_m > 0 else 64.0
     width_m = tracker.table_width_m if tracker and tracker.table_width_m and tracker.table_width_m > 0 else 2.4
     return length_m / TABLE_INNER_W_PX, width_m / TABLE_INNER_H_PX
@@ -1028,6 +1058,9 @@ def table_scale_m_per_px(tracker: Optional[ItsAssetSpec]) -> tuple[float, float]
 
 def tracker_ends_for_string(block: ItsPvBlock, string: ItsString) -> tuple[tuple[float, float], tuple[float, float]]:
     """Return (left, right) module-end points of the tracker that hosts this string."""
+    geo = tracker_by_id(block, string.table_id)
+    if geo is not None:
+        return geo_axis_ends(geo)
     table = next((item for item in items_of(block, "table") if item.id == string.table_id), None)
     if table is None:
         return (80.0, 80.0), (102.0, 80.0)
@@ -1050,7 +1083,9 @@ def tracker_ends_for_string(block: ItsPvBlock, string: ItsString) -> tuple[tuple
     return (left_x, y), (right_x, y)
 
 
-def asset_anchor(item: ItsPlacedItem) -> tuple[float, float]:
+def asset_anchor(item: ItsPlacedItem, block: Optional[ItsPvBlock] = None) -> tuple[float, float]:
+    if block is not None and has_geo(block) and item.kind != "table":
+        return geo_asset_anchor(item)
     if item.kind == "its":
         return item.x + 44, item.y + 26
     if item.kind == "sectioning_box":
@@ -1098,13 +1133,15 @@ def recompute_string_starts(block: ItsPvBlock) -> ItsPvBlock:
             tracker = specs.get(table.spec_id)
         if tracker is None:
             tracker = first_spec(block, "tracker")
-        sx, sy = table_scale_m_per_px(tracker)
+        sx, sy = table_scale_m_per_px(tracker, block)
         if box is None:
             next_strings.append(
-                string.model_copy(update={"start_x": left[0], "start_y": left[1], "cable_length_m": None})
+                string.model_copy(
+                    update={"start_x": left[0], "start_y": left[1], "cable_length_m": None, "cable_length_euclid_m": None}
+                )
             )
             continue
-        ax, ay = asset_anchor(box)
+        ax, ay = asset_anchor(box, block)
         d_left = manhattan_m(left[0] - ax, left[1] - ay, sx, sy)
         d_right = manhattan_m(right[0] - ax, right[1] - ay, sx, sy)
         if d_right < d_left:
@@ -1113,9 +1150,15 @@ def recompute_string_starts(block: ItsPvBlock) -> ItsPvBlock:
         else:
             start = left
             length = d_left
+        euclid = math.hypot((start[0] - ax) * sx, (start[1] - ay) * sy)
         next_strings.append(
             string.model_copy(
-                update={"start_x": start[0], "start_y": start[1], "cable_length_m": round(length, 3)}
+                update={
+                    "start_x": start[0],
+                    "start_y": start[1],
+                    "cable_length_m": round(length, 3),
+                    "cable_length_euclid_m": round(euclid, 3),
+                }
             )
         )
     return block.model_copy(update={"strings": next_strings})
@@ -1152,7 +1195,7 @@ def _item_xy(block: ItsPvBlock, asset_id: str) -> tuple[float, float]:
             return left
     for item in block.items:
         if item.id == asset_id:
-            return asset_anchor(item)
+            return asset_anchor(item, block)
     return 0.0, 0.0
 
 
@@ -1198,7 +1241,7 @@ def auto_assign_nearest(
             ranked = sorted(
                 parents,
                 key=lambda parent: (
-                    (cx - asset_anchor(parent)[0]) ** 2 + (cy - asset_anchor(parent)[1]) ** 2,
+                    (cx - asset_anchor(parent, working)[0]) ** 2 + (cy - asset_anchor(parent, working)[1]) ** 2,
                     parent.name,
                     parent.id,
                 ),

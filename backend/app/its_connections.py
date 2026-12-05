@@ -336,10 +336,10 @@ def connection_overlays(block: ItsPvBlock) -> list[dict[str, Any]]:
         p_item = by_item.get(parent)
         if p_item is None:
             continue
-        x2, y2 = asset_anchor(p_item)
+        x2, y2 = asset_anchor(p_item, block)
         child_item = by_item.get(child)
         if child_item:
-            x1, y1 = asset_anchor(child_item)
+            x1, y1 = asset_anchor(child_item, block)
         else:
             string = next((s for s in block.strings if s.id == child), None)
             if string is None or string.start_x is None or string.start_y is None:

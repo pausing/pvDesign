@@ -311,6 +311,40 @@ class ItsPlacedItem(BaseModel):
     max_current_a: Optional[float] = None
 
 
+class PlantCrs(BaseModel):
+    """Projected CRS and local origin (bbox min easting/northing in metres)."""
+
+    epsg: int = 32630
+    origin_x: float = 0.0
+    origin_y: float = 0.0
+
+
+class GeoTracker(BaseModel):
+    """One tracker in local metres relative to plant CRS origin. Grid plants omit this."""
+
+    id: str
+    type: str = ""
+    x: float = 0.0
+    y: float = 0.0
+    rotation_deg: float = 0.0
+    length_m: float = 64.0
+    width_m: float = 2.4
+    strings: int = Field(ge=1, default=2)
+    pv_block_id: Optional[str] = None
+    source_id: Optional[str] = None
+
+
+class GeoRing(BaseModel):
+    x: float
+    y: float
+
+
+class GeoPvBoundary(BaseModel):
+    id: str
+    name: str
+    ring: list[GeoRing] = Field(default_factory=list)
+
+
 class ItsString(BaseModel):
     id: str
     name: str
@@ -320,6 +354,7 @@ class ItsString(BaseModel):
     start_x: Optional[float] = None
     start_y: Optional[float] = None
     cable_length_m: Optional[float] = None
+    cable_length_euclid_m: Optional[float] = None
 
 
 class ItsAssignments(BaseModel):
@@ -407,6 +442,8 @@ class ItsPvBlock(BaseModel):
     hierarchy: ItsHierarchy = Field(default_factory=ItsHierarchy)
     view: LayoutView = Field(default_factory=LayoutView)
     optimize_settings: Optional[ItsOptimizeSettings] = None
+    geo_trackers: list[GeoTracker] = Field(default_factory=list)
+    geo_boundary: list[GeoRing] = Field(default_factory=list)
 
 
 class ItsDesign(BaseModel):
@@ -429,6 +466,8 @@ class ItsBlockPatch(BaseModel):
     hierarchy: Optional[ItsHierarchy] = None
     view: Optional[LayoutView] = None
     optimize_settings: Optional[ItsOptimizeSettings] = None
+    geo_trackers: Optional[list[GeoTracker]] = None
+    geo_boundary: Optional[list[GeoRing]] = None
 
 
 class ItsWarning(BaseModel):
@@ -553,6 +592,7 @@ class Project(BaseModel):
     electrical_bt: Optional[ElectricalBtConfig] = None
     electrical_mv: Optional[ElectricalMvConfig] = None
     its_design: ItsDesign = Field(default_factory=ItsDesign)
+    crs: Optional[PlantCrs] = None
 
     @field_validator("topology", mode="before")
     @classmethod
@@ -593,6 +633,7 @@ class ProjectPatch(BaseModel):
     electrical_bt: Optional[ElectricalBtConfig] = None
     electrical_mv: Optional[ElectricalMvConfig] = None
     its_design: Optional[ItsDesign] = None
+    crs: Optional[PlantCrs] = None
 
     @field_validator("topology", mode="before")
     @classmethod
@@ -600,6 +641,30 @@ class ProjectPatch(BaseModel):
         if value is None:
             return None
         return _as_topology_list(value)
+
+
+class DxfLayerMapping(BaseModel):
+    tracker_layer: str = "PV_TRACKERS"
+    block_layer: str = "PV_BLOCKS"
+    cb_layer: str = "PV_CB"
+    its_layer: str = "PV_ITS"
+
+
+class DxfPreviewRequest(BaseModel):
+    token: str
+    epsg: int = 32630
+    mapping: DxfLayerMapping = Field(default_factory=DxfLayerMapping)
+    strings_by_type: dict[str, int] = Field(default_factory=dict)
+    default_strings: int = 2
+    default_length_m: float = 64.0
+    default_width_m: float = 2.4
+    current_block_only: bool = False
+    import_boxes: bool = True
+    block_id: Optional[str] = None
+
+
+class DxfApplyRequest(DxfPreviewRequest):
+    pass
 
 
 class CatalogPayload(BaseModel):

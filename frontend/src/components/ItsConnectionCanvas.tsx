@@ -1,6 +1,8 @@
 import { useMemo, useRef, useState, type MouseEvent, type WheelEvent } from "react";
 import { Button } from "./ui";
+import { GeoBoundary, GeoEquipment, GeoHud, GeoTrackers } from "./GeoCanvasLayer";
 import { firstSpec, itemsOf, specById, stringsForTable } from "../lib/itsDesign";
+import { clientToGeoWorld, fitGeoView, hasGeo } from "../lib/geo";
 import { ITS_KIND_COLOR } from "../lib/itsKinds";
 import {
   assignChildrenToParent,
@@ -16,7 +18,7 @@ import {
   subtreeCurrent,
   trackerEndsForString,
 } from "../lib/itsConnections";
-import type { ItsElectricalLevel, ItsPlacedItem, ItsPvBlock } from "../types/project";
+import type { ItsElectricalLevel, ItsPlacedItem, ItsPvBlock, PlantCrs } from "../types/project";
 
 type Drag =
   | { kind: "pan"; startX: number; startY: number; origX: number; origY: number }
@@ -28,6 +30,8 @@ export function ItsConnectionCanvas({
   onChange,
   onAutoAssign,
   onOptimize,
+  onImportDxf,
+  crs,
   busy,
   readOnly,
 }: {
@@ -35,6 +39,8 @@ export function ItsConnectionCanvas({
   onChange: (next: ItsPvBlock) => void;
   onAutoAssign: (levelId: string | null) => void;
   onOptimize?: () => void;
+  onImportDxf?: () => void;
+  crs?: PlantCrs | null;
   busy?: boolean;
   readOnly?: boolean;
 }) {
@@ -43,6 +49,8 @@ export function ItsConnectionCanvas({
   const [drag, setDrag] = useState<Drag | null>(null);
   const moved = useRef(false);
   const view = block.view ?? { x: 0, y: 0, zoom: 1 };
+  const geo = hasGeo(block);
+  const [cursor, setCursor] = useState<{ x: number; y: number } | null>(null);
   const tables = itemsOf(block, "table");
   const boxes = itemsOf(block, "string_box");
   const sbs = itemsOf(block, "sectioning_box");
@@ -56,6 +64,7 @@ export function ItsConnectionCanvas({
     const svg = svgRef.current;
     if (!svg) return { x: 0, y: 0 };
     const rect = svg.getBoundingClientRect();
+    if (geo) return clientToGeoWorld(e.clientX, e.clientY, rect, view);
     return {
       x: (e.clientX - rect.left - view.x) / view.zoom,
       y: (e.clientY - rect.top - view.y) / view.zoom,
@@ -175,7 +184,20 @@ export function ItsConnectionCanvas({
   const onWheel = (e: WheelEvent<SVGSVGElement>) => {
     e.preventDefault();
     const factor = e.deltaY > 0 ? 0.92 : 1.08;
-    setView({ zoom: Math.min(2.4, Math.max(0.35, view.zoom * factor)) });
+    const lo = geo ? 0.03 : 0.35;
+    const hi = geo ? 40 : 2.4;
+    const nextZoom = Math.min(hi, Math.max(lo, view.zoom * factor));
+    if (geo && svgRef.current) {
+      const rect = svgRef.current.getBoundingClientRect();
+      const world = clientToGeoWorld(e.clientX, e.clientY, rect, view);
+      setView({
+        zoom: nextZoom,
+        x: e.clientX - rect.left - nextZoom * world.x,
+        y: e.clientY - rect.top + nextZoom * world.y,
+      });
+      return;
+    }
+    setView({ zoom: nextZoom });
   };
 
   const overloaded = (item: ItsPlacedItem) => {
@@ -211,6 +233,24 @@ export function ItsConnectionCanvas({
             Optimize
           </Button>
         ) : null}
+        {onImportDxf ? (
+          <Button disabled={busy} onClick={onImportDxf}>
+            Import DXF
+          </Button>
+        ) : null}
+        {geo ? (
+          <Button
+            disabled={busy}
+            onClick={() => {
+              const svg = svgRef.current;
+              if (!svg) return;
+              const rect = svg.getBoundingClientRect();
+              setView(fitGeoView(block, rect.width, rect.height));
+            }}
+          >
+            Fit to extents
+          </Button>
+        ) : null}
         {stack.slice(0, -1).map((level) => (
           <Button key={level.id} disabled={busy || readOnly} onClick={() => onAutoAssign(level.id)}>
             Auto {level.label}
@@ -225,23 +265,48 @@ export function ItsConnectionCanvas({
           ref={svgRef}
           className="h-full w-full touch-none bg-ink"
           onMouseDown={onCanvasMouseDown}
-          onMouseMove={onMouseMove}
-          onMouseUp={onMouseUp}
-          onMouseLeave={onMouseUp}
-          onWheel={onWheel}
-        >
-          <g transform={`translate(${view.x} ${view.y}) scale(${view.zoom})`}>
+            onMouseMove={(e) => {
+              setCursor(clientToWorld(e));
+              onMouseMove(e);
+            }}
+            onMouseUp={onMouseUp}
+            onMouseLeave={() => {
+              setCursor(null);
+              onMouseUp();
+            }}
+            onWheel={onWheel}
+          >
+          <g
+            transform={
+              geo
+                ? `translate(${view.x} ${view.y}) scale(${view.zoom}) scale(1,-1)`
+                : `translate(${view.x} ${view.y}) scale(${view.zoom})`
+            }
+          >
+            {geo ? <GeoBoundary ring={block.geo_boundary ?? []} /> : null}
+            {geo ? (
+              <GeoTrackers
+                trackers={block.geo_trackers ?? []}
+                onTrackerDown={(e, tracker) => {
+                  e.stopPropagation();
+                  const ids = block.strings.filter((s) => s.table_id === tracker.id).map((s) => s.id);
+                  toggleSelect(ids, e.shiftKey);
+                }}
+              />
+            ) : null}
             {overlays.map((line) => (
               <polyline
                 key={`${line.fromId}-${line.toId}`}
                 fill="none"
                 stroke={parentColor(line.parentId)}
-                strokeWidth={1.4}
+                strokeWidth={geo ? Math.max(0.25, 1.4 / view.zoom) : 1.4}
                 opacity={0.85}
                 points={line.points.map((p) => `${p.x},${p.y}`).join(" ")}
               />
             ))}
-            {tables.map((table) => {
+            {geo
+              ? null
+              : tables.map((table) => {
               const tracker = specById(block, table.spec_id) ?? firstSpec(block, "tracker");
               const w = 28 * table.tables_per_row;
               const h = 18 * table.rows;
@@ -277,7 +342,7 @@ export function ItsConnectionCanvas({
                   key={string.id}
                   cx={dot.x}
                   cy={dot.y}
-                  r={selected ? 4.5 : 3}
+                  r={geo ? (selected ? 1.6 : 1.1) : selected ? 4.5 : 3}
                   fill={dot.orphan ? "#e05a5a" : selected ? "#3dcc8c" : "#a3e635"}
                   stroke={selected ? "#e8eaef" : "none"}
                   className="cursor-pointer"
@@ -298,6 +363,21 @@ export function ItsConnectionCanvas({
               const stroke = selected ? "#3dcc8c" : over || isOrphan ? "#e05a5a" : ITS_KIND_COLOR[item.kind];
               const cap = capacityOf(block, item);
               const used = childrenOf(block, item.id).length;
+              if (geo) {
+                return (
+                  <GeoEquipment
+                    key={item.id}
+                    item={item}
+                    zoom={view.zoom}
+                    selected={selected}
+                    label={item.name}
+                    sub={`${used}/${cap.inputs ?? "∞"}`}
+                    fill={fill}
+                    stroke={stroke}
+                    onMouseDown={(e) => onItemMouseDown(e, item)}
+                  />
+                );
+              }
               return (
                 <g
                   key={item.id}
@@ -331,6 +411,7 @@ export function ItsConnectionCanvas({
             ) : null}
           </g>
         </svg>
+        {geo ? <GeoHud view={view} crs={crs} cursor={cursor} block={block} /> : null}
       </div>
     </div>
   );

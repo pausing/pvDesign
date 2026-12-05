@@ -1,3 +1,4 @@
+import { geoAxisEnds, geoTrackerForString, hasGeo } from "./geo";
 import type {
   ItsAssetKind,
   ItsAssetSpec,
@@ -134,7 +135,8 @@ export function parentColor(id: string): string {
   return palette[h % palette.length];
 }
 
-export function assetAnchor(item: ItsPlacedItem): { x: number; y: number } {
+export function assetAnchor(item: ItsPlacedItem, block?: ItsPvBlock): { x: number; y: number } {
+  if (block && hasGeo(block) && item.kind !== "table") return { x: item.x, y: item.y };
   if (item.kind === "its") return { x: item.x + 44, y: item.y + 26 };
   if (item.kind === "sectioning_box") return { x: item.x + 32, y: item.y + 20 };
   if (item.kind === "string_box") return { x: item.x + 28, y: item.y + 18 };
@@ -142,6 +144,8 @@ export function assetAnchor(item: ItsPlacedItem): { x: number; y: number } {
 }
 
 export function trackerEndsForString(block: ItsPvBlock, string: ItsString): { left: { x: number; y: number }; right: { x: number; y: number } } {
+  const geo = geoTrackerForString(block, string);
+  if (geo) return geoAxisEnds(geo);
   const table = itemsOf(block, "table").find((item) => item.id === string.table_id);
   if (!table) return { left: { x: 80, y: 80 }, right: { x: 102, y: 80 } };
   const tracker = specById(block, table.spec_id) ?? firstSpec(block, "tracker");
@@ -157,7 +161,8 @@ export function trackerEndsForString(block: ItsPvBlock, string: ItsString): { le
   return { left: { x: leftX, y }, right: { x: leftX + TABLE_INNER_W_PX, y } };
 }
 
-function tableScale(tracker?: ItsAssetSpec): { sx: number; sy: number } {
+function tableScale(tracker?: ItsAssetSpec, block?: ItsPvBlock): { sx: number; sy: number } {
+  if (block && hasGeo(block)) return { sx: 1, sy: 1 };
   const length = tracker?.table_length_m && tracker.table_length_m > 0 ? tracker.table_length_m : 64;
   const width = tracker?.table_width_m && tracker.table_width_m > 0 ? tracker.table_width_m : 2.4;
   return { sx: length / TABLE_INNER_W_PX, sy: width / TABLE_INNER_H_PX };
@@ -188,14 +193,21 @@ export function recomputeStringStarts(block: ItsPvBlock): ItsPvBlock {
     const box = combinerForString(block, string.id);
     const table = itemsOf(block, "table").find((item) => item.id === string.table_id);
     const tracker = specById(block, table?.spec_id) ?? firstSpec(block, "tracker");
-    const { sx, sy } = tableScale(tracker);
-    if (!box) return { ...string, start_x: left.x, start_y: left.y, cable_length_m: null };
-    const anchor = assetAnchor(box);
+    const { sx, sy } = tableScale(tracker, block);
+    if (!box) return { ...string, start_x: left.x, start_y: left.y, cable_length_m: null, cable_length_euclid_m: null };
+    const anchor = assetAnchor(box, block);
     const dLeft = manhattanM(left.x - anchor.x, left.y - anchor.y, sx, sy);
     const dRight = manhattanM(right.x - anchor.x, right.y - anchor.y, sx, sy);
     const start = dRight < dLeft ? right : left;
     const length = dRight < dLeft ? dRight : dLeft;
-    return { ...string, start_x: start.x, start_y: start.y, cable_length_m: Math.round(length * 1000) / 1000 };
+    const euclid = Math.hypot((start.x - anchor.x) * sx, (start.y - anchor.y) * sy);
+    return {
+      ...string,
+      start_x: start.x,
+      start_y: start.y,
+      cable_length_m: Math.round(length * 1000) / 1000,
+      cable_length_euclid_m: Math.round(euclid * 1000) / 1000,
+    };
   });
   return { ...block, strings };
 }
@@ -297,12 +309,12 @@ export function connectionOverlays(block: ItsPvBlock): { fromId: string; toId: s
   for (const [child, parent] of Object.entries(parentOf)) {
     const pItem = byItem.get(parent);
     if (!pItem) continue;
-    const a2 = assetAnchor(pItem);
+    const a2 = assetAnchor(pItem, block);
     const cItem = byItem.get(child);
     let x1: number;
     let y1: number;
     if (cItem) {
-      const a1 = assetAnchor(cItem);
+      const a1 = assetAnchor(cItem, block);
       x1 = a1.x;
       y1 = a1.y;
     } else {

@@ -1,5 +1,7 @@
 import { useRef, useState, type MouseEvent, type WheelEvent } from "react";
-import { useOutletContext } from "react-router-dom";
+import { useOutletContext, useParams } from "react-router-dom";
+import { DxfImportDialog } from "../components/DxfImportDialog";
+import { GeoBoundary, GeoEquipment, GeoHud, GeoTrackers } from "../components/GeoCanvasLayer";
 import { Button, Field, NumInput, TextInput } from "../components/ui";
 import {
   firstSpec,
@@ -8,6 +10,7 @@ import {
   specById,
   stringsForTable,
 } from "../lib/itsDesign";
+import { clientToGeoWorld, fitGeoView, hasGeo } from "../lib/geo";
 import { childrenOf } from "../lib/itsConnections";
 import { ITS_ITEM_LABEL, ITS_KIND_COLOR } from "../lib/itsKinds";
 import type { ItsItemKind, ItsPlacedItem } from "../types/project";
@@ -17,10 +20,14 @@ type Tool = "select" | ItsItemKind;
 type Selection = { type: "item"; id: string } | null;
 
 export function ItsLayoutPage() {
-  const { block, updateBlock } = useOutletContext<ItsOutletContext>();
+  const { id } = useParams();
+  const { block, updateBlock, project, replaceProject } = useOutletContext<ItsOutletContext>();
   const svgRef = useRef<SVGSVGElement>(null);
   const [tool, setTool] = useState<Tool>("select");
   const [selection, setSelection] = useState<Selection>(null);
+  const [dxfOpen, setDxfOpen] = useState(false);
+  const [cursor, setCursor] = useState<{ x: number; y: number } | null>(null);
+  const geo = hasGeo(block);
   const moved = useRef(false);
   const drag = useRef<{
     kind: "pan" | "item";
@@ -42,6 +49,7 @@ export function ItsLayoutPage() {
     const svg = svgRef.current;
     if (!svg) return { x: 0, y: 0 };
     const rect = svg.getBoundingClientRect();
+    if (geo) return clientToGeoWorld(e.clientX, e.clientY, rect, view);
     return {
       x: (e.clientX - rect.left - view.x) / view.zoom,
       y: (e.clientY - rect.top - view.y) / view.zoom,
@@ -126,8 +134,27 @@ export function ItsLayoutPage() {
   const onWheel = (e: WheelEvent<SVGSVGElement>) => {
     e.preventDefault();
     const factor = e.deltaY > 0 ? 0.92 : 1.08;
-    const nextZoom = Math.min(2.4, Math.max(0.35, view.zoom * factor));
+    const lo = geo ? 0.03 : 0.35;
+    const hi = geo ? 40 : 2.4;
+    const nextZoom = Math.min(hi, Math.max(lo, view.zoom * factor));
+    if (geo && svgRef.current) {
+      const rect = svgRef.current.getBoundingClientRect();
+      const world = clientToGeoWorld(e.clientX, e.clientY, rect, view);
+      setView({
+        zoom: nextZoom,
+        x: e.clientX - rect.left - nextZoom * world.x,
+        y: e.clientY - rect.top + nextZoom * world.y,
+      });
+      return;
+    }
     setView({ zoom: nextZoom });
+  };
+
+  const fitExtents = () => {
+    const svg = svgRef.current;
+    if (!svg || !geo) return;
+    const rect = svg.getBoundingClientRect();
+    setView(fitGeoView(block, rect.width, rect.height));
   };
 
   const usedOnBox = (boxId: string) => childrenOf(block, boxId).length;
@@ -148,9 +175,14 @@ export function ItsLayoutPage() {
               {label}
             </Button>
           ))}
+          <Button onClick={() => setDxfOpen(true)}>Import DXF</Button>
+          {geo ? (
+            <Button onClick={fitExtents}>Fit to extents</Button>
+          ) : null}
           <span className="ml-auto text-[12px] text-muted">
-            {tables.length} table fields · {boxes.length} boxes · {skids.length} ITS · {stringCount}{" "}
-            strings from geometry
+            {geo
+              ? `${block.geo_trackers?.length ?? 0} geo trackers · ${boxes.length} boxes · ${skids.length} ITS · ${stringCount} strings`
+              : `${tables.length} table fields · ${boxes.length} boxes · ${skids.length} ITS · ${stringCount} strings from geometry`}
           </span>
         </div>
         <div className="relative min-h-0 flex-1">
@@ -158,13 +190,38 @@ export function ItsLayoutPage() {
             ref={svgRef}
             className="h-full w-full touch-none bg-ink"
             onMouseDown={onCanvasMouseDown}
-            onMouseMove={onMouseMove}
+            onMouseMove={(e) => {
+              setCursor(clientToWorld(e));
+              onMouseMove(e);
+            }}
             onMouseUp={onMouseUp}
-            onMouseLeave={onMouseUp}
+            onMouseLeave={() => {
+              setCursor(null);
+              onMouseUp();
+            }}
             onWheel={onWheel}
           >
-            <g transform={`translate(${view.x} ${view.y}) scale(${view.zoom})`}>
-              {tables.map((table) => {
+            <g
+              transform={
+                geo
+                  ? `translate(${view.x} ${view.y}) scale(${view.zoom}) scale(1,-1)`
+                  : `translate(${view.x} ${view.y}) scale(${view.zoom})`
+              }
+            >
+              {geo ? <GeoBoundary ring={block.geo_boundary ?? []} /> : null}
+              {geo ? (
+                <GeoTrackers
+                  trackers={block.geo_trackers ?? []}
+                  selectedId={selectedItem?.id}
+                  onTrackerDown={(e, tracker) => {
+                    e.stopPropagation();
+                    setSelection({ type: "item", id: tracker.id });
+                  }}
+                />
+              ) : null}
+              {geo
+                ? null
+                : tables.map((table) => {
                 const tracker = specById(block, table.spec_id) ?? firstSpec(block, "tracker");
                 const w = 28 * table.tables_per_row;
                 const h = 18 * table.rows;
@@ -209,6 +266,21 @@ export function ItsLayoutPage() {
                 const cap = spec?.inputs ?? null;
                 const overload = cap != null && used > cap;
                 const selected = selectedItem?.id === box.id;
+                if (geo) {
+                  return (
+                    <GeoEquipment
+                      key={box.id}
+                      item={box}
+                      zoom={view.zoom}
+                      selected={selected}
+                      label={box.name}
+                      sub={`${used}/${cap ?? "∞"}`}
+                      fill={overload ? "#3d1c1c" : "#1b2a3d"}
+                      stroke={selected ? "#3dcc8c" : overload ? "#e05a5a" : ITS_KIND_COLOR.string_box}
+                      onMouseDown={(e) => onItemMouseDown(e, box)}
+                    />
+                  );
+                }
                 return (
                   <g
                     key={box.id}
@@ -236,6 +308,21 @@ export function ItsLayoutPage() {
               {skids.map((skid) => {
                 const spec = specById(block, skid.spec_id);
                 const selected = selectedItem?.id === skid.id;
+                if (geo) {
+                  return (
+                    <GeoEquipment
+                      key={skid.id}
+                      item={skid}
+                      zoom={view.zoom}
+                      selected={selected}
+                      label={skid.name}
+                      sub={`${spec?.inverter_count ?? "?"} inv`}
+                      fill="#3d3216"
+                      stroke={selected ? "#3dcc8c" : ITS_KIND_COLOR.its}
+                      onMouseDown={(e) => onItemMouseDown(e, skid)}
+                    />
+                  );
+                }
                 return (
                   <g
                     key={skid.id}
@@ -262,7 +349,17 @@ export function ItsLayoutPage() {
               })}
             </g>
           </svg>
+          {geo ? <GeoHud view={view} crs={project?.crs} cursor={cursor} block={block} /> : null}
         </div>
+        {id ? (
+          <DxfImportDialog
+            open={dxfOpen}
+            projectId={id}
+            blockId={block.id}
+            onClose={() => setDxfOpen(false)}
+            onApplied={(next) => replaceProject(next)}
+          />
+        ) : null}
         {selectedItem ? (
           <div className="grid grid-cols-2 gap-3 border-t border-line px-3 py-2 sm:grid-cols-5">
             <Field label="Name">
@@ -316,8 +413,9 @@ export function ItsLayoutPage() {
           </div>
         ) : (
           <div className="border-t border-line px-3 py-2 text-[12px] text-muted">
-            Drag to pan. Place tables, string boxes, and the ITS. Table geometry syncs strings on
-            this layout plant.
+            {geo
+              ? "Georeferenced trackers at true scale (metres). Wheel zoom, drag pan, Fit to extents. Boxes and ITS drag in metres."
+              : "Drag to pan. Place tables, string boxes, and the ITS. Table geometry syncs strings on this layout plant. Import DXF for true-scale georeferenced trackers."}
           </div>
         )}
       </section>

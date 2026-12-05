@@ -292,6 +292,30 @@ export interface ItsPlacedItem {
   max_current_a?: number | null;
 }
 
+export interface PlantCrs {
+  epsg: number;
+  origin_x: number;
+  origin_y: number;
+}
+
+export interface GeoTracker {
+  id: string;
+  type: string;
+  x: number;
+  y: number;
+  rotation_deg: number;
+  length_m: number;
+  width_m: number;
+  strings: number;
+  pv_block_id?: string | null;
+  source_id?: string | null;
+}
+
+export interface GeoRing {
+  x: number;
+  y: number;
+}
+
 export interface ItsString {
   id: string;
   name: string;
@@ -301,6 +325,7 @@ export interface ItsString {
   start_x?: number | null;
   start_y?: number | null;
   cable_length_m?: number | null;
+  cable_length_euclid_m?: number | null;
 }
 
 export type ItsHierarchyType = "its" | "string_box" | "table" | "string" | "module";
@@ -356,6 +381,8 @@ export interface ItsPvBlock {
   hierarchy?: ItsHierarchy;
   view: LayoutView;
   optimize_settings?: ItsOptimizeSettings | null;
+  geo_trackers?: GeoTracker[];
+  geo_boundary?: GeoRing[];
 }
 
 export interface ItsOptimizeSettings {
@@ -471,6 +498,46 @@ export interface Project {
   electrical_bt?: ElectricalBtConfig | null;
   electrical_mv?: ElectricalMvConfig | null;
   its_design?: ItsDesign;
+  crs?: PlantCrs | null;
+}
+
+export interface DxfLayerMapping {
+  tracker_layer: string;
+  block_layer: string;
+  cb_layer: string;
+  its_layer: string;
+}
+
+export interface DxfInspect {
+  token: string;
+  filename: string;
+  insunits: number;
+  unit_scale: number;
+  layers: { name: string; count: number }[];
+  block_names: { name: string; count: number; strings_guess: number | null }[];
+  tracker_candidates: number;
+  bbox: { min_x: number; min_y: number; max_x: number; max_y: number } | null;
+  warnings: string[];
+  suggested_mapping: DxfLayerMapping;
+  strings_by_type: Record<string, number>;
+}
+
+export interface DxfPreview {
+  filename: string;
+  epsg: number;
+  insunits: number;
+  unit_scale: number;
+  origin_x: number;
+  origin_y: number;
+  tracker_count: number;
+  strings_total: number;
+  by_type: { type: string; count: number; strings: number }[];
+  by_pv_block: { name: string; trackers: number; strings: number }[];
+  cb_count: number;
+  its_count: number;
+  pv_block_count: number;
+  warnings: string[];
+  bbox: { min_x: number; min_y: number; max_x: number; max_y: number } | null;
 }
 
 export interface ProjectSummary {

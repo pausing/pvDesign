@@ -23,6 +23,8 @@ Pages: **Assets → Hierarchy → Quantities → Grouping** (connections).
 
 **String start point.** Each string starts at the module end of its tracker/table cell that is closest to its connected combiner box. The string-to-CB cable is drawn from that point. **Cable length is Manhattan (axis-aligned) in metres**: each tracker cell’s 22×12 px inner rectangle maps to that tracker’s `table_length_m` × `table_width_m` (defaults 64 m × 2.4 m). Lengths recompute when the connection or geometry changes, show in the grid, and are included in Excel export.
 
+**DXF import.** Placement and ITS grouping can import a georeferenced DXF (one INSERT or closed rectangle per tracker on `PV_TRACKERS`, optional `PV_BLOCKS` / `PV_CB` / `PV_ITS`). Trackers are stored in local metres relative to the plant CRS origin; cable length and the box optimizer then use real tracker-end coordinates. Grid plants without `geo_trackers` are unchanged. DWG is not accepted — save as DXF.
+
 **Validation** lists orphans, input/current overload, missing (empty enabled) levels, assignment cycles, and per-level counts.
 
 **Compatibility.** Existing `.pvdes.json` files still load. Legacy `string_to_box` / `box_to_its` maps are migrated into `parent_of` and kept as mirrors on save. The `/pv` base path and `X-Powerlearn-*` identity headers are unchanged.

@@ -1,3 +1,4 @@
+import { hasGeo } from "./geo";
 import { uid } from "./ids";
 import type {
   ItsAssetKind,
@@ -98,19 +99,38 @@ export function syncStringsFromTables(block: ItsPvBlock): ItsPvBlock {
   const nextStrings: ItsString[] = [];
   const valid = new Set<string>();
 
-  for (const table of itemsOf(block, "table")) {
-    const tracker = specById(block, table.spec_id) ?? firstSpec(block, "tracker");
-    const count = stringsForTable(table, tracker);
-    for (let index = 1; index <= count; index += 1) {
-      const id = stringIdFor(table.id, index);
-      valid.add(id);
-      const prev = existing.get(id);
-      nextStrings.push({
-        id,
-        name: prev?.name ?? `${table.name} · S${String(index).padStart(2, "0")}`,
-        table_id: table.id,
-        spec_id: prev?.spec_id ?? stringSpec?.id ?? null,
-      });
+  const geoTrackers = block.geo_trackers ?? [];
+  if (geoTrackers.length) {
+    for (const tracker of geoTrackers) {
+      const count = Math.max(1, tracker.strings || 1);
+      const label = tracker.type || tracker.id;
+      for (let index = 1; index <= count; index += 1) {
+        const id = stringIdFor(tracker.id, index);
+        valid.add(id);
+        const prev = existing.get(id);
+        nextStrings.push({
+          id,
+          name: prev?.name ?? `${label} · S${String(index).padStart(2, "0")}`,
+          table_id: tracker.id,
+          spec_id: prev?.spec_id ?? stringSpec?.id ?? null,
+        });
+      }
+    }
+  } else {
+    for (const table of itemsOf(block, "table")) {
+      const tracker = specById(block, table.spec_id) ?? firstSpec(block, "tracker");
+      const count = stringsForTable(table, tracker);
+      for (let index = 1; index <= count; index += 1) {
+        const id = stringIdFor(table.id, index);
+        valid.add(id);
+        const prev = existing.get(id);
+        nextStrings.push({
+          id,
+          name: prev?.name ?? `${table.name} · S${String(index).padStart(2, "0")}`,
+          table_id: table.id,
+          spec_id: prev?.spec_id ?? stringSpec?.id ?? null,
+        });
+      }
     }
   }
 
@@ -186,7 +206,7 @@ export function inferHierarchy(block: ItsPvBlock): ItsHierarchy {
   const skids = itemsOf(block, "its");
   const tracker = firstSpec(block, "tracker");
   const string = firstSpec(block, "string");
-  const tableCount = tables.reduce((sum, t) => sum + t.rows * t.tables_per_row, 0);
+  const tableCount = (block.geo_trackers?.length ?? 0) || tables.reduce((sum, t) => sum + t.rows * t.tables_per_row, 0);
   const existing = block.hierarchy ?? DEFAULT_HIERARCHY;
   const electrical = ensureElectricalLevels(block).map((level) => {
     if (level.key === LEVEL_KEY_CB) return { ...level, count: boxes.length || existing.string_box_count };
@@ -237,8 +257,9 @@ export function applyHierarchy(block: ItsPvBlock, hierarchy: ItsHierarchy): ItsP
   const tracker = firstSpec(next, "tracker");
   const { rows, tables_per_row } = packGrid(merged.table_count);
   const existingTable = itemsOf(block, "table")[0];
-  const tables =
-    merged.table_count > 0
+  const tables = hasGeo(block)
+    ? itemsOf(block, "table")
+    : merged.table_count > 0
       ? [
           {
             id: existingTable?.id ?? "hier-tbl-001",
