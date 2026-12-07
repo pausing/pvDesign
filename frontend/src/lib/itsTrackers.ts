@@ -68,8 +68,8 @@ export function listTrackers(block: ItsPvBlock): TrackerUnit[] {
     const trackers = block.geo_trackers ?? [];
     const widths = [...trackers.map((t) => t.width_m)].sort((a, b) => a - b);
     const lengths = [...trackers.map((t) => t.length_m)].sort((a, b) => a - b);
-    const rowGap = Math.max(1, (widths[Math.floor(widths.length / 2)] ?? 2.4) * 1.5);
-    const colGap = Math.max(2, (lengths[Math.floor(lengths.length / 2)] ?? 64) * 0.55);
+    const rowGap = Math.max(1, (lengths[Math.floor(lengths.length / 2)] ?? 64) * 1.5);
+    const colGap = Math.max(2, (widths[Math.floor(widths.length / 2)] ?? 2.4) * 1.5);
     const rows = clusterAxis(trackers.map((t) => t.y), rowGap);
     const cols = clusterAxis(trackers.map((t) => t.x), colGap);
     trackers.forEach((geo, index) => {
@@ -85,10 +85,10 @@ export function listTrackers(block: ItsPvBlock): TrackerUnit[] {
         stringIds,
         left: ends.left,
         right: ends.right,
-        x0: geo.x - geo.length_m / 2,
-        y0: geo.y - geo.width_m / 2,
-        x1: geo.x + geo.length_m / 2,
-        y1: geo.y + geo.width_m / 2,
+        x0: geo.x - geo.width_m / 2,
+        y0: geo.y - geo.length_m / 2,
+        x1: geo.x + geo.width_m / 2,
+        y1: geo.y + geo.length_m / 2,
         rotationDeg: geo.rotation_deg,
         geo: true,
       });
@@ -281,4 +281,32 @@ export function startEndForTracker(block: ItsPvBlock, unit: TrackerUnit): { x: n
 
 export function rectHitsTracker(unit: TrackerUnit, minX: number, minY: number, maxX: number, maxY: number): boolean {
   return unit.x1 >= minX && unit.x0 <= maxX && unit.y1 >= minY && unit.y0 <= maxY;
+}
+
+export function descendantTrackerIds(block: ItsPvBlock, parentId: string): string[] {
+  const parentOf = parentOfMap(block);
+  const kids = new Set<string>();
+  const walk = (id: string) => {
+    for (const [child, parent] of Object.entries(parentOf)) {
+      if (parent === id && !kids.has(child)) {
+        kids.add(child);
+        walk(child);
+      }
+    }
+  };
+  walk(parentId);
+  const out: string[] = [];
+  for (const unit of listTrackers(block)) {
+    if (kids.has(unit.id) || unit.stringIds.some((sid) => kids.has(sid))) out.push(unit.id);
+  }
+  return out;
+}
+
+export function parentIdOfSelection(block: ItsPvBlock, id: string): string | null {
+  const parentOf = parentOfMap(block);
+  if (parentOf[id]) return parentOf[id];
+  const unit = listTrackers(block).find((t) => t.id === id);
+  if (!unit) return null;
+  const parents = new Set(unit.stringIds.map((sid) => parentOf[sid]).filter(Boolean));
+  return parents.size === 1 ? [...parents][0] : null;
 }

@@ -5,8 +5,26 @@ import { ItsPlantCanvas } from "../components/ItsPlantCanvas";
 import { ItsValidationPanel } from "../components/ItsValidationPanel";
 import { Button, Field, NumInput } from "../components/ui";
 import { blockMetreScale, hasGeo } from "../lib/geo";
+import {
+  alignPoses,
+  distributePoses,
+  gridNm,
+  matchRotation,
+  mirrorPoses,
+  rowEw,
+  stackNs,
+  type Align,
+  type Anchor,
+  type ArrangeGeom,
+  type ArrangePose,
+  type EwDir,
+  type NsDir,
+  type SortOrder,
+} from "../lib/itsArrange";
+import { idsOfType } from "../lib/itsConnect";
 import { useBlockHistory } from "../lib/itsHistory";
 import {
+  applyArrangePoses,
   deleteAssets,
   placeNewAsset,
   rotateAssets,
@@ -14,9 +32,9 @@ import {
   translateAssetsCanvas,
 } from "../lib/itsPlacement";
 import { DEFAULT_PLACEMENT_SETTINGS, nudgeDelta, placementSettingsOf } from "../lib/itsSnap";
-import { listTrackers } from "../lib/itsTrackers";
+import { descendantTrackerIds, listTrackers, parentIdOfSelection } from "../lib/itsTrackers";
 import { assetAnchor } from "../lib/itsConnections";
-import { validateItsBlock } from "../lib/itsDesign";
+import { firstSpec, validateItsBlock } from "../lib/itsDesign";
 import type { ItsPlacementSettings } from "../types/project";
 import type { ItsOutletContext } from "./ItsWorkspace";
 
@@ -34,11 +52,26 @@ export function ItsPlacementPage() {
   const [absX, setAbsX] = useState<number | null>(null);
   const [absY, setAbsY] = useState<number | null>(null);
   const [rot, setRot] = useState<number | null>(0);
+  const [menu, setMenu] = useState<{ x: number; y: number; id: string | null } | null>(null);
+  const [anchor, setAnchor] = useState<Anchor>("first");
+  const [sort, setSort] = useState<SortOrder>("current");
+  const [nsDir, setNsDir] = useState<NsDir>("south");
+  const [ewDir, setEwDir] = useState<EwDir>("east");
+  const [gap, setGap] = useState<number | null>(null);
+  const [pitch, setPitch] = useState<number | null>(null);
+  const [cols, setCols] = useState<number | null>(2);
+  const [preview, setPreview] = useState<ArrangePose[] | null>(null);
   const history = useBlockHistory(block, (next) => updateBlock(() => next));
   const settings = placementSettingsOf(block.placement_settings);
   const metre = blockMetreScale(block);
   const validation = useMemo(() => validateItsBlock(block), [block]);
   const geo = hasGeo(block);
+  const yUp = geo;
+  const trackerSpec = firstSpec(block, "tracker");
+  const defaultPitch =
+    settings.row_pitch_m && settings.row_pitch_m > 0
+      ? settings.row_pitch_m
+      : (trackerSpec?.table_width_m && trackerSpec.table_width_m > 0 ? trackerSpec.table_width_m : 2.4) + 0.5;
 
   const patchSettings = (partial: Partial<ItsPlacementSettings>) => {
     updateBlock((current) => ({
@@ -48,6 +81,43 @@ export function ItsPlacementPage() {
   };
 
   const canvasDelta = (lx: number, ly: number) => ({ x: lx / metre.sx, y: ly / metre.sy });
+
+  const selectedGeoms = (): ArrangeGeom[] => {
+    const ids = new Set(selection);
+    const out: ArrangeGeom[] = [];
+    for (const unit of listTrackers(block)) {
+      if (!ids.has(unit.id)) continue;
+      out.push({
+        id: unit.id,
+        cx: ((unit.x0 + unit.x1) / 2) * metre.sx,
+        cy: ((unit.y0 + unit.y1) / 2) * metre.sy,
+        length: (unit.y1 - unit.y0) * metre.sy,
+        width: (unit.x1 - unit.x0) * metre.sx,
+        rotation: unit.rotationDeg,
+      });
+    }
+    return out;
+  };
+
+  const toCanvasPoses = (poses: ArrangePose[]) =>
+    poses.map((p) => ({ ...p, x: p.x / metre.sx, y: p.y / metre.sy }));
+
+  const ghosts = (preview ?? []).map((p) => {
+    const unit = listTrackers(block).find((t) => t.id === p.id);
+    return {
+      x: p.x / metre.sx,
+      y: p.y / metre.sy,
+      rotation: p.rotation,
+      w: unit ? unit.x1 - unit.x0 : 12,
+      h: unit ? unit.y1 - unit.y0 : 22,
+    };
+  });
+
+  const runPreview = (poses: ArrangePose[]) => setPreview(poses);
+  const applyPoses = (poses: ArrangePose[]) => {
+    history.commit(applyArrangePoses(block, toCanvasPoses(poses)));
+    setPreview(null);
+  };
 
   const selectedCenter = () => {
     const unit = listTrackers(block).find((t) => t.id === selection[0]);
@@ -116,9 +186,9 @@ export function ItsPlacementPage() {
         <div className="border-b border-line px-4 py-3">
           <h2 className="text-[15px] font-medium">Placement</h2>
           <p className="text-[12px] text-muted">
-            Move assets on the same canvas as Grouping. Drag, type coordinates, or nudge with arrow keys (one grid
-            step; Shift = 10). Magnet snap is per plant. Manual tracker moves are allowed here. Optimize/Distribute
-            still never move trackers.
+            Move assets on the same canvas as Grouping. Rotation 0 = tracker axis N-S, clockwise from north. Click a
+            CB/SB to select its trackers. Magnet snap is per plant. Manual tracker moves are allowed here.
+            Optimize/Distribute still never move trackers.
           </p>
         </div>
         <div className="flex flex-wrap gap-2 border-b border-line px-4 py-2">
@@ -154,6 +224,22 @@ export function ItsPlacementPage() {
           <Button variant="ghost" disabled={!history.canRedo} onClick={() => history.redo()}>
             Redo
           </Button>
+          <Button variant="ghost" onClick={() => setSelection(idsOfType(block, "tracker"))}>
+            All trackers
+          </Button>
+          <Button variant="ghost" onClick={() => setSelection(idsOfType(block, "string_box"))}>
+            All CB
+          </Button>
+          <Button variant="ghost" onClick={() => setSelection(idsOfType(block, "sectioning_box"))}>
+            All SB
+          </Button>
+          <Button
+            variant="ghost"
+            disabled={!selection.length}
+            onClick={() => history.commit(rotateAssets(block, selection, 0))}
+          >
+            Set selected to N-S
+          </Button>
         </div>
         <ItsPlantCanvas
           mode="placement"
@@ -164,6 +250,8 @@ export function ItsPlacementPage() {
           focusId={search.get("focus")}
           selection={selection}
           onSelectionChange={setSelection}
+          onContext={setMenu}
+          ghosts={ghosts}
           placeKind={placeKind}
           onPlace={(x, y) => {
             if (!placeKind) return;
@@ -172,6 +260,45 @@ export function ItsPlacementPage() {
             setPlaceKind(null);
           }}
         />
+        {menu ? (
+          <div
+            className="fixed z-30 min-w-44 rounded-md border border-line bg-panel py-1 text-[13px] shadow-lg"
+            style={{ left: menu.x, top: menu.y }}
+            onMouseLeave={() => setMenu(null)}
+          >
+            <button
+              className="block w-full px-3 py-1.5 text-left hover:bg-raised"
+              onClick={() => {
+                if (!menu.id) return;
+                const kids = descendantTrackerIds(block, menu.id);
+                setSelection(kids.length ? kids : [menu.id]);
+                setMenu(null);
+              }}
+            >
+              Select children of CB/SB
+            </button>
+            <button
+              className="block w-full px-3 py-1.5 text-left hover:bg-raised"
+              onClick={() => {
+                if (!menu.id) return;
+                const parent = parentIdOfSelection(block, menu.id);
+                if (parent) setSelection([parent]);
+                setMenu(null);
+              }}
+            >
+              Select parent
+            </button>
+            <button
+              className="block w-full px-3 py-1.5 text-left hover:bg-raised"
+              onClick={() => {
+                history.commit(rotateAssets(block, selection, 0));
+                setMenu(null);
+              }}
+            >
+              Set selected to N-S
+            </button>
+          </div>
+        ) : null}
       </section>
       <aside className="flex min-h-0 flex-col overflow-auto">
         <div className="space-y-3 overflow-auto border-b border-line p-4">
@@ -242,8 +369,201 @@ export function ItsPlacementPage() {
               </Button>
             </>
           ) : null}
+          <h3 className="text-[13px] font-medium">Symbols (m)</h3>
+          <div className="grid grid-cols-3 gap-2">
+            <Field label="CB">
+              <NumInput value={settings.symbol_cb_m} step={0.1} min={0.2} onChange={(v) => patchSettings({ symbol_cb_m: v ?? 2 })} />
+            </Field>
+            <Field label="SB">
+              <NumInput value={settings.symbol_sb_m} step={0.1} min={0.2} onChange={(v) => patchSettings({ symbol_sb_m: v ?? 2.8 })} />
+            </Field>
+            <Field label="ITS">
+              <NumInput value={settings.symbol_its_m} step={0.1} min={0.2} onChange={(v) => patchSettings({ symbol_its_m: v ?? 6 })} />
+            </Field>
+          </div>
+          <Field label="N-S warning (deg)">
+            <NumInput
+              value={settings.ns_tolerance_deg}
+              step={0.5}
+              min={0}
+              onChange={(v) => patchSettings({ ns_tolerance_deg: v ?? 5 })}
+            />
+          </Field>
           {selection.length > 0 ? (
             <>
+              <h3 className="text-[13px] font-medium">Selection</h3>
+              <div className="flex flex-wrap gap-1">
+                <Button
+                  variant="ghost"
+                  onClick={() => {
+                    const id = selection[0];
+                    const kids = descendantTrackerIds(block, id);
+                    if (kids.length) setSelection(kids);
+                  }}
+                >
+                  Select children
+                </Button>
+                <Button
+                  variant="ghost"
+                  onClick={() => {
+                    const parent = parentIdOfSelection(block, selection[0]);
+                    if (parent) setSelection([parent]);
+                  }}
+                >
+                  Select parent
+                </Button>
+              </div>
+              <h3 className="text-[13px] font-medium">Arrange</h3>
+              <p className="text-[11px] text-muted">
+                Anchor stays put (first selected, or northmost/westmost). Stack N-S places trackers end to end. Preview
+                ghosts, then Apply.
+              </p>
+              <label className="block text-[11px] text-muted">
+                Anchor
+                <select
+                  className="mt-1 w-full rounded border border-line bg-ink px-2 py-1 text-[12px]"
+                  value={anchor}
+                  onChange={(e) => setAnchor(e.target.value as Anchor)}
+                >
+                  <option value="first">First selected</option>
+                  <option value="north">Northmost</option>
+                  <option value="west">Westmost</option>
+                </select>
+              </label>
+              <label className="block text-[11px] text-muted">
+                Sort
+                <select
+                  className="mt-1 w-full rounded border border-line bg-ink px-2 py-1 text-[12px]"
+                  value={sort}
+                  onChange={(e) => setSort(e.target.value as SortOrder)}
+                >
+                  <option value="current">Current order</option>
+                  <option value="id">By id</option>
+                  <option value="y">By Y</option>
+                  <option value="x">By X</option>
+                </select>
+              </label>
+              <div className="grid grid-cols-2 gap-2">
+                <Field label="Stack gap (m)">
+                  <NumInput value={gap ?? settings.stack_gap_m} step={0.1} min={0} onChange={setGap} />
+                </Field>
+                <label className="block text-[11px] text-muted">
+                  Direction
+                  <select
+                    className="mt-1 w-full rounded border border-line bg-ink px-2 py-1 text-[12px]"
+                    value={nsDir}
+                    onChange={(e) => setNsDir(e.target.value as NsDir)}
+                  >
+                    <option value="south">To south</option>
+                    <option value="north">To north</option>
+                  </select>
+                </label>
+              </div>
+              <div className="flex flex-wrap gap-1">
+                <Button
+                  onClick={() =>
+                    runPreview(
+                      stackNs(selectedGeoms(), selection, {
+                        gap: gap ?? settings.stack_gap_m,
+                        direction: nsDir,
+                        anchor,
+                        sort,
+                        settings,
+                        yUp,
+                      }),
+                    )
+                  }
+                >
+                  Stack N-S
+                </Button>
+                <Button
+                  onClick={() =>
+                    runPreview(
+                      rowEw(selectedGeoms(), selection, {
+                        pitch: pitch ?? defaultPitch,
+                        direction: ewDir,
+                        anchor,
+                        sort,
+                        settings,
+                      }),
+                    )
+                  }
+                >
+                  Row E-W
+                </Button>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <Field label="Row pitch (m)">
+                  <NumInput value={pitch ?? defaultPitch} step={0.1} min={0.01} onChange={setPitch} />
+                </Field>
+                <label className="block text-[11px] text-muted">
+                  Row dir
+                  <select
+                    className="mt-1 w-full rounded border border-line bg-ink px-2 py-1 text-[12px]"
+                    value={ewDir}
+                    onChange={(e) => setEwDir(e.target.value as EwDir)}
+                  >
+                    <option value="east">East</option>
+                    <option value="west">West</option>
+                  </select>
+                </label>
+                <Field label="Grid columns">
+                  <NumInput value={cols} step={1} min={1} onChange={setCols} />
+                </Field>
+              </div>
+              <Button
+                onClick={() =>
+                  runPreview(
+                    gridNm(selectedGeoms(), selection, {
+                      columns: cols ?? 2,
+                      pitchX: pitch ?? defaultPitch,
+                      gapY: gap ?? settings.stack_gap_m,
+                      anchor,
+                      sort,
+                      settings,
+                      yUp,
+                    }),
+                  )
+                }
+              >
+                Grid N×M
+              </Button>
+              <div className="flex flex-wrap gap-1">
+                {(["left", "right", "center_x", "top", "bottom", "center_y"] as Align[]).map((mode) => (
+                  <Button
+                    key={mode}
+                    variant="ghost"
+                    onClick={() => runPreview(alignPoses(selectedGeoms(), mode, { settings, yUp }))}
+                  >
+                    {mode.replace("_", " ")}
+                  </Button>
+                ))}
+                <Button variant="ghost" onClick={() => runPreview(distributePoses(selectedGeoms(), "x", { settings }))}>
+                  Dist. X
+                </Button>
+                <Button variant="ghost" onClick={() => runPreview(distributePoses(selectedGeoms(), "y", { settings }))}>
+                  Dist. Y
+                </Button>
+                <Button variant="ghost" onClick={() => runPreview(matchRotation(selectedGeoms(), selection))}>
+                  Match rotation
+                </Button>
+                <Button variant="ghost" onClick={() => runPreview(mirrorPoses(selectedGeoms(), "x", selection, { settings }))}>
+                  Mirror X
+                </Button>
+                <Button variant="ghost" onClick={() => runPreview(mirrorPoses(selectedGeoms(), "y", selection, { settings }))}>
+                  Mirror Y
+                </Button>
+              </div>
+              {preview ? (
+                <div className="flex gap-1">
+                  <Button variant="primary" onClick={() => applyPoses(preview)}>
+                    Apply arrange
+                  </Button>
+                  <Button variant="ghost" onClick={() => setPreview(null)}>
+                    Cancel
+                  </Button>
+                </div>
+              ) : null}
               <h3 className="text-[13px] font-medium">Relative move</h3>
               <div className="grid grid-cols-2 gap-2">
                 <Field label="dX (m)">

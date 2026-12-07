@@ -393,6 +393,8 @@ export interface ItsPvBlock {
   geo_boundary?: GeoRing[];
   tracker_poses?: Record<string, TrackerPose>;
   placement_settings?: ItsPlacementSettings | null;
+  /** True after stored AutoCAD-style angles have been converted (0 = N-S, clockwise from north). */
+  rotation_north_cw?: boolean;
   dc_study?: import("./dcStudy").DcStudy | null;
 }
 
@@ -405,6 +407,13 @@ export interface ItsPlacementSettings {
   origin_y: number;
   rotation_deg: number;
   snap_to_asset: boolean;
+  /** Warn when a tracker axis is more than this many degrees from N-S. */
+  ns_tolerance_deg: number;
+  symbol_cb_m: number;
+  symbol_sb_m: number;
+  symbol_its_m: number;
+  stack_gap_m: number;
+  row_pitch_m: number | null;
 }
 
 export interface ItsOptimizeSettings {

@@ -5,7 +5,7 @@ import { Button, Field, NumInput, TextInput } from "./ui";
 
 const GUIDE = `DXF convention (projected metres, typically UTM):
 
-• One entity per tracker. Preferred: block INSERT — insertion point = tracker centre, rotation = tracker axis, block name = type (e.g. TRK_2x28). Nested inserts and non-1 scales use the block footprint.
+• One entity per tracker. Preferred: block INSERT — insertion point = tracker centre, AutoCAD rotation = tracker axis (0 = east, CCW). The app converts to 0 = north-south, clockwise from north. Nested inserts and non-1 scales use the block footprint. Axes more than 5° from N-S are warned.
 • Also accepted: closed rectangular LWPOLYLINE/POLYLINE (long side = axis, centre = centroid).
 • Trackers on a dedicated layer (default PV_TRACKERS). Other layers are ignored unless mapped below.
 • Strings: block attribute STRINGS (optional TRACKER_ID), else the per-type table (names like TRK_2x28 → 2 strings).

@@ -75,8 +75,8 @@ export function FieldOutlines({
   return (
     <>
       {tables.map((table) => {
-        const w = 28 * table.tables_per_row;
-        const h = 18 * table.rows;
+        const w = 18 * table.tables_per_row;
+        const h = 28 * table.rows;
         return (
           <rect
             key={table.id}
@@ -90,6 +90,31 @@ export function FieldOutlines({
           />
         );
       })}
+    </>
+  );
+}
+
+export function ArrangeGhosts({
+  poses,
+}: {
+  poses: { x: number; y: number; rotation: number; w: number; h: number }[];
+}) {
+  return (
+    <>
+      {poses.map((p, i) => (
+        <g key={`ghost-${i}`} transform={`translate(${p.x} ${p.y}) rotate(${p.rotation})`} pointerEvents="none">
+          <rect
+            x={-p.w / 2}
+            y={-p.h / 2}
+            width={p.w}
+            height={p.h}
+            fill="#3dcc8c22"
+            stroke="#3dcc8c"
+            strokeDasharray="3 2"
+            strokeWidth={0.6}
+          />
+        </g>
+      ))}
     </>
   );
 }
@@ -192,7 +217,7 @@ export function EquipmentMarks({
               : ITS_KIND_COLOR[item.kind];
         const label = item.kind === "its" ? "ITS" : item.kind === "sectioning_box" ? "SB" : "CB";
         if (geo) {
-          const { w, h } = equipmentScreenSize(item.kind, zoom);
+          const { w, h } = equipmentScreenSize(item.kind, zoom, block);
           const fs = 11 / zoom;
           const rot = item.rotation_deg ?? 0;
           return (
@@ -214,8 +239,7 @@ export function EquipmentMarks({
             </g>
           );
         }
-        const w = item.kind === "its" ? 96 : item.kind === "sectioning_box" ? 78 : 70;
-        const h = item.kind === "its" ? 44 : 36;
+        const { w, h } = equipmentScreenSize(item.kind, zoom, block);
         const ax = assetAnchor(item, block);
         return (
           <g
@@ -225,10 +249,10 @@ export function EquipmentMarks({
             onMouseDown={(e) => onDown(e, item)}
           >
             <path d={symbolPath(item.kind, w, h)} fill={fill} stroke={stroke} strokeWidth={picked ? 2 : 1} />
-            <text x={0} y={-2} textAnchor="middle" fill="#e8eaef" fontSize={10}>
+            <text x={0} y={-Math.max(2, h * 0.08)} textAnchor="middle" fill="#e8eaef" fontSize={Math.max(3, Math.min(10, h * 0.35))}>
               {item.name}
             </text>
-            <text x={0} y={12} textAnchor="middle" fill="#8b93a7" fontSize={9}>
+            <text x={0} y={Math.max(4, h * 0.28)} textAnchor="middle" fill="#8b93a7" fontSize={Math.max(2.5, Math.min(9, h * 0.28))}>
               {label} · {used}/{cap.inputs ?? "∞"}
             </text>
           </g>

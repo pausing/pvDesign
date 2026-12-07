@@ -9,6 +9,12 @@ export const DEFAULT_PLACEMENT_SETTINGS: ItsPlacementSettings = {
   origin_y: 0,
   rotation_deg: 0,
   snap_to_asset: false,
+  ns_tolerance_deg: 5,
+  symbol_cb_m: 2,
+  symbol_sb_m: 2.8,
+  symbol_its_m: 6,
+  stack_gap_m: 0.5,
+  row_pitch_m: null,
 };
 
 export function placementSettingsOf(

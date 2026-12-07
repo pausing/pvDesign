@@ -1,4 +1,6 @@
-import type { GeoTracker, ItsPlacedItem, ItsPvBlock, ItsString, LayoutView, PlantCrs } from "../types/project";
+import type { GeoTracker, ItsItemKind, ItsPlacedItem, ItsPlacementSettings, ItsPvBlock, ItsString, LayoutView, PlantCrs } from "../types/project";
+import { axisUnit, widthUnit } from "./itsOrient";
+import { placementSettingsOf } from "./itsSnap";
 
 export function hasGeo(block: ItsPvBlock | null | undefined): boolean {
   return Boolean(block?.geo_trackers && block.geo_trackers.length);
@@ -6,12 +8,10 @@ export function hasGeo(block: ItsPvBlock | null | undefined): boolean {
 
 export function geoAxisEnds(tracker: GeoTracker): { left: { x: number; y: number }; right: { x: number; y: number } } {
   const half = Math.max(tracker.length_m, 0) / 2;
-  const rad = (tracker.rotation_deg * Math.PI) / 180;
-  const dx = Math.cos(rad) * half;
-  const dy = Math.sin(rad) * half;
+  const [dx, dy] = axisUnit(tracker.rotation_deg, true);
   return {
-    left: { x: tracker.x - dx, y: tracker.y - dy },
-    right: { x: tracker.x + dx, y: tracker.y + dy },
+    left: { x: tracker.x - dx * half, y: tracker.y - dy * half },
+    right: { x: tracker.x + dx * half, y: tracker.y + dy * half },
   };
 }
 
@@ -21,13 +21,12 @@ export function geoBBox(block: ItsPvBlock): { minX: number; minY: number; maxX: 
   for (const t of block.geo_trackers ?? []) {
     const hl = t.length_m / 2;
     const hw = t.width_m / 2;
-    const rad = (t.rotation_deg * Math.PI) / 180;
-    const c = Math.cos(rad);
-    const s = Math.sin(rad);
-    for (const sx of [-hl, hl]) {
-      for (const sy of [-hw, hw]) {
-        xs.push(t.x + sx * c - sy * s);
-        ys.push(t.y + sx * s + sy * c);
+    const [ux, uy] = axisUnit(t.rotation_deg, true);
+    const [wx, wy] = widthUnit(t.rotation_deg, true);
+    for (const sl of [-hl, hl]) {
+      for (const sw of [-hw, hw]) {
+        xs.push(t.x + sl * ux + sw * wx);
+        ys.push(t.y + sl * uy + sw * wy);
       }
     }
   }
@@ -89,7 +88,23 @@ export function geoTrackerForString(block: ItsPvBlock, string: ItsString): GeoTr
   return (block.geo_trackers ?? []).find((t) => t.id === string.table_id);
 }
 
-export function equipmentScreenSize(kind: ItsPlacedItem["kind"], zoom: number): { w: number; h: number } {
+export function symbolMetres(kind: ItsItemKind, settings?: ItsPlacementSettings | null): number {
+  const s = placementSettingsOf(settings);
+  if (kind === "its") return s.symbol_its_m;
+  if (kind === "sectioning_box") return s.symbol_sb_m;
+  return s.symbol_cb_m;
+}
+
+export function equipmentScreenSize(kind: ItsPlacedItem["kind"], zoom: number, block?: ItsPvBlock): { w: number; h: number } {
+  if (block) {
+    const metres = symbolMetres(kind, block.placement_settings);
+    const { sx } = blockMetreScale(block);
+    // Grid cells are anisotropic (width vs length). Size symbols with the E-W
+    // (width) metre scale so CB/SB/ITS stay square and comparable to tracker width.
+    const px = metres / (sx || 1);
+    const aspect = kind === "its" ? 0.7 : 0.85;
+    return { w: px, h: px * aspect };
+  }
   const pxW = kind === "its" ? 96 : kind === "sectioning_box" ? 78 : 70;
   const pxH = kind === "its" ? 52 : 40;
   const z = Math.max(zoom, 0.04);
@@ -101,7 +116,7 @@ export function blockMetreScale(block: ItsPvBlock): { sx: number; sy: number } {
   const tracker = block.catalog.find((s) => s.kind === "tracker");
   const length = tracker?.table_length_m && tracker.table_length_m > 0 ? tracker.table_length_m : 64;
   const width = tracker?.table_width_m && tracker.table_width_m > 0 ? tracker.table_width_m : 2.4;
-  return { sx: length / 22, sy: width / 12 };
+  return { sx: width / 12, sy: length / 22 };
 }
 
 export function fitAnyView(block: ItsPvBlock, width: number, height: number): LayoutView {

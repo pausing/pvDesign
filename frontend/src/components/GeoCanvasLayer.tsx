@@ -30,10 +30,10 @@ export function GeoTrackers({
             onMouseDown={(e) => onTrackerDown?.(e, t)}
           >
             <rect
-              x={-t.length_m / 2}
-              y={-t.width_m / 2}
-              width={t.length_m}
-              height={t.width_m}
+              x={-t.width_m / 2}
+              y={-t.length_m / 2}
+              width={t.width_m}
+              height={t.length_m}
               rx={Math.min(0.4, t.width_m / 6)}
               fill={fillOf?.(t.id) ?? "#2a6b4c"}
               stroke={strokeOf?.(t.id) ?? (selected ? "#3dcc8c" : ITS_KIND_COLOR.table)}

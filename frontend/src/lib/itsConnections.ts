@@ -1,4 +1,5 @@
 import { geoAxisEnds, geoTrackerForString, hasGeo } from "./geo";
+import { axisUnit, DEFAULT_NS_TOLERANCE_DEG, nsDeviationDeg } from "./itsOrient";
 import type {
   ItsAssetKind,
   ItsAssetSpec,
@@ -24,10 +25,10 @@ function specById(block: ItsPvBlock, id: string | null | undefined) {
 }
 
 export const CABLE_METRIC = "manhattan";
-export const TABLE_CELL_W_PX = 28;
-export const TABLE_CELL_H_PX = 18;
-export const TABLE_INNER_W_PX = 22;
-export const TABLE_INNER_H_PX = 12;
+export const TABLE_CELL_W_PX = 18;
+export const TABLE_CELL_H_PX = 28;
+export const TABLE_INNER_W_PX = 12;
+export const TABLE_INNER_H_PX = 22;
 export const TABLE_PAD_PX = 3;
 
 export const LEVEL_KEY_STRING = "string";
@@ -163,24 +164,24 @@ export function trackerEndsForString(block: ItsPvBlock, string: ItsString): { le
   const cols = Math.max(1, table.tables_per_row);
   const row = Math.floor(cell / cols);
   const col = cell % cols;
-  const leftX = table.x + TABLE_PAD_PX + col * TABLE_CELL_W_PX;
-  const y = table.y + TABLE_PAD_PX + row * TABLE_CELL_H_PX + TABLE_INNER_H_PX / 2;
+  let cx = table.x + TABLE_PAD_PX + col * TABLE_CELL_W_PX + TABLE_INNER_W_PX / 2;
+  let cy = table.y + TABLE_PAD_PX + row * TABLE_CELL_H_PX + TABLE_INNER_H_PX / 2;
   const pose = block.tracker_poses?.[`${table.id}:r${row}c${col}`];
+  const rot = pose?.rotation_deg ?? 0;
   if (pose) {
-    const half = TABLE_INNER_W_PX / 2;
-    const rad = ((pose.rotation_deg ?? 0) * Math.PI) / 180;
-    const dx = Math.cos(rad) * half;
-    const dy = Math.sin(rad) * half;
-    return { left: { x: pose.x - dx, y: pose.y - dy }, right: { x: pose.x + dx, y: pose.y + dy } };
+    cx = pose.x;
+    cy = pose.y;
   }
-  return { left: { x: leftX, y }, right: { x: leftX + TABLE_INNER_W_PX, y } };
+  const half = TABLE_INNER_H_PX / 2;
+  const [dx, dy] = axisUnit(rot, false);
+  return { left: { x: cx - dx * half, y: cy - dy * half }, right: { x: cx + dx * half, y: cy + dy * half } };
 }
 
 function tableScale(tracker?: ItsAssetSpec, block?: ItsPvBlock): { sx: number; sy: number } {
   if (block && hasGeo(block)) return { sx: 1, sy: 1 };
   const length = tracker?.table_length_m && tracker.table_length_m > 0 ? tracker.table_length_m : 64;
   const width = tracker?.table_width_m && tracker.table_width_m > 0 ? tracker.table_width_m : 2.4;
-  return { sx: length / TABLE_INNER_W_PX, sy: width / TABLE_INNER_H_PX };
+  return { sx: width / TABLE_INNER_W_PX, sy: length / TABLE_INNER_H_PX };
 }
 
 function manhattanM(dx: number, dy: number, sx: number, sy: number): number {
@@ -539,6 +540,30 @@ export function validateConnections(block: ItsPvBlock): ItsValidation {
 
   if (!block.strings.length) {
     warnings.push({ code: "no_strings", level: "info", message: "No strings yet. Add tables or generate strings." });
+  }
+
+  const tol = block.placement_settings?.ns_tolerance_deg ?? DEFAULT_NS_TOLERANCE_DEG;
+  for (const g of block.geo_trackers ?? []) {
+    const dev = nsDeviationDeg(g.rotation_deg);
+    if (dev > tol) {
+      warnings.push({
+        code: "tracker_not_ns",
+        level: "warn",
+        message: `Tracker ${g.type || g.id} axis is ${dev.toFixed(1)}° from N-S (tolerance ${tol}°). Rotation 0 = N-S, clockwise from north.`,
+        asset_id: g.id,
+      });
+    }
+  }
+  for (const [kid, pose] of Object.entries(block.tracker_poses ?? {})) {
+    const dev = nsDeviationDeg(pose.rotation_deg ?? 0);
+    if (dev > tol) {
+      warnings.push({
+        code: "tracker_not_ns",
+        level: "warn",
+        message: `Tracker ${pose.name || kid} axis is ${dev.toFixed(1)}° from N-S.`,
+        asset_id: kid,
+      });
+    }
   }
 
   return {
