@@ -5,6 +5,8 @@ from uuid import uuid4
 from fastapi import APIRouter, File, HTTPException, Query, UploadFile
 from fastapi.responses import Response
 
+from app.http_files import attachment_headers
+
 from app.its_connections import (
     apply_parsed_connections,
     build_connection_workbook,
@@ -65,7 +67,7 @@ def _xlsx_response(content: bytes, filename: str) -> Response:
     return Response(
         content=content,
         media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        headers=attachment_headers(filename),
     )
 
 

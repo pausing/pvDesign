@@ -1,0 +1,266 @@
+{
+ "module": {
+  "pmp_w": 655,
+  "vmp_v": 41.08,
+  "imp_a": 15.94,
+  "voc_v": 49.82,
+  "isc_a": 16.62,
+  "alpha_isc_per_c": 0.0005,
+  "beta_voc_per_c_memoria": -0.002,
+  "beta_voc_candidates_db": [
+   -0.0023,
+   -0.0025
+  ],
+  "gamma_pmp_per_c": null,
+  "beta_vmp_per_c": null,
+  "bifacial_current_factor": 1.1,
+  "manufacturer": "LONGi (per '# Mod. x string'!C6)",
+  "model": null,
+  "source": "2.2 memoria 'DC NIVEL (0,1,2) AL'!B6:M6, G11"
+ },
+ "inverter_station": {
+  "model": "Sungrow SG8800UD-MV",
+  "vdc_max_v": 1500,
+  "mppt_min_v": 895,
+  "mppt_max_v": 1500,
+  "start_v": 905,
+  "mppt_count": 8,
+  "dc_inputs": 40,
+  "imax_per_mppt_a": 1435,
+  "isc_max_a": 3528,
+  "s_kva": {
+   "45C": 8800,
+   "40C": 9064,
+   "22.5C": 10120
+  },
+  "pf": 0.9,
+  "source": "2.2 memoria 'BASE DE DATOS EQUIPOS PRINCIPAL'!J14:X14",
+  "note": "imax 1435 A interpreted as per-MPPT input current (8 MPPT x 5 inputs) - CONFIRM with Sungrow datasheet"
+ },
+ "site": {
+  "name": "Mendizabal (Nava, Coahuila, MX)",
+  "epsg": 32614,
+  "epsg_status": "inferred from coordinates - CONFIRM",
+  "t_min_design_c_study": 2.0,
+  "t_min_avg_cfe_c": 2.21,
+  "t_max_c_study": 42.0,
+  "t_max_avg_c": 41.22,
+  "t_min_tmy_c": -1.8,
+  "t_record_min_c": null,
+  "t_record_min_note": "Extreme minimum (ASHRAE 2% / SMN record) NOT in files - fixture TBD"
+ },
+ "block_dxf": {
+  "trackers": 154,
+  "tracker_mix": [
+   {
+    "strings": 2,
+    "length_m": 68.13,
+    "count": 6
+   },
+   {
+    "strings": 3,
+    "length_m": 101.1,
+    "count": 6
+   },
+   {
+    "strings": 4,
+    "length_m": 134.17,
+    "count": 142
+   }
+  ],
+  "strings": 598,
+  "modules_per_string": 28,
+  "strings_assigned": 592,
+  "orphan_strings": 6,
+  "orphan_trackers": [
+   "geo-MEN-T006",
+   "geo-MEN-T154"
+  ],
+  "boxes_by_kind": {
+   "string_box": 40,
+   "its": 1,
+   "sectioning_box": 40
+  },
+  "box_names_cb": 26,
+  "box_names_csb": 14,
+  "box_names_sb": 26,
+  "duplicate_box_inserts_raw_dxf": 2,
+  "duplicate_note": "Duplicates exist only in the raw 37.6 MB DXF (E331408.4/331413.6 N3150215.5); removed in the app-ready DXF",
+  "tracker_width_m": 2.382,
+  "pitch_m": 5.2,
+  "gcr": 0.458,
+  "block_area_ha": 10.864,
+  "cable_lengths_dxf_m": {
+   "BT_N1_one_pole": 70204.6,
+   "BT_N2_aereo": 9852.6,
+   "BT_N2_subterraneo": 3670.3,
+   "BT_N3": 1867.7
+  },
+  "level2_cb_to_sb_runs_m": [
+   475.4,
+   508.4,
+   541.4
+  ],
+  "app_manhattan_string_cable_m_592": 41453,
+  "dxf_issues": [
+   "6 orphan strings (MEN-T006 2 str, MEN-T154 4 str)",
+   "2 duplicate box inserts",
+   "block boundary on layer '13 STRINGS'",
+   "block names 'Master Copiapo'"
+  ]
+ },
+ "pvsyst": {
+  "file": "CMM_Fase I_Hourly_Project_VC1_HourlyRes_0_Energy at MV bar in HV Trafo.xlsx",
+  "variant": "r00_CMM_Fase Il_459.681_MWp_SUN_SG1100UD_CHINT_N_BF_630Wp_ratio 1.17_pitch_5.1m",
+  "pnom_dc_kwp_from_variant_name": 459681.0,
+  "hours": 8760,
+  "earray_mwh": 935227.866,
+  "ohmloss_mwh": 14244.171,
+  "ohmloss_pct_of_earray_plus_ohm": 1.5002,
+  "earray_max_kw": 398649,
+  "full_load_hours_earray": 2034.51,
+  "loss_equivalent_hours_Heq": 1339.12,
+  "loss_equivalent_hours_Heq_pre_ohmic": 1384.69,
+  "Heq_formula": "sum_h (EArray_h / Pnom_DC)^2 [h]; E_loss = P_loss_STC_at_Impp x Heq",
+  "t_amb_min_c": -1.8,
+  "t_amb_max_c": 40.3,
+  "t_array_max_c": 64.274,
+  "t_array_min_daylight_c": -1.6921,
+  "inconsistencies": [
+   "Module 630 W vs 655 W in study",
+   "DC/AC 1.17 vs 1.234/1.246",
+   "pitch 5.1 m vs 5.2 m (DXF)",
+   "Plant-level run (459.681 MWp), not one block"
+  ]
+ },
+ "study_alternatives": [
+  {
+   "id": "OP1",
+   "description": "OP1 (ITS E-O) Criterios CFE",
+   "strings": 592,
+   "dc_kwp": 10857.3,
+   "cb_level_boxes": 40,
+   "grouping": "36 CB 18-str + 4 C&SB; 36 SB",
+   "level1": "Cu 6/10 mm² aéreo (68 218 m ±)",
+   "level23": "Cu 400 mm² (12 482.6 m ±, Tabla) / Cu 500 mm² (memoria)",
+   "cost_usd_row8": 2259432,
+   "cost_usd_incl_boxes_conduit_recalc": 2643030,
+   "usd_per_wp_row8": 0.2081,
+   "usd_per_wp_incl_boxes": 0.2434,
+   "dc_losses_pct_memoria": 1.03,
+   "cost_cell": "Bloques Tipo!J8"
+  },
+  {
+   "id": "OP2.1",
+   "description": "OP2.1 Cable solar Cu – BTCC Cu",
+   "strings": 592,
+   "dc_kwp": 10857.3,
+   "cb_level_boxes": 40,
+   "grouping": "26 CB 18-str + 14 C&SB; 26 SB",
+   "level1": "Cu 6/10 mm² aéreo (143 398 m ±)",
+   "level23": "Cu 500 mm² aéreo (33 010 m ±)",
+   "cost_usd_row8": 5380268,
+   "cost_usd_incl_boxes_conduit_recalc": 5449380,
+   "usd_per_wp_row8": 0.4955,
+   "usd_per_wp_incl_boxes": 0.5019,
+   "dc_losses_pct_memoria": 1.57,
+   "cost_cell": "Bloques Tipo!P8"
+  },
+  {
+   "id": "OP2.1a",
+   "description": "OP2.1a Cable solar Cu – BTCC Al",
+   "strings": 592,
+   "dc_kwp": 10857.3,
+   "cb_level_boxes": 51,
+   "grouping": "26 CB 18-str + 25 C&SB; 26 SB",
+   "level1": "Cu 6/10/16 mm² aéreo (131 954 m ±)",
+   "level23": "Al 240 mm² (27 036 m ±) + Al 500 mm² N3 (8 464 m ±)",
+   "cost_usd_row8": 1272037,
+   "cost_usd_incl_boxes_conduit_recalc": 1355444,
+   "usd_per_wp_row8": 0.1172,
+   "usd_per_wp_incl_boxes": 0.1248,
+   "dc_losses_pct_memoria": 1.95,
+   "cost_cell": "Bloques Tipo!S8"
+  },
+  {
+   "id": "OP2.2",
+   "description": "OP2.2 Cable solar Al – BTCC Al",
+   "strings": 592,
+   "dc_kwp": 10857.3,
+   "cb_level_boxes": 40,
+   "grouping": "26 CB 18-str + 14 C&SB; 26 SB",
+   "level1": "Al 6/10/16 mm² aéreo (143 398 m ±)",
+   "level23": "Al 500 mm² aéreo (33 010 m ±)",
+   "cost_usd_row8": 1214264,
+   "cost_usd_incl_boxes_conduit_recalc": 1283376,
+   "usd_per_wp_row8": 0.1118,
+   "usd_per_wp_incl_boxes": 0.1182,
+   "dc_losses_pct_memoria": 2.33,
+   "cost_cell": "Bloques Tipo!W8"
+  },
+  {
+   "id": "OP2.2a",
+   "description": "OP2.2a Cable solar Al – BTCC Al, CB ≤12 str",
+   "strings": 592,
+   "dc_kwp": 10857.3,
+   "cb_level_boxes": 50,
+   "grouping": "43×12+3×11+2×10+1×9+1×8 (586 str); 50 SB",
+   "level1": "Al 6/10/16 mm² aéreo (66 027.6 m ±)",
+   "level23": "Al 500 mm² N2 41 584.5 m ± + N3 9 328.3 m ±",
+   "cost_usd_row8": 1204371,
+   "cost_usd_incl_boxes_conduit_recalc": 1283209,
+   "usd_per_wp_row8": 0.1109,
+   "usd_per_wp_incl_boxes": 0.1182,
+   "dc_losses_pct_memoria": 1.81,
+   "cost_cell": "Bloques Tipo!AD8"
+  },
+  {
+   "id": "OP3.1",
+   "description": "OP3.1 cable continuo Al + arneses",
+   "strings": 592,
+   "dc_kwp": 10857.3,
+   "cb_level_boxes": 40,
+   "grouping": "40 TB&SB; 592 arneses",
+   "level1": "Al 50/70/95/120 mm² (126 680 m ±)",
+   "level23": "Al 500 mm² N3 (5 932 m ±)",
+   "cost_usd_row8": 1132740,
+   "cost_usd_incl_boxes_conduit_recalc": 1195741,
+   "usd_per_wp_row8": 0.1043,
+   "usd_per_wp_incl_boxes": 0.1101,
+   "dc_losses_pct_memoria": 1.95,
+   "cost_cell": "Bloques Tipo!AG8"
+  },
+  {
+   "id": "OP3.1a",
+   "description": "OP3.1a cable continuo Al 500 mm² (v2)",
+   "strings": 592,
+   "dc_kwp": 10857.3,
+   "cb_level_boxes": 51,
+   "grouping": "39×12+6×11+5×10+1×8 (592 str)",
+   "level1": "Al 500 mm² continuo (60 810.2 m ±)",
+   "level23": "Al 500 mm² N3 (9 424.6 m ±)",
+   "cost_usd_row8": 1427213,
+   "cost_usd_incl_boxes_conduit_recalc": 1493493,
+   "usd_per_wp_row8": 0.1315,
+   "usd_per_wp_incl_boxes": 0.1376,
+   "dc_losses_pct_memoria": 1.57,
+   "cost_cell": "Bloques Tipo!AJ8"
+  },
+  {
+   "id": "OP3.2",
+   "description": "OP3.2 cable continuo Cu + arneses",
+   "strings": 592,
+   "dc_kwp": 10857.3,
+   "cb_level_boxes": 40,
+   "grouping": "40 TB&SB; 592 arneses",
+   "level1": "Cu 35/50/95/120 mm² (126 680 m ±)",
+   "level23": "Cu 500 mm² N3 (5 932 m ±)",
+   "cost_usd_row8": 4835096,
+   "cost_usd_incl_boxes_conduit_recalc": 4898098,
+   "usd_per_wp_row8": 0.4453,
+   "usd_per_wp_incl_boxes": 0.4511,
+   "dc_losses_pct_memoria": 1.95,
+   "cost_cell": "Bloques Tipo!AM8"
+  }
+ ]
+}

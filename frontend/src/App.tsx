@@ -9,6 +9,7 @@ import { ItsGroupingPage } from "./pages/ItsGroupingPage";
 import { ItsHierarchyPage } from "./pages/ItsHierarchyPage";
 import { ItsQuantitiesPage } from "./pages/ItsQuantitiesPage";
 import { ItsLayoutPage } from "./pages/ItsLayoutPage";
+import { DcStudyPage } from "./pages/DcStudyPage";
 import { ItsWorkspace, LayoutConfigWorkspace, RedirectLegacyProject } from "./pages/ItsWorkspace";
 import { LayoutPage } from "./pages/LayoutPage";
 import { ModuleHomePage } from "./pages/ModuleHomePage";
@@ -49,6 +50,8 @@ export default function App() {
               <Route path="hierarchy" element={<ItsHierarchyPage />} />
               <Route path="quantities" element={<ItsQuantitiesPage />} />
               <Route path="grouping" element={<ItsGroupingPage />} />
+              <Route path="dc-study" element={<DcStudyPage />} />
+              <Route path="dc-study/:step" element={<DcStudyPage />} />
             </Route>
           </Route>
           <Route path="/projects/:id" element={<AppShell module="layout_config" />}>

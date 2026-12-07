@@ -1,0 +1,219 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "pvdesign/price_library.schema.json",
+ "title": "PriceLibrary",
+ "type": "object",
+ "required": [
+  "id",
+  "name",
+  "currency",
+  "items",
+  "region_default"
+ ],
+ "properties": {
+  "id": {
+   "type": "string"
+  },
+  "name": {
+   "type": "string"
+  },
+  "region_default": {
+   "enum": [
+    "MX",
+    "CL",
+    "BR",
+    "OTHER"
+   ]
+  },
+  "currency": {
+   "type": "string",
+   "pattern": "^[A-Z]{3}$"
+  },
+  "fx_to_usd": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "number",
+    "exclusiveMinimum": 0
+   }
+  },
+  "fx_date": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "format": "date"
+  },
+  "locked": {
+   "type": "boolean"
+  },
+  "created_at": {
+   "type": "string"
+  },
+  "updated_at": {
+   "type": "string"
+  },
+  "items": {
+   "type": "array",
+   "items": {
+    "$ref": "#/$defs/PriceItem"
+   }
+  }
+ },
+ "$defs": {
+  "PriceItem": {
+   "type": "object",
+   "required": [
+    "key",
+    "category",
+    "description",
+    "unit",
+    "region",
+    "currency",
+    "material_per_unit",
+    "labor_per_unit",
+    "estimated",
+    "source"
+   ],
+   "properties": {
+    "key": {
+     "type": "string"
+    },
+    "category": {
+     "enum": [
+      "cable",
+      "box",
+      "harness",
+      "connector",
+      "fuse",
+      "support",
+      "messenger",
+      "trench",
+      "conduit",
+      "labor",
+      "its",
+      "other"
+     ]
+    },
+    "description": {
+     "type": "string"
+    },
+    "unit": {
+     "enum": [
+      "m",
+      "pcs",
+      "set",
+      "h"
+     ]
+    },
+    "region": {
+     "enum": [
+      "MX",
+      "CL",
+      "BR",
+      "OTHER"
+     ]
+    },
+    "currency": {
+     "type": "string",
+     "pattern": "^[A-Z]{3}$"
+    },
+    "material_per_unit": {
+     "type": "number",
+     "minimum": 0
+    },
+    "labor_per_unit": {
+     "type": "number",
+     "minimum": 0
+    },
+    "price_date": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "format": "date"
+    },
+    "estimated": {
+     "type": "boolean"
+    },
+    "source": {
+     "type": "object",
+     "required": [
+      "source"
+     ],
+     "properties": {
+      "source": {
+       "enum": [
+        "datasheet",
+        "study_file",
+        "dxf",
+        "pvsyst",
+        "user",
+        "default",
+        "computed"
+       ]
+      },
+      "file": {
+       "type": "string"
+      },
+      "cell": {
+       "type": "string"
+      },
+      "note": {
+       "type": "string"
+      },
+      "quote_ref": {
+       "type": "string"
+      },
+      "supplier": {
+       "type": "string"
+      }
+     }
+    },
+    "match": {
+     "type": "object",
+     "properties": {
+      "conductor": {
+       "enum": [
+        "Cu",
+        "Al"
+       ]
+      },
+      "section_mm2": {
+       "type": "number"
+      },
+      "level": {
+       "enum": [
+        "N0",
+        "N1",
+        "N2",
+        "N3"
+       ]
+      },
+      "box_inputs": {
+       "type": "integer"
+      },
+      "box_kind": {
+       "enum": [
+        "cb",
+        "csb",
+        "sb",
+        "tb_sb"
+       ]
+      },
+      "harness_strings": {
+       "enum": [
+        1,
+        2,
+        3,
+        4
+       ]
+      },
+      "trench_circuits": {
+       "type": "integer"
+      }
+     }
+    }
+   }
+  }
+ }
+}

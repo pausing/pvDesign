@@ -1,3 +1,4 @@
+import type { Alternative, AlternativeResult, AlternativeTemplate, DcStudy, EnergyProfile, LintItem, PriceLibrary } from "../types/dcStudy";
 import type {
   AssetDefinition,
   DxfInspect,
@@ -365,6 +366,82 @@ export const api = {
       electrical_mv: ElectricalMvConfig;
       project: Project;
     }>(`/pv/api/projects/${id}/electrical/mv/import?mode=${mode}`, { method: "POST", body });
+  },
+
+  getDcStudy: (id: string, blockId: string) =>
+    request<DcStudy | null>(`/pv/api/projects/${id}/its-design/blocks/${blockId}/dc-study`),
+
+  putDcStudy: (id: string, blockId: string, study: DcStudy) =>
+    request<DcStudy>(`/pv/api/projects/${id}/its-design/blocks/${blockId}/dc-study`, {
+      method: "PUT",
+      body: JSON.stringify(study),
+    }),
+
+  initDcStudy: (id: string, blockId: string, body?: { price_library_id?: string; region?: string; template_ids?: string[] }) =>
+    request<DcStudy>(`/pv/api/projects/${id}/its-design/blocks/${blockId}/dc-study/init`, {
+      method: "POST",
+      body: JSON.stringify(body ?? {}),
+    }),
+
+  lintDcStudy: (id: string, blockId: string) =>
+    request<LintItem[]>(`/pv/api/projects/${id}/its-design/blocks/${blockId}/dc-study/lint`, { method: "POST" }),
+
+  fixDcStudy: (id: string, blockId: string, code: string) =>
+    request<{ block: ItsPvBlock; lint: LintItem[] }>(
+      `/pv/api/projects/${id}/its-design/blocks/${blockId}/dc-study/fix`,
+      { method: "POST", body: JSON.stringify({ code }) },
+    ),
+
+  runDcStudy: (id: string, blockId: string, alternativeIds?: string[]) =>
+    request<AlternativeResult[]>(`/pv/api/projects/${id}/its-design/blocks/${blockId}/dc-study/run`, {
+      method: "POST",
+      body: JSON.stringify({ alternative_ids: alternativeIds ?? null }),
+    }),
+
+  exportDcStudyXlsx: (id: string, blockId: string) =>
+    request<Blob>(`/pv/api/projects/${id}/its-design/blocks/${blockId}/dc-study/export/xlsx`),
+
+  dcStudyTemplates: (id: string, blockId: string) =>
+    request<AlternativeTemplate[]>(`/pv/api/projects/${id}/its-design/blocks/${blockId}/dc-study/templates`),
+
+  addDcAlternative: (id: string, blockId: string, templateId: string) =>
+    request<Alternative>(`/pv/api/projects/${id}/its-design/blocks/${blockId}/dc-study/alternatives`, {
+      method: "POST",
+      body: JSON.stringify({ template_id: templateId }),
+    }),
+
+  cloneDcAlternative: (id: string, blockId: string, aid: string) =>
+    request<Alternative>(`/pv/api/projects/${id}/its-design/blocks/${blockId}/dc-study/alternatives/${aid}/clone`, {
+      method: "POST",
+    }),
+
+  deleteDcAlternative: (id: string, blockId: string, aid: string) =>
+    request<void>(`/pv/api/projects/${id}/its-design/blocks/${blockId}/dc-study/alternatives/${aid}`, {
+      method: "DELETE",
+    }),
+
+  uploadPvsyst: (id: string, blockId: string, file: File) => {
+    const body = new FormData();
+    body.append("file", file);
+    return request<EnergyProfile>(`/pv/api/projects/${id}/its-design/blocks/${blockId}/dc-study/energy/pvsyst`, {
+      method: "POST",
+      body,
+    });
+  },
+
+  listPriceLibraries: () => request<{ id: string; name: string; region_default: string; n_items: number }[]>("/pv/api/price-libraries"),
+
+  getPriceLibrary: (lid: string) => request<PriceLibrary>(`/pv/api/price-libraries/${lid}`),
+
+  putPriceLibrary: (lib: PriceLibrary) =>
+    request<PriceLibrary>(`/pv/api/price-libraries/${lib.id}`, { method: "PUT", body: JSON.stringify(lib) }),
+
+  exportPriceLibrary: (lid: string) => request<Blob>(`/pv/api/price-libraries/${lid}/export`),
+
+  importPriceLibrary: (lid: string, file: File) => {
+    const body = new FormData();
+    body.append("file", file);
+    return request<PriceLibrary>(`/pv/api/price-libraries/${lid}/import`, { method: "POST", body });
   },
 };
 

@@ -5,6 +5,8 @@ from uuid import uuid4
 from fastapi import APIRouter, File, HTTPException, Query, Request, UploadFile
 from fastapi.responses import JSONResponse, Response
 
+from app.http_files import attachment_headers
+
 from app.electrical import (
     build_bt_template,
     build_mv_template,
@@ -107,7 +109,7 @@ def export_project(project_id: str):
     filename = f"{project.name.replace(' ', '_')}.pvdes.json"
     return JSONResponse(
         content=project.model_dump(),
-        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        headers=attachment_headers(filename),
     )
 
 
@@ -145,7 +147,7 @@ def _xlsx_response(content: bytes, filename: str) -> Response:
     return Response(
         content=content,
         media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        headers=attachment_headers(filename),
     )
 
 

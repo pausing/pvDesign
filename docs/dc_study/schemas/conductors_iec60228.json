@@ -1,0 +1,261 @@
+{
+ "_comment": "Maximum DC resistance of conductors at 20 \u00b0C per IEC 60228 (class 2 stranded plain Cu, class 2 Al, class 5 flexible tinned Cu). Values entered from memory of the standard tables \u2014 VERIFY against IEC 60228:2004 Tables 1\u20133 before release (test CONDUCTOR_TABLE_VERIFIED is a manual gate). Al 6 mm\u00b2 is not a class-2 Al size: any template using it raises lint CABLE_NONSTANDARD_SECTION and needs a datasheet R20.",
+ "alpha20_per_c": {
+  "Cu": 0.00393,
+  "Al": 0.00403
+ },
+ "rows": [
+  {
+   "conductor": "Cu",
+   "class": 2,
+   "tinned": false,
+   "section_mm2": 4,
+   "r20_ohm_per_km": 4.61
+  },
+  {
+   "conductor": "Cu",
+   "class": 2,
+   "tinned": false,
+   "section_mm2": 6,
+   "r20_ohm_per_km": 3.08
+  },
+  {
+   "conductor": "Cu",
+   "class": 2,
+   "tinned": false,
+   "section_mm2": 10,
+   "r20_ohm_per_km": 1.83
+  },
+  {
+   "conductor": "Cu",
+   "class": 2,
+   "tinned": false,
+   "section_mm2": 16,
+   "r20_ohm_per_km": 1.15
+  },
+  {
+   "conductor": "Cu",
+   "class": 2,
+   "tinned": false,
+   "section_mm2": 25,
+   "r20_ohm_per_km": 0.727
+  },
+  {
+   "conductor": "Cu",
+   "class": 2,
+   "tinned": false,
+   "section_mm2": 35,
+   "r20_ohm_per_km": 0.524
+  },
+  {
+   "conductor": "Cu",
+   "class": 2,
+   "tinned": false,
+   "section_mm2": 50,
+   "r20_ohm_per_km": 0.387
+  },
+  {
+   "conductor": "Cu",
+   "class": 2,
+   "tinned": false,
+   "section_mm2": 70,
+   "r20_ohm_per_km": 0.268
+  },
+  {
+   "conductor": "Cu",
+   "class": 2,
+   "tinned": false,
+   "section_mm2": 95,
+   "r20_ohm_per_km": 0.193
+  },
+  {
+   "conductor": "Cu",
+   "class": 2,
+   "tinned": false,
+   "section_mm2": 120,
+   "r20_ohm_per_km": 0.153
+  },
+  {
+   "conductor": "Cu",
+   "class": 2,
+   "tinned": false,
+   "section_mm2": 150,
+   "r20_ohm_per_km": 0.124
+  },
+  {
+   "conductor": "Cu",
+   "class": 2,
+   "tinned": false,
+   "section_mm2": 185,
+   "r20_ohm_per_km": 0.0991
+  },
+  {
+   "conductor": "Cu",
+   "class": 2,
+   "tinned": false,
+   "section_mm2": 240,
+   "r20_ohm_per_km": 0.0754
+  },
+  {
+   "conductor": "Cu",
+   "class": 2,
+   "tinned": false,
+   "section_mm2": 300,
+   "r20_ohm_per_km": 0.0601
+  },
+  {
+   "conductor": "Cu",
+   "class": 2,
+   "tinned": false,
+   "section_mm2": 400,
+   "r20_ohm_per_km": 0.047
+  },
+  {
+   "conductor": "Cu",
+   "class": 2,
+   "tinned": false,
+   "section_mm2": 500,
+   "r20_ohm_per_km": 0.0366
+  },
+  {
+   "conductor": "Al",
+   "class": 2,
+   "tinned": false,
+   "section_mm2": 10,
+   "r20_ohm_per_km": 3.08
+  },
+  {
+   "conductor": "Al",
+   "class": 2,
+   "tinned": false,
+   "section_mm2": 16,
+   "r20_ohm_per_km": 1.91
+  },
+  {
+   "conductor": "Al",
+   "class": 2,
+   "tinned": false,
+   "section_mm2": 25,
+   "r20_ohm_per_km": 1.2
+  },
+  {
+   "conductor": "Al",
+   "class": 2,
+   "tinned": false,
+   "section_mm2": 35,
+   "r20_ohm_per_km": 0.868
+  },
+  {
+   "conductor": "Al",
+   "class": 2,
+   "tinned": false,
+   "section_mm2": 50,
+   "r20_ohm_per_km": 0.641
+  },
+  {
+   "conductor": "Al",
+   "class": 2,
+   "tinned": false,
+   "section_mm2": 70,
+   "r20_ohm_per_km": 0.443
+  },
+  {
+   "conductor": "Al",
+   "class": 2,
+   "tinned": false,
+   "section_mm2": 95,
+   "r20_ohm_per_km": 0.32
+  },
+  {
+   "conductor": "Al",
+   "class": 2,
+   "tinned": false,
+   "section_mm2": 120,
+   "r20_ohm_per_km": 0.253
+  },
+  {
+   "conductor": "Al",
+   "class": 2,
+   "tinned": false,
+   "section_mm2": 150,
+   "r20_ohm_per_km": 0.206
+  },
+  {
+   "conductor": "Al",
+   "class": 2,
+   "tinned": false,
+   "section_mm2": 185,
+   "r20_ohm_per_km": 0.164
+  },
+  {
+   "conductor": "Al",
+   "class": 2,
+   "tinned": false,
+   "section_mm2": 240,
+   "r20_ohm_per_km": 0.125
+  },
+  {
+   "conductor": "Al",
+   "class": 2,
+   "tinned": false,
+   "section_mm2": 300,
+   "r20_ohm_per_km": 0.1
+  },
+  {
+   "conductor": "Al",
+   "class": 2,
+   "tinned": false,
+   "section_mm2": 400,
+   "r20_ohm_per_km": 0.0778
+  },
+  {
+   "conductor": "Al",
+   "class": 2,
+   "tinned": false,
+   "section_mm2": 500,
+   "r20_ohm_per_km": 0.0605
+  },
+  {
+   "conductor": "Cu",
+   "class": 5,
+   "tinned": true,
+   "section_mm2": 4,
+   "r20_ohm_per_km": 5.09
+  },
+  {
+   "conductor": "Cu",
+   "class": 5,
+   "tinned": true,
+   "section_mm2": 6,
+   "r20_ohm_per_km": 3.39
+  },
+  {
+   "conductor": "Cu",
+   "class": 5,
+   "tinned": true,
+   "section_mm2": 10,
+   "r20_ohm_per_km": 1.95
+  },
+  {
+   "conductor": "Cu",
+   "class": 5,
+   "tinned": true,
+   "section_mm2": 16,
+   "r20_ohm_per_km": 1.24
+  },
+  {
+   "conductor": "Cu",
+   "class": 5,
+   "tinned": true,
+   "section_mm2": 25,
+   "r20_ohm_per_km": 0.795
+  },
+  {
+   "conductor": "Cu",
+   "class": 5,
+   "tinned": true,
+   "section_mm2": 35,
+   "r20_ohm_per_km": 0.565
+  }
+ ]
+}

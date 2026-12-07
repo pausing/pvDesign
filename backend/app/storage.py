@@ -51,7 +51,10 @@ def _summary(project: Project) -> dict:
 
 
 def init_store() -> None:
+    from app.dc_study.price_store import seed_default_library
+
     _ensure_dirs()
+    seed_default_library()
     with _lock:
         items = _read_index()
         if items:
