@@ -74,7 +74,6 @@ export function listTrackers(block: ItsPvBlock): TrackerUnit[] {
     const cols = clusterAxis(trackers.map((t) => t.x), colGap);
     trackers.forEach((geo, index) => {
       const stringIds = block.strings.filter((s) => s.table_id === geo.id).map((s) => s.id);
-      if (!stringIds.length) return;
       stringIds.forEach((id) => covered.add(id));
       const ends = geoAxisEnds(geo);
       units.push({

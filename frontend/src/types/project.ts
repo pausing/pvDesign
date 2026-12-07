@@ -392,7 +392,19 @@ export interface ItsPvBlock {
   geo_trackers?: GeoTracker[];
   geo_boundary?: GeoRing[];
   tracker_poses?: Record<string, TrackerPose>;
+  placement_settings?: ItsPlacementSettings | null;
   dc_study?: import("./dcStudy").DcStudy | null;
+}
+
+export interface ItsPlacementSettings {
+  magnet: boolean;
+  show_grid: boolean;
+  step_x: number;
+  step_y: number;
+  origin_x: number;
+  origin_y: number;
+  rotation_deg: number;
+  snap_to_asset: boolean;
 }
 
 export interface ItsOptimizeSettings {

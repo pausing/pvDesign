@@ -95,3 +95,43 @@ export function equipmentScreenSize(kind: ItsPlacedItem["kind"], zoom: number): 
   const z = Math.max(zoom, 0.04);
   return { w: pxW / z, h: pxH / z };
 }
+
+export function blockMetreScale(block: ItsPvBlock): { sx: number; sy: number } {
+  if (hasGeo(block)) return { sx: 1, sy: 1 };
+  const tracker = block.catalog.find((s) => s.kind === "tracker");
+  const length = tracker?.table_length_m && tracker.table_length_m > 0 ? tracker.table_length_m : 64;
+  const width = tracker?.table_width_m && tracker.table_width_m > 0 ? tracker.table_width_m : 2.4;
+  return { sx: length / 22, sy: width / 12 };
+}
+
+export function fitAnyView(block: ItsPvBlock, width: number, height: number): LayoutView {
+  if (hasGeo(block)) return fitGeoView(block, width, height);
+  const xs: number[] = [];
+  const ys: number[] = [];
+  for (const item of block.items) {
+    xs.push(item.x, item.x + 96);
+    ys.push(item.y, item.y + 52);
+  }
+  for (const t of block.geo_trackers ?? []) {
+    xs.push(t.x - t.length_m / 2, t.x + t.length_m / 2);
+    ys.push(t.y - t.width_m / 2, t.y + t.width_m / 2);
+  }
+  for (const pose of Object.values(block.tracker_poses ?? {})) {
+    xs.push(pose.x);
+    ys.push(pose.y);
+  }
+  if (!xs.length) return { x: 40, y: 40, zoom: 1 };
+  const minX = Math.min(...xs);
+  const maxX = Math.max(...xs);
+  const minY = Math.min(...ys);
+  const maxY = Math.max(...ys);
+  const pad = 96;
+  const spanX = Math.max(maxX - minX, 80);
+  const spanY = Math.max(maxY - minY, 80);
+  const zoom = Math.min(2.4, Math.max(0.25, Math.min((width - pad * 2) / spanX, (height - pad * 2) / spanY)));
+  return {
+    x: width / 2 - zoom * ((minX + maxX) / 2),
+    y: height / 2 - zoom * ((minY + maxY) / 2),
+    zoom,
+  };
+}

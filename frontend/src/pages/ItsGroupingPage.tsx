@@ -1,16 +1,28 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useOutletContext, useParams, useSearchParams } from "react-router-dom";
 import { api, downloadBlob } from "../api/client";
 import { DxfImportDialog } from "../components/DxfImportDialog";
-import { ItsConnectionCanvas } from "../components/ItsConnectionCanvas";
+import { ItsPlantCanvas } from "../components/ItsPlantCanvas";
 import { ItsConnectionGrid } from "../components/ItsConnectionGrid";
 import { ItsDistributeDialog } from "../components/ItsDistributeDialog";
 import { ItsOptimizeDialog, OptimizePreviewBar, defaultOptimizeForm } from "../components/ItsOptimizeDialog";
 import { ItsValidationPanel } from "../components/ItsValidationPanel";
 import { AssetPropertiesPanel } from "../components/AssetPropertiesPanel";
-import { Button, Card } from "../components/ui";
+import { Button, Card, TextInput } from "../components/ui";
 import { CABLE_METRIC } from "../lib/itsConnections";
 import { itsDesignOf, replaceItsBlock, validateItsBlock } from "../lib/itsDesign";
+import { useBlockHistory } from "../lib/itsHistory";
+import {
+  expandSelection,
+  idsOfType,
+  liveCapacityLabel,
+  planConnect,
+  selectionStats,
+  unconnectedIds,
+  validParents,
+} from "../lib/itsConnect";
+import { assignChildrenToParent, childrenOf, parentOfMap } from "../lib/itsConnections";
+import { listTrackers } from "../lib/itsTrackers";
 import type {
   ItsConnectionPreview,
   ItsDistributeRequest,
@@ -58,6 +70,10 @@ export function ItsGroupingPage() {
   const [optBlock, setOptBlock] = useState<ItsPvBlock | null>(null);
   const [distOpen, setDistOpen] = useState(false);
   const [distError, setDistError] = useState<string | null>(null);
+  const [toolsOpen, setToolsOpen] = useState(false);
+  const [picking, setPicking] = useState(false);
+  const [query, setQuery] = useState("");
+  const [menu, setMenu] = useState<{ x: number; y: number; id: string | null } | null>(null);
   const [distForm, setDistForm] = useState<ItsDistributeRequest>({
     mode: "nearest",
     scope: "block",
@@ -67,11 +83,73 @@ export function ItsGroupingPage() {
     apply: true,
   });
 
-  const validation = useMemo(() => validateItsBlock(optBlock ?? block), [block, optBlock]);
+  const canvasBlock = optBlock ?? block;
+  const history = useBlockHistory(block, (next) => updateBlock(() => next));
+  const validation = useMemo(() => validateItsBlock(canvasBlock), [canvasBlock]);
+  const stats = useMemo(() => selectionStats(canvasBlock, canvasSelection), [canvasBlock, canvasSelection]);
+  const children = useMemo(() => expandSelection(canvasBlock, canvasSelection), [canvasBlock, canvasSelection]);
+  const parents = useMemo(() => validParents(canvasBlock, children), [canvasBlock, children]);
+  const filteredParents = parents.filter((p) => {
+    const q = query.trim().toLowerCase();
+    if (!q) return true;
+    return p.name.toLowerCase().includes(q) || p.id.toLowerCase().includes(q);
+  });
+  const trackers = useMemo(() => listTrackers(canvasBlock), [canvasBlock]);
+  const trackerIds = useMemo(() => new Set(trackers.map((t) => t.id)), [trackers]);
 
   const replaceBlock = (next: ItsPvBlock) => {
     update((p) => ({ ...p, its_design: replaceItsBlock(itsDesignOf(p), next) }));
   };
+
+  const applyConnect = (parentId: string | null) => {
+    const plan = planConnect(canvasBlock, canvasSelection, parentId);
+    if (!plan.valid) {
+      window.alert(plan.reason || "Cannot connect.");
+      return;
+    }
+    if (plan.overCapacity) {
+      const ok = window.confirm(
+        `${plan.reason}\nLive fill would be ${plan.usedInputs} / ${plan.maxInputs ?? "∞"} inputs.\n\nConnect anyway? Split strings only from the Table tab.`,
+      );
+      if (!ok) return;
+    }
+    history.commit(assignChildrenToParent(block, plan.childIds, parentId));
+    setPicking(false);
+    setMenu(null);
+  };
+
+  const disconnect = () => {
+    const plan = planConnect(canvasBlock, canvasSelection, null);
+    history.commit(assignChildrenToParent(block, plan.childIds, null));
+    setMenu(null);
+  };
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (tab !== "canvas" || optBlock) return;
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (e.key === "Escape") {
+        setPicking(false);
+        setMenu(null);
+        setToolsOpen(false);
+        setCanvasSelection([]);
+      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "a") {
+        e.preventDefault();
+        setCanvasSelection([...trackers.map((t) => t.id), ...canvasBlock.items.filter((i) => i.kind !== "table").map((i) => i.id)]);
+      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {
+        e.preventDefault();
+        if (e.shiftKey) history.redo();
+        else history.undo();
+      } else if (e.key.toLowerCase() === "c" && !e.ctrlKey && !e.metaKey) {
+        if (canvasSelection.length) setPicking(true);
+      } else if (e.key.toLowerCase() === "d" && !e.ctrlKey && !e.metaKey) {
+        disconnect();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
 
   const downloadTemplate = async () => {
     if (!id) return;
@@ -146,12 +224,6 @@ export function ItsGroupingPage() {
     }
   };
 
-  const openOptimize = () => {
-    setOptForm(defaultOptimizeForm(block));
-    setOptError(null);
-    setOptOpen(true);
-  };
-
   const persistSettings = (settings: ItsOptimizeSettings) => {
     setOptForm(settings);
     updateBlock((current) => ({ ...current, optimize_settings: settings }));
@@ -215,23 +287,18 @@ export function ItsGroupingPage() {
     }
   };
 
-  const cancelOptimize = () => {
-    setOptPreview(null);
-    setOptBlock(null);
-  };
-
-  const canvasBlock = optBlock ?? block;
+  const selectedTrackers = canvasSelection.filter((sid) => trackerIds.has(sid));
+  const selectedCbs = canvasSelection.filter((sid) => canvasBlock.items.some((i) => i.id === sid && i.kind === "string_box"));
 
   return (
-    <div className="grid h-full min-h-0 grid-cols-1 lg:grid-cols-[1fr_300px]">
+    <div className="grid h-full min-h-0 grid-cols-1 lg:grid-cols-[minmax(0,1fr)_300px]" onClick={() => setToolsOpen(false)}>
       <section className="flex min-h-0 flex-col overflow-hidden border-b border-line lg:border-b-0 lg:border-r">
         <div className="border-b border-line px-4 py-3">
-          <h2 className="text-[15px] font-medium">Connections</h2>
+          <h2 className="text-[15px] font-medium">Grouping</h2>
           <p className="text-[12px] text-muted">
-            One connection table is the source of truth. Each table-field cell is one tracker (same as
-            a DXF tracker). Select trackers on the canvas and assign them to a combiner, or distribute
-            them automatically. String-to-CB cables start at the tracker end closest to the combiner;
-            length is {CABLE_METRIC} (metres). Split a tracker’s strings only in the Table tab.
+            Select trackers or boxes, then Connect to a parent at the next electrical level. Each tracker is drawn at
+            true size — not as a table-field block. Cable length is {CABLE_METRIC} (metres). Split a tracker’s strings
+            only in the Table tab.
           </p>
         </div>
         <div className="flex flex-wrap gap-2 border-b border-line px-4 py-2">
@@ -249,37 +316,119 @@ export function ItsGroupingPage() {
           <Button variant="ghost" onClick={() => id && navigate(`/its/${id}/quantities`)}>
             Quantities
           </Button>
+          <Button variant="ghost" disabled={!history.canUndo} onClick={() => history.undo()}>
+            Undo
+          </Button>
+          <Button variant="ghost" disabled={!history.canRedo} onClick={() => history.redo()}>
+            Redo
+          </Button>
         </div>
         {autoNote ? <p className="border-b border-line px-4 py-2 text-[12px] text-accent">{autoNote}</p> : null}
         {optPreview ? (
-          <OptimizePreviewBar preview={optPreview} onApply={() => void applyOptimize()} onCancel={cancelOptimize} busy={busy} />
+          <OptimizePreviewBar preview={optPreview} onApply={() => void applyOptimize()} onCancel={() => { setOptPreview(null); setOptBlock(null); }} busy={busy} />
         ) : null}
         {tab === "grid" ? <ItsConnectionGrid block={block} onChange={(next) => updateBlock(() => next)} /> : null}
         {tab === "canvas" ? (
-          <ItsConnectionCanvas
+          <ItsPlantCanvas
+            mode="grouping"
             block={canvasBlock}
-            onChange={(next) => updateBlock(() => next)}
-            onAutoAssign={autoAssign}
-            onOptimize={openOptimize}
-            onDistribute={({ trackers, cbs }) => {
-              setDistError(null);
-              setDistForm((prev) => ({
-                ...prev,
-                tracker_ids: trackers,
-                cb_ids: cbs,
-                field_id: null,
-                scope: trackers.length ? "selected" : "block",
-                target: cbs.length ? "selected" : "all",
-              }));
-              setDistOpen(true);
-            }}
-            onImportDxf={() => setDxfOpen(true)}
+            onViewChange={(next) => updateBlock(() => next)}
             crs={project?.crs}
             busy={busy}
             readOnly={Boolean(optBlock)}
             focusId={search.get("focus")}
+            selection={canvasSelection}
             onSelectionChange={setCanvasSelection}
+            picking={picking}
+            onPick={(pid) => applyConnect(pid)}
+            onContext={setMenu}
+            extraToolbar={
+              <>
+                <Button variant="primary" disabled={!canvasSelection.length || Boolean(optBlock)} onClick={() => setPicking(true)}>
+                  Connect to…
+                </Button>
+                <Button disabled={!canvasSelection.length || Boolean(optBlock)} onClick={disconnect}>
+                  Disconnect
+                </Button>
+                <div className="relative">
+                  <Button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setToolsOpen((v) => !v);
+                    }}
+                  >
+                    Tools
+                  </Button>
+                  {toolsOpen ? (
+                    <div
+                      className="absolute left-0 top-full z-20 mt-1 min-w-48 rounded-md border border-line bg-panel py-1 shadow-lg"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <button className="block w-full px-3 py-1.5 text-left text-[13px] hover:bg-raised" disabled={busy} onClick={() => { setToolsOpen(false); void autoAssign(null); }}>
+                        Auto-assign nearest
+                      </button>
+                      <button className="block w-full px-3 py-1.5 text-left text-[13px] hover:bg-raised" disabled={busy} onClick={() => {
+                        setToolsOpen(false);
+                        setDistForm((prev) => ({
+                          ...prev,
+                          tracker_ids: selectedTrackers,
+                          cb_ids: selectedCbs,
+                          scope: selectedTrackers.length ? "selected" : "block",
+                          target: selectedCbs.length ? "selected" : "all",
+                        }));
+                        setDistOpen(true);
+                      }}>
+                        Distribute
+                      </button>
+                      <button className="block w-full px-3 py-1.5 text-left text-[13px] hover:bg-raised" disabled={busy} onClick={() => { setToolsOpen(false); setOptForm(defaultOptimizeForm(block)); setOptError(null); setOptOpen(true); }}>
+                        Optimize
+                      </button>
+                      <button className="block w-full px-3 py-1.5 text-left text-[13px] hover:bg-raised" disabled={busy} onClick={() => { setToolsOpen(false); setDxfOpen(true); }}>
+                        Import DXF
+                      </button>
+                    </div>
+                  ) : null}
+                </div>
+              </>
+            }
           />
+        ) : null}
+        {menu ? (
+          <div
+            className="fixed z-30 min-w-44 rounded-md border border-line bg-panel py-1 text-[13px] shadow-lg"
+            style={{ left: menu.x, top: menu.y }}
+            onMouseLeave={() => setMenu(null)}
+          >
+            <button className="block w-full px-3 py-1.5 text-left hover:bg-raised" onClick={() => { setMenu(null); setPicking(true); }}>
+              Connect to…
+            </button>
+            <button className="block w-full px-3 py-1.5 text-left hover:bg-raised" onClick={disconnect}>
+              Disconnect
+            </button>
+            <button
+              className="block w-full px-3 py-1.5 text-left hover:bg-raised"
+              onClick={() => {
+                if (!menu.id) return;
+                setCanvasSelection(childrenOf(canvasBlock, menu.id));
+                setMenu(null);
+              }}
+            >
+              Select children
+            </button>
+            <button
+              className="block w-full px-3 py-1.5 text-left hover:bg-raised"
+              onClick={() => {
+                if (!menu.id) return;
+                const parent = parentOfMap(canvasBlock)[menu.id];
+                const unit = trackers.find((t) => t.id === menu.id);
+                const fromStrings = unit ? parentOfMap(canvasBlock)[unit.stringIds[0] ?? ""] : parent;
+                if (fromStrings) setCanvasSelection([fromStrings]);
+                setMenu(null);
+              }}
+            >
+              Select parent
+            </button>
+          </div>
         ) : null}
         <ItsDistributeDialog
           open={distOpen}
@@ -330,9 +479,8 @@ export function ItsGroupingPage() {
         {tab === "excel" ? (
           <div className="space-y-3 overflow-auto p-4">
             <p className="text-[13px] text-muted">
-              Download a template generated from this plant’s electrical levels (one row per string,
-              a column per level, plus capacity and cable length). Parse to preview, then replace or
-              merge.
+              Download a template generated from this plant’s electrical levels (one row per string, a column per
+              level, plus capacity and cable length). Parse to preview, then replace or merge.
             </p>
             <div className="flex flex-wrap gap-2">
               <Button onClick={() => void downloadTemplate()}>Download template</Button>
@@ -373,7 +521,45 @@ export function ItsGroupingPage() {
           </div>
         ) : null}
       </section>
-      <aside className="flex min-h-0 flex-col overflow-hidden">
+      <aside className="flex min-h-0 flex-col overflow-auto">
+        <div className="space-y-3 overflow-auto border-b border-line p-4">
+          <h3 className="text-[13px] font-medium">Selection</h3>
+          <p className="text-[12px] text-muted">
+            {stats.assets} asset{stats.assets === 1 ? "" : "s"} · {stats.strings} string{stats.strings === 1 ? "" : "s"}
+          </p>
+          <div className="flex flex-wrap gap-1">
+            <Button onClick={() => setCanvasSelection(idsOfType(canvasBlock, "tracker"))}>All trackers</Button>
+            <Button onClick={() => setCanvasSelection(idsOfType(canvasBlock, "string_box"))}>All CB</Button>
+            <Button onClick={() => setCanvasSelection(idsOfType(canvasBlock, "sectioning_box"))}>All SB</Button>
+            <Button onClick={() => setCanvasSelection(idsOfType(canvasBlock, "its"))}>All ITS</Button>
+            <Button onClick={() => setCanvasSelection(unconnectedIds(canvasBlock))}>Unconnected</Button>
+          </div>
+          <label className="flex flex-col gap-1 text-[12px] text-muted">
+            <span>Connect to…</span>
+            <TextInput value={query} onChange={setQuery} placeholder="Search valid parents" />
+          </label>
+          <div className="max-h-40 space-y-1 overflow-auto">
+            {filteredParents.map((parent) => {
+              const plan = planConnect(canvasBlock, canvasSelection, parent.id);
+              return (
+                <button
+                  key={parent.id}
+                  className="flex w-full items-center justify-between rounded-md border border-line px-2 py-1 text-left text-[12px] hover:bg-raised"
+                  disabled={!canvasSelection.length}
+                  onClick={() => applyConnect(parent.id)}
+                >
+                  <span>{parent.name}</span>
+                  <span className={plan.overCapacity ? "text-danger" : "text-muted"}>
+                    {liveCapacityLabel(canvasBlock, parent.id)}
+                    {plan.overCapacity ? " over" : ""}
+                  </span>
+                </button>
+              );
+            })}
+            {!filteredParents.length ? <p className="text-[11px] text-muted">No valid parents for this selection.</p> : null}
+          </div>
+          <p className="text-[11px] text-muted">C connect · D disconnect · Esc · Ctrl+A · right-click for more</p>
+        </div>
         {project ? (
           <AssetPropertiesPanel
             project={project}
@@ -386,8 +572,8 @@ export function ItsGroupingPage() {
         <div className="border-t border-line p-4">
           <ItsValidationPanel validation={validation} />
           <p className="mt-3 text-[11px] text-muted">
-            Grouping is this connection view. Hierarchy sets which levels exist; Quantities creates
-            the instances you wire here. Optimize/Distribute never move trackers; manual edits here can.
+            Hierarchy sets which levels exist; Quantities creates instances. Placement moves assets on the canvas.
+            Optimize and Distribute never move trackers.
           </p>
         </div>
       </aside>

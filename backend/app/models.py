@@ -429,6 +429,19 @@ class ItsHierarchyMove(BaseModel):
     index: Optional[int] = None
 
 
+class ItsPlacementSettings(BaseModel):
+    """Per-plant canvas magnet / grid for the ITS Placement tab."""
+
+    magnet: bool = True
+    show_grid: bool = True
+    step_x: float = 1.0
+    step_y: float = 1.0
+    origin_x: float = 0.0
+    origin_y: float = 0.0
+    rotation_deg: float = 0.0
+    snap_to_asset: bool = False
+
+
 class ItsOptimizeSettings(BaseModel):
     """Per-plant defaults for the combiner-box placement optimizer."""
 
@@ -458,6 +471,7 @@ class ItsPvBlock(BaseModel):
     geo_trackers: list[GeoTracker] = Field(default_factory=list)
     geo_boundary: list[GeoRing] = Field(default_factory=list)
     tracker_poses: dict[str, TrackerPose] = Field(default_factory=dict)
+    placement_settings: Optional[ItsPlacementSettings] = None
     dc_study: Optional[DcStudy] = None
 
     @model_serializer(mode="wrap")
@@ -491,6 +505,7 @@ class ItsBlockPatch(BaseModel):
     geo_trackers: Optional[list[GeoTracker]] = None
     geo_boundary: Optional[list[GeoRing]] = None
     tracker_poses: Optional[dict[str, TrackerPose]] = None
+    placement_settings: Optional[ItsPlacementSettings] = None
     dc_study: Optional[DcStudy] = None
 
 
