@@ -17,6 +17,7 @@ export function AppShell({ module }: { module: AppModule }) {
   const ctx = useProject(id);
   const plantsHref = module === "layout_config" ? "/layout-config" : "/its";
   const groupingActive = location.pathname.endsWith("/grouping");
+  const placementActive = location.pathname.endsWith("/placement");
   const dcStudyActive = location.pathname.includes("/dc-study");
   const quantitiesActive = location.pathname.endsWith("/quantities");
   const hierarchyActive = location.pathname.endsWith("/hierarchy");
@@ -138,6 +139,18 @@ export function AppShell({ module }: { module: AppModule }) {
                 }
               >
                 Quantities
+              </NavLink>
+              <NavLink
+                to="placement"
+                className={() =>
+                  `rounded-md px-3 py-1.5 text-[13px] ${
+                    placementActive
+                      ? "bg-accent-dim text-accent"
+                      : "text-muted hover:bg-raised hover:text-text"
+                  }`
+                }
+              >
+                Placement
               </NavLink>
               <NavLink
                 to="grouping"

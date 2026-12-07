@@ -100,21 +100,27 @@ export function GeoHud({
   crs,
   cursor,
   block,
+  trackerCount,
 }: {
   view: LayoutView;
   crs?: PlantCrs | null;
   cursor: { x: number; y: number } | null;
   block: ItsPvBlock;
+  trackerCount?: number;
 }) {
   const metresPerPx = 1 / Math.max(view.zoom, 0.0001);
   const bar = niceScale(metresPerPx);
-  const n = block.geo_trackers?.length ?? 0;
+  const n = trackerCount ?? block.geo_trackers?.length ?? 0;
+  const north = Boolean(block.geo_trackers?.length);
   return (
     <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between px-3 py-2 text-[11px] text-muted">
       <div className="flex items-center gap-2">
         <div className="h-0.5 bg-accent" style={{ width: bar.px }} />
         <span>{bar.metres >= 1000 ? `${bar.metres / 1000} km` : `${bar.metres} m`}</span>
-        <span className="text-muted/80">N ↑ · {n} trackers true scale</span>
+        <span className="text-muted/80">
+          {north ? "N ↑ · " : ""}
+          {n} trackers
+        </span>
       </div>
       <span>{cursor ? crsLabel(crs, cursor) : "Wheel zoom · drag pan · Fit"}</span>
     </div>

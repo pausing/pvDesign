@@ -128,6 +128,13 @@ export function connectionLevels(block: ItsPvBlock): ItsElectricalLevel[] {
   return enabledLevels(block).filter((level) => isStringLevel(level) || instancesForLevel(block, level).length);
 }
 
+export function nextLevelUp(block: ItsPvBlock, levelId: string): ItsElectricalLevel | null {
+  const stack = connectionLevels(block);
+  const index = stack.findIndex((l) => l.id === levelId);
+  if (index < 0 || index + 1 >= stack.length) return null;
+  return stack[index + 1];
+}
+
 export function parentColor(id: string): string {
   const palette = ["#60a5fa", "#fbbf24", "#a78bfa", "#34d399", "#f472b6", "#22d3ee", "#fb7185", "#4ade80"];
   let h = 0;

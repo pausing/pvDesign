@@ -127,8 +127,6 @@ def list_trackers(block: ItsPvBlock) -> list[TrackerUnit]:
         sx, sy = geo_scale()
         for index, geo in enumerate(trackers):
             sids = tuple(s.id for s in block.strings if s.table_id == geo.id)
-            if not sids:
-                continue
             covered.update(sids)
             left, right = geo_axis_ends(geo)
             current = sum(string_current(block, sid) for sid in sids)

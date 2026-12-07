@@ -234,6 +234,13 @@ def instance_ids(block: ItsPvBlock, level: ItsElectricalLevel) -> set[str]:
     return {item.id for item in instances_for_level(block, level)}
 
 
+def level_of_instance(block: ItsPvBlock, asset_id: str) -> Optional[ItsElectricalLevel]:
+    for level in ensure_electrical_levels(block):
+        if any(item.id == asset_id for item in instances_for_level(block, level)):
+            return level
+    return None
+
+
 def all_instance_ids(block: ItsPvBlock) -> set[str]:
     ids = {item.id for item in block.items}
     ids.update(s.id for s in block.strings)

@@ -6,6 +6,7 @@ import { ConfigPage } from "./pages/ConfigPage";
 import { ItsAssetListPage } from "./pages/ItsAssetListPage";
 import { ItsAssetsPage } from "./pages/ItsAssetsPage";
 import { ItsGroupingPage } from "./pages/ItsGroupingPage";
+import { ItsPlacementPage } from "./pages/ItsPlacementPage";
 import { ItsHierarchyPage } from "./pages/ItsHierarchyPage";
 import { ItsQuantitiesPage } from "./pages/ItsQuantitiesPage";
 import { ItsLayoutPage } from "./pages/ItsLayoutPage";
@@ -49,6 +50,7 @@ export default function App() {
               <Route path="asset-list" element={<ItsAssetListPage />} />
               <Route path="hierarchy" element={<ItsHierarchyPage />} />
               <Route path="quantities" element={<ItsQuantitiesPage />} />
+              <Route path="placement" element={<ItsPlacementPage />} />
               <Route path="grouping" element={<ItsGroupingPage />} />
               <Route path="dc-study" element={<DcStudyPage />} />
               <Route path="dc-study/:step" element={<DcStudyPage />} />
