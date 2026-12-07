@@ -430,7 +430,10 @@ class ItsHierarchyMove(BaseModel):
 
 
 class ItsPlacementSettings(BaseModel):
-    """Per-plant canvas magnet / grid for the ITS Placement tab."""
+    """Per-plant canvas magnet / grid for the ITS Placement tab.
+
+    Tracker rotation 0 = axis north-south; degrees clockwise from north.
+    """
 
     magnet: bool = True
     show_grid: bool = True
@@ -440,6 +443,12 @@ class ItsPlacementSettings(BaseModel):
     origin_y: float = 0.0
     rotation_deg: float = 0.0
     snap_to_asset: bool = False
+    ns_tolerance_deg: float = 5.0
+    symbol_cb_m: float = 2.0
+    symbol_sb_m: float = 2.8
+    symbol_its_m: float = 6.0
+    stack_gap_m: float = 0.5
+    row_pitch_m: Optional[float] = None
 
 
 class ItsOptimizeSettings(BaseModel):
@@ -472,6 +481,7 @@ class ItsPvBlock(BaseModel):
     geo_boundary: list[GeoRing] = Field(default_factory=list)
     tracker_poses: dict[str, TrackerPose] = Field(default_factory=dict)
     placement_settings: Optional[ItsPlacementSettings] = None
+    rotation_north_cw: bool = False
     dc_study: Optional[DcStudy] = None
 
     @model_serializer(mode="wrap")
@@ -506,6 +516,7 @@ class ItsBlockPatch(BaseModel):
     geo_boundary: Optional[list[GeoRing]] = None
     tracker_poses: Optional[dict[str, TrackerPose]] = None
     placement_settings: Optional[ItsPlacementSettings] = None
+    rotation_north_cw: Optional[bool] = None
     dc_study: Optional[DcStudy] = None
 
 

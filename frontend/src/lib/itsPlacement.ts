@@ -144,6 +144,18 @@ export function deleteAssets(block: ItsPvBlock, ids: string[]): ItsPvBlock {
   return recomputeStringStarts(working);
 }
 
+export function applyArrangePoses(
+  block: ItsPvBlock,
+  poses: { id: string; x: number; y: number; rotation: number }[],
+): ItsPvBlock {
+  let working = block;
+  for (const p of poses) {
+    working = setAbsolutePosition(working, p.id, p.x, p.y);
+    working = rotateAssets(working, [p.id], p.rotation);
+  }
+  return { ...working, rotation_north_cw: true };
+}
+
 export function setAbsolutePosition(block: ItsPvBlock, id: string, x: number, y: number): ItsPvBlock {
   const unit = listTrackers(block).find((t) => t.id === id);
   const item = block.items.find((i) => i.id === id);

@@ -135,8 +135,8 @@ def test_snap_candidates_avoid_tracker_interiors():
     for x, y in points:
         for table in tables:
             x0, y0 = table.x - 44, table.y - 24
-            x1 = table.x + table.tables_per_row * 28 + 30
-            y1 = table.y + table.rows * 18 + 22
+            x1 = table.x + table.tables_per_row * 18 + 30
+            y1 = table.y + table.rows * 28 + 22
             assert not (x0 <= x <= x1 and y0 <= y <= y1)
 
 

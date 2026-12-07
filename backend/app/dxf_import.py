@@ -19,6 +19,7 @@ from ezdxf.lldxf.const import DXFStructureError
 
 from app.geo import point_in_ring
 from app.its_design import default_block, first_spec, items_of, prepare_block, sync_strings_from_tables
+from app.its_orient import DEFAULT_NS_TOLERANCE_DEG, acad_to_north_cw, ns_deviation_deg
 from app.models import (
     DxfLayerMapping,
     DxfPreviewRequest,
@@ -557,6 +558,19 @@ def _collect_trackers(
         )
     elif tiny_n:
         warnings.append(f"Ignored {tiny_n} tiny rectangle(s) on {tlayer}.")
+    off_ns = 0
+    for tr in trackers:
+        tr["rotation_deg"] = acad_to_north_cw(float(tr.get("rotation_deg") or 0.0))
+        dev = ns_deviation_deg(tr["rotation_deg"])
+        if dev > DEFAULT_NS_TOLERANCE_DEG:
+            off_ns += 1
+            if off_ns <= 8:
+                warnings.append(
+                    f"Tracker {tr.get('type') or tr.get('source_id')} axis is {dev:.1f}° from N-S "
+                    "(app rotation 0 = north-south, clockwise from north; DXF AutoCAD angles are converted on import)."
+                )
+    if off_ns > 8:
+        warnings.append(f"{off_ns - 8} more tracker(s) deviate more than {DEFAULT_NS_TOLERANCE_DEG:g}° from N-S.")
     return trackers, warnings, tiny_n
 
 
@@ -821,6 +835,7 @@ def apply_preview_to_project(project: Project, preview: dict[str, Any], req: Dxf
                 "geo_boundary": ring,
                 "view": view,
                 "hierarchy": hier,
+                "rotation_north_cw": True,
             }
         )
 

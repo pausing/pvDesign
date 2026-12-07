@@ -296,9 +296,9 @@ export function ItsGroupingPage() {
         <div className="border-b border-line px-4 py-3">
           <h2 className="text-[15px] font-medium">Grouping</h2>
           <p className="text-[12px] text-muted">
-            Select trackers or boxes, then Connect to a parent at the next electrical level. Each tracker is drawn at
-            true size — not as a table-field block. Cable length is {CABLE_METRIC} (metres). Split a tracker’s strings
-            only in the Table tab.
+            Select trackers or boxes, then Connect to a parent at the next electrical level. Trackers are N-S (rotation
+            0 = axis north-south, clockwise from north). Cable length is {CABLE_METRIC} (metres). Split a tracker’s
+            strings only in the Table tab.
           </p>
         </div>
         <div className="flex flex-wrap gap-2 border-b border-line px-4 py-2">

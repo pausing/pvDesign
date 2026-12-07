@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-import math
 from typing import Optional
 
+from app.its_orient import axis_unit, width_unit
 from app.models import GeoTracker, ItsPlacedItem, ItsPvBlock, ItsString
 
 GEO_BOX_CLEAR_M = 8.0
@@ -23,12 +23,14 @@ def tracker_by_id(block: ItsPvBlock, tracker_id: Optional[str]) -> Optional[GeoT
 
 
 def geo_axis_ends(tracker: GeoTracker) -> tuple[tuple[float, float], tuple[float, float]]:
-    """Module ends along the tracker axis: centre ± length/2."""
+    """Module ends along the tracker axis: centre ± length/2.
+
+    Rotation 0 = north-south; degrees clockwise from north. First point is the
+    south end when rotation is 0 (negative Y in north-up metres).
+    """
     half = max(tracker.length_m, 0.0) / 2.0
-    rad = math.radians(tracker.rotation_deg)
-    dx = math.cos(rad) * half
-    dy = math.sin(rad) * half
-    return (tracker.x - dx, tracker.y - dy), (tracker.x + dx, tracker.y + dy)
+    dx, dy = axis_unit(tracker.rotation_deg, y_up=True)
+    return (tracker.x - dx * half, tracker.y - dy * half), (tracker.x + dx * half, tracker.y + dy * half)
 
 
 def point_in_obb(
@@ -37,12 +39,12 @@ def point_in_obb(
     tracker: GeoTracker,
     pad: float = 0.0,
 ) -> bool:
-    rad = math.radians(tracker.rotation_deg)
-    c, s = math.cos(rad), math.sin(rad)
     dx, dy = px - tracker.x, py - tracker.y
-    lx = dx * c + dy * s
-    ly = -dx * s + dy * c
-    return abs(lx) <= tracker.length_m / 2.0 + pad and abs(ly) <= tracker.width_m / 2.0 + pad
+    ux, uy = axis_unit(tracker.rotation_deg, y_up=True)
+    wx, wy = width_unit(tracker.rotation_deg, y_up=True)
+    along = dx * ux + dy * uy
+    across = dx * wx + dy * wy
+    return abs(along) <= tracker.length_m / 2.0 + pad and abs(across) <= tracker.width_m / 2.0 + pad
 
 
 def point_in_ring(px: float, py: float, ring: list[tuple[float, float]]) -> bool:
@@ -75,12 +77,12 @@ def geo_bbox(block: ItsPvBlock) -> tuple[float, float, float, float]:
     ys: list[float] = []
     for t in block.geo_trackers:
         hl, hw = t.length_m / 2.0, t.width_m / 2.0
-        rad = math.radians(t.rotation_deg)
-        c, s = math.cos(rad), math.sin(rad)
-        for sx in (-hl, hl):
-            for sy in (-hw, hw):
-                xs.append(t.x + sx * c - sy * s)
-                ys.append(t.y + sx * s + sy * c)
+        ux, uy = axis_unit(t.rotation_deg, y_up=True)
+        wx, wy = width_unit(t.rotation_deg, y_up=True)
+        for sl in (-hl, hl):
+            for sw in (-hw, hw):
+                xs.append(t.x + sl * ux + sw * wx)
+                ys.append(t.y + sl * uy + sw * wy)
     for item in block.items:
         if item.kind == "table":
             continue

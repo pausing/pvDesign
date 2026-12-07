@@ -169,7 +169,7 @@ def test_preview_counts_and_rotation():
     assert preview["cb_count"] == 1
     assert preview["its_count"] == 1
     rotated = next(t for t in preview["trackers"] if t["type"] == "TRK_2x28")
-    assert rotated["rotation_deg"] == pytest.approx(15, abs=0.2)
+    assert rotated["rotation_deg"] == pytest.approx(75, abs=0.2)
     assert rotated["strings"] == 2
     assert all(t.get("pv_block_name") == "BLK-01" for t in preview["trackers"])
 
@@ -180,6 +180,7 @@ def test_geo_cable_length_manhattan_metres():
 
     block = default_block()
     block.items = [i for i in block.items if i.kind != "table"]
+    block.rotation_north_cw = True
     block.geo_trackers = [
         GeoTracker(id="geo-1", type="TRK_2x28", x=0, y=0, rotation_deg=0, length_m=64, width_m=2.4, strings=2),
     ]
@@ -194,10 +195,14 @@ def test_geo_cable_length_manhattan_metres():
     block = set_parent_of(block, {sid: "sb-geo"})
     string = next(s for s in block.strings if s.id == sid)
     left, right = tracker_ends_for_string(block, string)
-    assert left[0] == pytest.approx(-32)
-    assert right[0] == pytest.approx(32)
-    # Closest end is +32, box at (40,10): Manhattan |32-40|+|0-10| = 18
-    assert string.cable_length_m == pytest.approx(18.0, abs=0.05)
+    # Rotation 0 = N-S: module ends at y = ±32.
+    assert left[0] == pytest.approx(0)
+    assert right[0] == pytest.approx(0)
+    ys = sorted([left[1], right[1]])
+    assert ys[0] == pytest.approx(-32)
+    assert ys[1] == pytest.approx(32)
+    # Closest end is (0, 32), box at (40, 10): Manhattan 40 + 22 = 62
+    assert string.cable_length_m == pytest.approx(62.0, abs=0.05)
     assert string.cable_length_euclid_m is not None
     assert string.cable_length_euclid_m < string.cable_length_m + 1e-6
 

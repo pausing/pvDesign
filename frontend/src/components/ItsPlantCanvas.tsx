@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode, type WheelEvent } from "react";
 import { Button } from "./ui";
-import { CanvasLegend, ConnectionLines, DEFAULT_CANVAS_LAYERS, EquipmentMarks, FieldOutlines, MagnetGrid, TrackerMarks, type CanvasLayers } from "./ItsCanvasLayers";
+import { ArrangeGhosts, CanvasLegend, ConnectionLines, DEFAULT_CANVAS_LAYERS, EquipmentMarks, FieldOutlines, MagnetGrid, TrackerMarks, type CanvasLayers } from "./ItsCanvasLayers";
+import { descendantTrackerIds } from "../lib/itsTrackers";
 import { GeoBoundary, GeoHud } from "./GeoCanvasLayer";
 import { NorthIndicator } from "./NorthIndicator";
 import { blockMetreScale, clientToGeoWorld, fitAnyView, hasGeo } from "../lib/geo";
@@ -39,6 +40,7 @@ type ItsPlantCanvasProps = {
   placeKind?: PlaceKind | null;
   onPlace?: (x: number, y: number) => void;
   extraToolbar?: ReactNode;
+  ghosts?: { x: number; y: number; rotation: number; w: number; h: number }[];
 };
 
 export function ItsPlantCanvas({
@@ -58,6 +60,7 @@ export function ItsPlantCanvas({
   placeKind,
   onPlace,
   extraToolbar,
+  ghosts,
 }: ItsPlantCanvasProps) {
   const svgRef = useRef<SVGSVGElement>(null);
   const [drag, setDrag] = useState<Drag | null>(null);
@@ -247,6 +250,16 @@ export function ItsPlantCanvas({
     }
     if (id) {
       const additive = e.ctrlKey || e.metaKey || e.shiftKey;
+      if (
+        mode === "placement" &&
+        !additive &&
+        eq &&
+        (eq.kind === "string_box" || eq.kind === "sectioning_box")
+      ) {
+        const kids = descendantTrackerIds(block, eq.id);
+        onSelectionChange(kids.length ? kids : [eq.id]);
+        return;
+      }
       const next = additive ? undefined : selected.has(id) ? selection : [id];
       if (next) onSelectionChange(next);
       else toggleSelect([id], true);
@@ -462,6 +475,11 @@ export function ItsPlantCanvas({
                   return;
                 }
                 const additive = e.shiftKey || e.ctrlKey || e.metaKey;
+                if (mode === "placement" && !additive && (item.kind === "string_box" || item.kind === "sectioning_box")) {
+                  const kids = descendantTrackerIds(block, item.id);
+                  onSelectionChange(kids.length ? kids : [item.id]);
+                  return;
+                }
                 if (!additive) onSelectionChange(selected.has(item.id) ? selection : [item.id]);
                 else toggleSelect([item.id], true);
                 if (mode === "placement" && !readOnly) {
@@ -478,6 +496,7 @@ export function ItsPlantCanvas({
                 }
               }}
             />
+            {ghosts?.length ? <ArrangeGhosts poses={ghosts} /> : null}
             {drag?.kind === "box" ? (
               <rect
                 x={Math.min(drag.x0, drag.x1)}
@@ -500,7 +519,7 @@ export function ItsPlantCanvas({
           </g>
         </svg>
         <GeoHud view={view} crs={crs} cursor={cursor} block={block} trackerCount={trackers.length} />
-        {geo ? <NorthIndicator /> : null}
+        <NorthIndicator />
         {legend ? <CanvasLegend /> : null}
         {picking ? (
           <div className="pointer-events-none absolute left-1/2 top-3 -translate-x-1/2 rounded-md border border-accent bg-panel px-3 py-1 text-[12px] text-accent">

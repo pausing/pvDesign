@@ -120,8 +120,8 @@ def list_trackers(block: ItsPvBlock) -> list[TrackerUnit]:
         trackers = list(block.geo_trackers)
         widths = sorted(t.width_m for t in trackers) or [2.4]
         lengths = sorted(t.length_m for t in trackers) or [64.0]
-        row_gap = max(1.0, widths[len(widths) // 2] * 1.5)
-        col_gap = max(2.0, lengths[len(lengths) // 2] * 0.55)
+        row_gap = max(1.0, lengths[len(lengths) // 2] * 1.5)
+        col_gap = max(2.0, widths[len(widths) // 2] * 1.5)
         rows = _cluster_axis([t.y for t in trackers], row_gap)
         cols = _cluster_axis([t.x for t in trackers], col_gap)
         sx, sy = geo_scale()
@@ -141,10 +141,10 @@ def list_trackers(block: ItsPvBlock) -> list[TrackerUnit]:
                     string_ids=sids,
                     left=left,
                     right=right,
-                    x0=geo.x - hl,
-                    y0=geo.y - hw,
-                    x1=geo.x + hl,
-                    y1=geo.y + hw,
+                    x0=geo.x - hw,
+                    y0=geo.y - hl,
+                    x1=geo.x + hw,
+                    y1=geo.y + hl,
                     sx=sx,
                     sy=sy,
                     current=current,

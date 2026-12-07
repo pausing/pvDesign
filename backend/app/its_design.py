@@ -7,6 +7,7 @@ from typing import Iterable, Optional
 from uuid import uuid4
 
 from app.geo import geo_axis_ends, geo_asset_anchor, geo_scale, has_geo, strings_for_geo_tracker, tracker_by_id
+from app.its_orient import ensure_north_cw_convention, ns_axis_warnings
 from app.models import (
     ItsAssetSpec,
     ItsAssignments,
@@ -37,13 +38,14 @@ DEFAULT_TYPE_PARENT: dict[ItsHierarchyType, Optional[ItsHierarchyType]] = {
 }
 
 # Electrical stack: lowest (strings) first. Cable lengths use Manhattan distance
-# in metres, mapping each tracker cell's 22×12 px inner rect to table_length_m ×
-# table_width_m (defaults 64 m × 2.4 m).
+# in metres. Grid cells are N-S: inner rect maps table_width_m (X, E-W) ×
+# table_length_m (Y, N-S). Rotation 0 = tracker axis N-S, degrees clockwise
+# from north.
 CABLE_METRIC = "manhattan"
-TABLE_CELL_W_PX = 28.0
-TABLE_CELL_H_PX = 18.0
-TABLE_INNER_W_PX = 22.0
-TABLE_INNER_H_PX = 12.0
+TABLE_CELL_W_PX = 18.0
+TABLE_CELL_H_PX = 28.0
+TABLE_INNER_W_PX = 12.0
+TABLE_INNER_H_PX = 22.0
 TABLE_PAD_PX = 3.0
 
 
@@ -348,6 +350,7 @@ def prepare_block(block: ItsPvBlock) -> ItsPvBlock:
         }
     )
     working = block.model_copy(update={"hierarchy": hier})
+    working = ensure_north_cw_convention(working)
     working = mirror_legacy_assignments(working)
     return recompute_string_starts(working)
 
@@ -1105,7 +1108,7 @@ def validate_block(block: ItsPvBlock) -> ItsValidation:
         cycles=len(cycles),
         missing_levels=missing_levels,
         levels=summaries,
-        warnings=warnings,
+        warnings=warnings + ns_axis_warnings(block),
     )
 
 
@@ -1114,7 +1117,8 @@ def table_scale_m_per_px(tracker: Optional[ItsAssetSpec], block: Optional[ItsPvB
         return geo_scale()
     length_m = tracker.table_length_m if tracker and tracker.table_length_m and tracker.table_length_m > 0 else 64.0
     width_m = tracker.table_width_m if tracker and tracker.table_width_m and tracker.table_width_m > 0 else 2.4
-    return length_m / TABLE_INNER_W_PX, width_m / TABLE_INNER_H_PX
+    # X = tracker width (E-W), Y = tracker length (N-S).
+    return width_m / TABLE_INNER_W_PX, length_m / TABLE_INNER_H_PX
 
 
 def tracker_ends_for_string(block: ItsPvBlock, string: ItsString) -> tuple[tuple[float, float], tuple[float, float]]:
@@ -1138,16 +1142,17 @@ def tracker_ends_for_string(block: ItsPvBlock, string: ItsString) -> tuple[tuple
     cols = max(1, table.tables_per_row)
     row = cell_index // cols
     col = cell_index % cols
-    left_x = table.x + TABLE_PAD_PX + col * TABLE_CELL_W_PX
-    y = table.y + TABLE_PAD_PX + row * TABLE_CELL_H_PX + TABLE_INNER_H_PX / 2
-    right_x = left_x + TABLE_INNER_W_PX
+    cx = table.x + TABLE_PAD_PX + col * TABLE_CELL_W_PX + TABLE_INNER_W_PX / 2.0
+    cy = table.y + TABLE_PAD_PX + row * TABLE_CELL_H_PX + TABLE_INNER_H_PX / 2.0
     pose = (block.tracker_poses or {}).get(grid_tracker_id(table.id, row, col))
+    rot = pose.rotation_deg if pose is not None else 0.0
     if pose is not None:
-        half = TABLE_INNER_W_PX / 2.0
-        rad = math.radians(pose.rotation_deg)
-        dx, dy = math.cos(rad) * half, math.sin(rad) * half
-        return (pose.x - dx, pose.y - dy), (pose.x + dx, pose.y + dy)
-    return (left_x, y), (right_x, y)
+        cx, cy = pose.x, pose.y
+    from app.its_orient import axis_unit
+
+    half = TABLE_INNER_H_PX / 2.0
+    dx, dy = axis_unit(rot, y_up=False)
+    return (cx - dx * half, cy - dy * half), (cx + dx * half, cy + dy * half)
 
 
 def asset_anchor(item: ItsPlacedItem, block: Optional[ItsPvBlock] = None) -> tuple[float, float]:
@@ -1186,8 +1191,8 @@ def combiner_for_string(block: ItsPvBlock, string_id: str) -> Optional[ItsPlaced
 def recompute_string_starts(block: ItsPvBlock) -> ItsPvBlock:
     """String start = tracker/table module end closest to the connected combiner (or parent).
 
-    Cable length is Manhattan (axis-aligned) in metres using tracker table_length_m ×
-    table_width_m mapped onto the 22×12 px cell.
+    Cable length is Manhattan (axis-aligned) in metres using tracker table_width_m ×
+    table_length_m mapped onto the 12×22 px cell (width E-W, length N-S).
     """
     specs = _spec_map(block)
     next_strings: list[ItsString] = []
@@ -1615,6 +1620,7 @@ def default_block(name: str = "PV block 1", notes: str = "") -> ItsPvBlock:
         items=[*tables, *boxes, *sectioning, skid],
         hierarchy=hierarchy,
         view=LayoutView(),
+        rotation_north_cw=True,
     )
     block = sync_strings_from_tables(block)
     return round_robin_assign(block)
@@ -1627,6 +1633,7 @@ def empty_block(block_id: str, name: str, notes: str = "") -> ItsPvBlock:
         notes=notes,
         catalog=default_catalog(),
         hierarchy=ItsHierarchy(electrical_levels=default_electrical_levels(include_sb=True, sb_count=0)),
+        rotation_north_cw=True,
     )
 
 

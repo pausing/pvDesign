@@ -31,7 +31,7 @@ function scaleOf(block: ItsPvBlock): { sx: number; sy: number } {
   const tracker = firstSpec(block, "tracker");
   const length = tracker?.table_length_m && tracker.table_length_m > 0 ? tracker.table_length_m : 64;
   const width = tracker?.table_width_m && tracker.table_width_m > 0 ? tracker.table_width_m : 2.4;
-  return { sx: length / 22, sy: width / 12 };
+  return { sx: width / 12, sy: length / 22 };
 }
 
 function toLocal(x: number, y: number, sx: number, sy: number) {
