@@ -130,16 +130,16 @@ export function ItsPlacementPage() {
     return { x: 0, y: 0 };
   };
 
+  const liveCenter = selection.length === 1 ? selectedCenter() : null;
   useEffect(() => {
-    if (selection.length !== 1) return;
-    const c = selectedCenter();
-    setAbsX(Math.round(c.x * 1000) / 1000);
-    setAbsY(Math.round(c.y * 1000) / 1000);
+    if (!liveCenter) return;
+    setAbsX(Math.round(liveCenter.x * 1000) / 1000);
+    setAbsY(Math.round(liveCenter.y * 1000) / 1000);
     const unit = listTrackers(block).find((t) => t.id === selection[0]);
     const item = block.items.find((i) => i.id === selection[0]);
     setRot(unit?.rotationDeg ?? item?.rotation_deg ?? 0);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selection.join(","), block.id]);
+  }, [selection.join(","), liveCenter?.x, liveCenter?.y]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
