@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode, 
 import { Button } from "./ui";
 import { ArrangeGhosts, CanvasLegend, ConnectionLines, DEFAULT_CANVAS_LAYERS, EquipmentMarks, FieldOutlines, MagnetGrid, TrackerMarks, type CanvasLayers } from "./ItsCanvasLayers";
 import { descendantTrackerIds } from "../lib/itsTrackers";
+import { equipmentPointerAction, hitEquipmentAt } from "../lib/itsPointer";
 import { GeoBoundary, GeoHud } from "./GeoCanvasLayer";
 import { NorthIndicator } from "./NorthIndicator";
 import { blockMetreScale, clientToGeoWorld, fitAnyView, hasGeo } from "../lib/geo";
@@ -145,15 +146,7 @@ export function ItsPlantCanvas({
   }, [focusId]);
 
   const hitEquipment = (x: number, y: number): ItsPlacedItem | null => {
-    const z = view.zoom || 1;
-    for (let i = equipment.length - 1; i >= 0; i -= 1) {
-      const item = equipment[i];
-      const a = assetAnchor(item, block);
-      const w = geo ? (item.kind === "its" ? 96 : 78) / z : item.kind === "its" ? 48 : 40;
-      const h = geo ? 40 / z : 24;
-      if (Math.abs(x - a.x) <= w && Math.abs(y - a.y) <= h) return item;
-    }
-    return null;
+    return hitEquipmentAt(x, y, equipment, block, view.zoom || 1);
   };
 
   const hitTracker = (x: number, y: number): string | null => {
@@ -232,6 +225,22 @@ export function ItsPlantCanvas({
       onPlace(snapped.x, snapped.y);
       return;
     }
+    const trk = hitTracker(world.x, world.y);
+    const eq = hitEquipment(world.x, world.y);
+    const id = eq?.id ?? trk;
+    const mods = {
+      alt: e.altKey,
+      shift: e.shiftKey,
+      ctrl: e.ctrlKey,
+      meta: e.metaKey,
+      detail: e.detail,
+    };
+    if (eq && equipmentPointerAction(mode, mods) === "select-children") {
+      e.stopPropagation();
+      const kids = descendantTrackerIds(block, eq.id);
+      onSelectionChange(kids.length ? kids : [eq.id]);
+      return;
+    }
     if (e.altKey) {
       setDrag({ kind: "lasso", points: [world] });
       return;
@@ -240,9 +249,6 @@ export function ItsPlantCanvas({
       setDrag({ kind: "box", x0: world.x, y0: world.y, x1: world.x, y1: world.y });
       return;
     }
-    const trk = hitTracker(world.x, world.y);
-    const eq = hitEquipment(world.x, world.y);
-    const id = eq?.id ?? trk;
     if (picking && id && onPick) {
       e.stopPropagation();
       onPick(id);
@@ -250,16 +256,6 @@ export function ItsPlantCanvas({
     }
     if (id) {
       const additive = e.ctrlKey || e.metaKey || e.shiftKey;
-      if (
-        mode === "placement" &&
-        !additive &&
-        eq &&
-        (eq.kind === "string_box" || eq.kind === "sectioning_box")
-      ) {
-        const kids = descendantTrackerIds(block, eq.id);
-        onSelectionChange(kids.length ? kids : [eq.id]);
-        return;
-      }
       const next = additive ? undefined : selected.has(id) ? selection : [id];
       if (next) onSelectionChange(next);
       else toggleSelect([id], true);
@@ -402,7 +398,7 @@ export function ItsPlantCanvas({
         <span className="text-[11px] text-muted">
           {picking
             ? "Click a parent · Esc cancels"
-            : "Shift-drag box · Alt-drag lasso · Ctrl-click toggle · Wheel zoom · Drag pan"}
+            : "Drag a box to move it · Double-click or Alt-click a CB/SB to select its trackers · Shift-drag box · Alt-drag empty lasso"}
         </span>
       </div>
       <div className="relative min-h-0 flex-1">
@@ -474,12 +470,19 @@ export function ItsPlantCanvas({
                   onPick(item.id);
                   return;
                 }
-                const additive = e.shiftKey || e.ctrlKey || e.metaKey;
-                if (mode === "placement" && !additive && (item.kind === "string_box" || item.kind === "sectioning_box")) {
+                const mods = {
+                  alt: e.altKey,
+                  shift: e.shiftKey,
+                  ctrl: e.ctrlKey,
+                  meta: e.metaKey,
+                  detail: e.detail,
+                };
+                if (equipmentPointerAction(mode, mods) === "select-children") {
                   const kids = descendantTrackerIds(block, item.id);
                   onSelectionChange(kids.length ? kids : [item.id]);
                   return;
                 }
+                const additive = e.shiftKey || e.ctrlKey || e.metaKey;
                 if (!additive) onSelectionChange(selected.has(item.id) ? selection : [item.id]);
                 else toggleSelect([item.id], true);
                 if (mode === "placement" && !readOnly) {

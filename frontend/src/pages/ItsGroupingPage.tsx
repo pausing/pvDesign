@@ -296,9 +296,9 @@ export function ItsGroupingPage() {
         <div className="border-b border-line px-4 py-3">
           <h2 className="text-[15px] font-medium">Grouping</h2>
           <p className="text-[12px] text-muted">
-            Select trackers or boxes, then Connect to a parent at the next electrical level. Trackers are N-S (rotation
-            0 = axis north-south, clockwise from north). Cable length is {CABLE_METRIC} (metres). Split a tracker’s
-            strings only in the Table tab.
+            Select trackers or boxes, then Connect to a parent. Drag boxes on Placement; here, double-click or Alt-click
+            a CB/SB to select its trackers. Trackers are N-S (rotation 0 = axis north-south). Cable length is{" "}
+            {CABLE_METRIC} (metres).
           </p>
         </div>
         <div className="flex flex-wrap gap-2 border-b border-line px-4 py-2">
@@ -413,7 +413,7 @@ export function ItsGroupingPage() {
                 setMenu(null);
               }}
             >
-              Select children
+              Select children (or double-click / Alt-click)
             </button>
             <button
               className="block w-full px-3 py-1.5 text-left hover:bg-raised"
