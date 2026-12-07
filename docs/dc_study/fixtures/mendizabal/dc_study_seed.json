@@ -1,0 +1,557 @@
+{
+ "version": 1,
+ "name": "MEN Bloque Tipo – estudio DC",
+ "price_library_id": "men-costos-ref",
+ "region": "MX",
+ "module": {
+  "pmp_w": 655,
+  "vmp_v": 41.08,
+  "imp_a": 15.94,
+  "voc_v": 49.82,
+  "isc_a": 16.62,
+  "alpha_isc_per_c": 0.0005,
+  "beta_voc_per_c": -0.002,
+  "beta_vmp_per_c": null,
+  "gamma_pmp_per_c": null,
+  "noct_c": null,
+  "max_series_fuse_a": null,
+  "max_system_voltage_v": 1500,
+  "bifacial": true,
+  "bifaciality_pu": null,
+  "bifacial_current_factor": 1.1
+ },
+ "station": {
+  "model": "Sungrow SG8800UD-MV",
+  "vdc_max_v": 1500,
+  "mppt_min_v": 895,
+  "mppt_max_v": 1500,
+  "start_v": 905,
+  "mppt_count": 8,
+  "dc_inputs_total": 40,
+  "dc_inputs_per_mppt": 5,
+  "imax_per_mppt_a": 1435,
+  "isc_max_per_mppt_a": null,
+  "isc_max_station_a": 3528,
+  "s_rated_kva_by_temp": [
+   {
+    "temp_c": 45,
+    "kva": 8800
+   },
+   {
+    "temp_c": 40,
+    "kva": 9064
+   },
+   {
+    "temp_c": 22.5,
+    "kva": 10120
+   }
+  ],
+  "ac_power_basis_temp_c": 45
+ },
+ "box_types": [
+  {
+   "id": "cb12",
+   "kind": "cb",
+   "inputs": 12,
+   "outputs": 1,
+   "rated_current_a": null,
+   "rated_voltage_v": 1500,
+   "string_fuse_a": 25,
+   "price_key": "box.cb.12"
+  },
+  {
+   "id": "cb16",
+   "kind": "cb",
+   "inputs": 16,
+   "outputs": 1,
+   "rated_current_a": null,
+   "rated_voltage_v": 1500,
+   "string_fuse_a": 25,
+   "price_key": "box.cb.16"
+  },
+  {
+   "id": "cb18",
+   "kind": "cb",
+   "inputs": 18,
+   "outputs": 1,
+   "rated_current_a": null,
+   "rated_voltage_v": 1500,
+   "string_fuse_a": 25,
+   "price_key": "box.cb.18"
+  },
+  {
+   "id": "csb14",
+   "kind": "csb",
+   "inputs": 14,
+   "outputs": 1,
+   "rated_current_a": null,
+   "rated_voltage_v": 1500,
+   "string_fuse_a": 25,
+   "price_key": "box.csb.18"
+  },
+  {
+   "id": "csb18",
+   "kind": "csb",
+   "inputs": 18,
+   "outputs": 1,
+   "rated_current_a": null,
+   "rated_voltage_v": 1500,
+   "string_fuse_a": 25,
+   "price_key": "box.csb.18"
+  },
+  {
+   "id": "sb",
+   "kind": "sb",
+   "inputs": 1,
+   "outputs": 1,
+   "rated_current_a": null,
+   "rated_voltage_v": 1500,
+   "output_fuse_a": 500,
+   "price_key": "box.sb"
+  },
+  {
+   "id": "tb_sb",
+   "kind": "tb_sb",
+   "inputs": 1,
+   "outputs": 1,
+   "rated_current_a": null,
+   "rated_voltage_v": 1500,
+   "output_fuse_a": 500,
+   "price_key": "box.csb.18"
+  }
+ ],
+ "cable_types": [
+  {
+   "id": "n0-cu-4",
+   "level": "N0",
+   "conductor": "Cu",
+   "section_mm2": 4,
+   "conductor_class": 5,
+   "tinned": true,
+   "insulation": "PV_EN50618",
+   "max_conductor_temp_c": 120,
+   "r20_ohm_per_km": 5.09,
+   "voltage_rating_dc_v": 1500,
+   "ampacity": null
+  },
+  {
+   "id": "n1-al-10",
+   "level": "N1",
+   "conductor": "Al",
+   "section_mm2": 10,
+   "conductor_class": 2,
+   "tinned": false,
+   "insulation": "XLPE",
+   "max_conductor_temp_c": 90,
+   "r20_ohm_per_km": 3.08,
+   "voltage_rating_dc_v": 1500,
+   "ampacity": null
+  },
+  {
+   "id": "n1-al-16",
+   "level": "N1",
+   "conductor": "Al",
+   "section_mm2": 16,
+   "conductor_class": 2,
+   "tinned": false,
+   "insulation": "XLPE",
+   "max_conductor_temp_c": 90,
+   "r20_ohm_per_km": 1.91,
+   "voltage_rating_dc_v": 1500,
+   "ampacity": null
+  },
+  {
+   "id": "n1-cu-6",
+   "level": "N1",
+   "conductor": "Cu",
+   "section_mm2": 6,
+   "conductor_class": 2,
+   "tinned": false,
+   "insulation": "XLPE",
+   "max_conductor_temp_c": 90,
+   "r20_ohm_per_km": 3.08,
+   "voltage_rating_dc_v": 1500,
+   "ampacity": null
+  },
+  {
+   "id": "n1-cu-10",
+   "level": "N1",
+   "conductor": "Cu",
+   "section_mm2": 10,
+   "conductor_class": 2,
+   "tinned": false,
+   "insulation": "XLPE",
+   "max_conductor_temp_c": 90,
+   "r20_ohm_per_km": 1.83,
+   "voltage_rating_dc_v": 1500,
+   "ampacity": null
+  },
+  {
+   "id": "n1-cu-16",
+   "level": "N1",
+   "conductor": "Cu",
+   "section_mm2": 16,
+   "conductor_class": 2,
+   "tinned": false,
+   "insulation": "XLPE",
+   "max_conductor_temp_c": 90,
+   "r20_ohm_per_km": 1.15,
+   "voltage_rating_dc_v": 1500,
+   "ampacity": null
+  },
+  {
+   "id": "n1-al-50",
+   "level": "N1",
+   "conductor": "Al",
+   "section_mm2": 50,
+   "conductor_class": 2,
+   "tinned": false,
+   "insulation": "XLPE",
+   "max_conductor_temp_c": 90,
+   "r20_ohm_per_km": 0.641,
+   "voltage_rating_dc_v": 1500,
+   "ampacity": null
+  },
+  {
+   "id": "n1-al-70",
+   "level": "N1",
+   "conductor": "Al",
+   "section_mm2": 70,
+   "conductor_class": 2,
+   "tinned": false,
+   "insulation": "XLPE",
+   "max_conductor_temp_c": 90,
+   "r20_ohm_per_km": 0.443,
+   "voltage_rating_dc_v": 1500,
+   "ampacity": null
+  },
+  {
+   "id": "n1-al-95",
+   "level": "N1",
+   "conductor": "Al",
+   "section_mm2": 95,
+   "conductor_class": 2,
+   "tinned": false,
+   "insulation": "XLPE",
+   "max_conductor_temp_c": 90,
+   "r20_ohm_per_km": 0.32,
+   "voltage_rating_dc_v": 1500,
+   "ampacity": null
+  },
+  {
+   "id": "n1-al-120",
+   "level": "N1",
+   "conductor": "Al",
+   "section_mm2": 120,
+   "conductor_class": 2,
+   "tinned": false,
+   "insulation": "XLPE",
+   "max_conductor_temp_c": 90,
+   "r20_ohm_per_km": 0.253,
+   "voltage_rating_dc_v": 1500,
+   "ampacity": null
+  },
+  {
+   "id": "n1-al-500",
+   "level": "N1",
+   "conductor": "Al",
+   "section_mm2": 500,
+   "conductor_class": 2,
+   "tinned": false,
+   "insulation": "XLPE",
+   "max_conductor_temp_c": 90,
+   "r20_ohm_per_km": 0.0605,
+   "voltage_rating_dc_v": 1500,
+   "ampacity": null
+  },
+  {
+   "id": "n1-cu-35",
+   "level": "N1",
+   "conductor": "Cu",
+   "section_mm2": 35,
+   "conductor_class": 2,
+   "tinned": false,
+   "insulation": "XLPE",
+   "max_conductor_temp_c": 90,
+   "r20_ohm_per_km": 0.524,
+   "voltage_rating_dc_v": 1500,
+   "ampacity": null
+  },
+  {
+   "id": "n1-cu-50",
+   "level": "N1",
+   "conductor": "Cu",
+   "section_mm2": 50,
+   "conductor_class": 2,
+   "tinned": false,
+   "insulation": "XLPE",
+   "max_conductor_temp_c": 90,
+   "r20_ohm_per_km": 0.387,
+   "voltage_rating_dc_v": 1500,
+   "ampacity": null
+  },
+  {
+   "id": "n1-cu-95",
+   "level": "N1",
+   "conductor": "Cu",
+   "section_mm2": 95,
+   "conductor_class": 2,
+   "tinned": false,
+   "insulation": "XLPE",
+   "max_conductor_temp_c": 90,
+   "r20_ohm_per_km": 0.193,
+   "voltage_rating_dc_v": 1500,
+   "ampacity": null
+  },
+  {
+   "id": "n1-cu-120",
+   "level": "N1",
+   "conductor": "Cu",
+   "section_mm2": 120,
+   "conductor_class": 2,
+   "tinned": false,
+   "insulation": "XLPE",
+   "max_conductor_temp_c": 90,
+   "r20_ohm_per_km": 0.153,
+   "voltage_rating_dc_v": 1500,
+   "ampacity": null
+  },
+  {
+   "id": "n2-al-240",
+   "level": "N2",
+   "conductor": "Al",
+   "section_mm2": 240,
+   "conductor_class": 2,
+   "tinned": false,
+   "insulation": "XLPE",
+   "max_conductor_temp_c": 90,
+   "r20_ohm_per_km": 0.125,
+   "voltage_rating_dc_v": 1500,
+   "ampacity": null
+  },
+  {
+   "id": "n2-al-500",
+   "level": "N2",
+   "conductor": "Al",
+   "section_mm2": 500,
+   "conductor_class": 2,
+   "tinned": false,
+   "insulation": "XLPE",
+   "max_conductor_temp_c": 90,
+   "r20_ohm_per_km": 0.0605,
+   "voltage_rating_dc_v": 1500,
+   "ampacity": null
+  },
+  {
+   "id": "n2-cu-400",
+   "level": "N2",
+   "conductor": "Cu",
+   "section_mm2": 400,
+   "conductor_class": 2,
+   "tinned": false,
+   "insulation": "XLPE",
+   "max_conductor_temp_c": 90,
+   "r20_ohm_per_km": 0.047,
+   "voltage_rating_dc_v": 1500,
+   "ampacity": null
+  },
+  {
+   "id": "n2-cu-500",
+   "level": "N2",
+   "conductor": "Cu",
+   "section_mm2": 500,
+   "conductor_class": 2,
+   "tinned": false,
+   "insulation": "XLPE",
+   "max_conductor_temp_c": 90,
+   "r20_ohm_per_km": 0.0366,
+   "voltage_rating_dc_v": 1500,
+   "ampacity": null
+  },
+  {
+   "id": "n3-al-500",
+   "level": "N3",
+   "conductor": "Al",
+   "section_mm2": 500,
+   "conductor_class": 2,
+   "tinned": false,
+   "insulation": "XLPE",
+   "max_conductor_temp_c": 90,
+   "r20_ohm_per_km": 0.0605,
+   "voltage_rating_dc_v": 1500,
+   "ampacity": null
+  },
+  {
+   "id": "n3-cu-400",
+   "level": "N3",
+   "conductor": "Cu",
+   "section_mm2": 400,
+   "conductor_class": 2,
+   "tinned": false,
+   "insulation": "XLPE",
+   "max_conductor_temp_c": 90,
+   "r20_ohm_per_km": 0.047,
+   "voltage_rating_dc_v": 1500,
+   "ampacity": null
+  },
+  {
+   "id": "n3-cu-500",
+   "level": "N3",
+   "conductor": "Cu",
+   "section_mm2": 500,
+   "conductor_class": 2,
+   "tinned": false,
+   "insulation": "XLPE",
+   "max_conductor_temp_c": 90,
+   "r20_ohm_per_km": 0.0366,
+   "voltage_rating_dc_v": 1500,
+   "ampacity": null
+  }
+ ],
+ "site": {
+  "epsg": 32614,
+  "t_min_design_c": -1.8,
+  "t_min_basis": "tmy_min",
+  "t_min_candidates": [
+   {
+    "basis": "average_min",
+    "value_c": 2.21,
+    "provenance": {
+     "source": "study_file",
+     "file": "MEN - Analisis 28 modulos x string.xlsx",
+     "cell": "# Mod. x string!L6"
+    }
+   },
+   {
+    "basis": "user",
+    "value_c": 2.0,
+    "provenance": {
+     "source": "study_file",
+     "file": "MEN ITS SUR - Memoria de calculo BT AL.xlsx",
+     "cell": "DC NIVEL (0,1,2) AL!J6"
+    }
+   },
+   {
+    "basis": "tmy_min",
+    "value_c": -1.8,
+    "provenance": {
+     "source": "pvsyst",
+     "file": "CMM_Fase I_Hourly_Project_VC1_HourlyRes_0_Energy at MV bar in HV Trafo.xlsx",
+     "note": "min T_Amb 8760 h"
+    }
+   }
+  ],
+  "t_amb_max_c": 40.3,
+  "t_cell_max_c": 64.274,
+  "delta_t_cell_c": null
+ },
+ "rules": {
+  "current_rule": "IEC_62548",
+  "current_factors": [
+   1.25
+  ],
+  "vd_current_basis": "impp_stc",
+  "vd_reference_voltage": "vmp_string_stc",
+  "vd_max_pct_by_level": {},
+  "vd_max_pct_path": null,
+  "conductor_temp_for_losses": {
+   "mode": "fixed",
+   "temp_c": 70
+  },
+  "allow_parallel_feeders_per_input": false,
+  "max_feeders_per_input": null,
+  "allow_split_tracker": false,
+  "cable_slack_pct": 0,
+  "termination_tail_m": 0
+ },
+ "economics": {
+  "energy_price_per_mwh": null,
+  "escalation_pct_per_year": null,
+  "discount_rate_pct": null,
+  "life_years": null,
+  "degradation_pct_per_year": null,
+  "contingency_pct": 0,
+  "currency": "USD"
+ },
+ "energy": {
+  "method": "loss_factor_hours",
+  "source": "pvsyst_hourly_csv",
+  "heq_h": 1339.12,
+  "full_load_hours_h": 2034.51,
+  "pvsyst": {
+   "file": "CMM_Fase I_Hourly_Project_VC1_HourlyRes_0_Energy at MV bar in HV Trafo.xlsx",
+   "variant": "r00_CMM_Fase Il_459.681_MWp_SUN_SG1100UD_CHINT_N_BF_630Wp_ratio 1.17_pitch_5.1m",
+   "pnom_dc_kwp": 459681.0,
+   "columns_used": {
+    "time": "date",
+    "p_kw": "EArray",
+    "t_amb": "T_Amb",
+    "t_array": "TArray",
+    "ohm": "OhmLoss"
+   },
+   "pvsyst_ohmic_loss_pct": 1.5002,
+   "inconsistencies": [
+    "Module 630 W vs 655 W in study",
+    "DC/AC 1.17 vs 1.234/1.246",
+    "pitch 5.1 m vs 5.2 m (DXF)",
+    "Plant-level run (459.681 MWp), not one block"
+   ]
+  }
+ },
+ "alternatives": [
+  {
+   "id": "OP1",
+   "template_id": "OP1",
+   "name": "OP1",
+   "length_source": "manual_table"
+  },
+  {
+   "id": "OP2.1",
+   "template_id": "OP2.1",
+   "name": "OP2_1",
+   "length_source": "manual_table"
+  },
+  {
+   "id": "OP2.1a",
+   "template_id": "OP2.1a",
+   "name": "OP2_1a",
+   "length_source": "manual_table"
+  },
+  {
+   "id": "OP2.2",
+   "template_id": "OP2.2",
+   "name": "OP2_2",
+   "length_source": "manual_table"
+  },
+  {
+   "id": "OP2.2a",
+   "template_id": "OP2.2a",
+   "name": "OP2_2a",
+   "length_source": "manual_table"
+  },
+  {
+   "id": "OP3.1",
+   "template_id": "OP3.1",
+   "name": "OP3_1",
+   "length_source": "manual_table"
+  },
+  {
+   "id": "OP3.1a",
+   "template_id": "OP3.1a",
+   "name": "OP3_1a",
+   "length_source": "manual_table"
+  },
+  {
+   "id": "OP3.2",
+   "template_id": "OP3.2",
+   "name": "OP3_2",
+   "length_source": "manual_table"
+  },
+  {
+   "id": "OPT_DXF",
+   "template_id": "OPT_DXF",
+   "name": "OPT_DXF",
+   "length_source": "geometry"
+  }
+ ]
+}

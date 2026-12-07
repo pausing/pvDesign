@@ -392,6 +392,7 @@ export interface ItsPvBlock {
   geo_trackers?: GeoTracker[];
   geo_boundary?: GeoRing[];
   tracker_poses?: Record<string, TrackerPose>;
+  dc_study?: import("./dcStudy").DcStudy | null;
 }
 
 export interface ItsOptimizeSettings {

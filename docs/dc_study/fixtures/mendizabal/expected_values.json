@@ -1,0 +1,513 @@
+{
+ "expected": [
+  {
+   "id": "block.strings",
+   "expected": 598,
+   "unit": "-",
+   "formula": "count of strings in pvdes",
+   "source": "OPTIMO pvdes / DXF STRUC layers",
+   "tolerance": 0
+  },
+  {
+   "id": "block.trackers",
+   "expected": 154,
+   "unit": "-",
+   "formula": "142x4 + 6x3 + 6x2",
+   "source": "DXF",
+   "tolerance": 0
+  },
+  {
+   "id": "block.dc_kwp",
+   "expected": 10967.32,
+   "unit": "kWp",
+   "formula": "598*28*655/1000",
+   "source": "computed",
+   "tolerance": 0.01
+  },
+  {
+   "id": "block.dc_ac_45C",
+   "expected": 1.2463,
+   "unit": "-",
+   "formula": "kWp/8800 kVA",
+   "source": "computed",
+   "tolerance": 0.0005
+  },
+  {
+   "id": "study.dc_kwp_592",
+   "expected": 10857.28,
+   "unit": "kWp",
+   "formula": "592*28*655/1000",
+   "source": "computed",
+   "tolerance": 0.01
+  },
+  {
+   "id": "study.dc_ac_592",
+   "expected": 1.2338,
+   "unit": "-",
+   "formula": "",
+   "source": "computed",
+   "tolerance": 0.0005
+  },
+  {
+   "id": "lint.orphan_strings",
+   "expected": 6,
+   "unit": "-",
+   "formula": "",
+   "source": "DXF",
+   "tolerance": 0
+  },
+  {
+   "id": "lint.duplicate_boxes_raw_dxf",
+   "expected": 2,
+   "unit": "-",
+   "formula": "",
+   "source": "raw DXF (not in repo fixtures)",
+   "tolerance": 0
+  },
+  {
+   "id": "lint.boxes_gt_inputs.OP2.2a",
+   "expected": {
+    "boxes": 50,
+    "inputs": 40
+   },
+   "unit": "-",
+   "formula": "",
+   "source": "2.2a memoria LONGITUDES Y RATIOS",
+   "tolerance": 0
+  },
+  {
+   "id": "lint.boxes_gt_inputs.OP2.1a",
+   "expected": {
+    "boxes": 51,
+    "inputs": 40
+   },
+   "unit": "-",
+   "formula": "",
+   "source": "comparison table rows 53-56",
+   "tolerance": 0
+  },
+  {
+   "id": "lint.boxes_gt_inputs.OP3.1a",
+   "expected": {
+    "boxes": 51,
+    "inputs": 40
+   },
+   "unit": "-",
+   "formula": "",
+   "source": "3.1a memoria LONGITUDES Y RATIOS",
+   "tolerance": 0
+  },
+  {
+   "id": "voc.memoria_beta020_T2",
+   "expected": 1459.1,
+   "unit": "V",
+   "formula": "28*49.82*(1-0.002*(2-25))",
+   "source": "memoria L6 = 1459.1282",
+   "tolerance": 0.1
+  },
+  {
+   "id": "voc.beta025_Tmy_min",
+   "expected": 1488.4,
+   "unit": "V",
+   "formula": "28*49.82*(1-0.0025*(-1.8-25))",
+   "source": "computed",
+   "tolerance": 0.1
+  },
+  {
+   "id": "voc.tmin_allow_beta025",
+   "expected": -5.1,
+   "unit": "°C",
+   "formula": "25-(1500/(28*49.82)-1)/0.0025",
+   "source": "computed",
+   "tolerance": 0.1
+  },
+  {
+   "id": "voc.tmin_allow_beta023",
+   "expected": -7.7,
+   "unit": "°C",
+   "formula": "",
+   "source": "computed",
+   "tolerance": 0.1
+  },
+  {
+   "id": "voc.tmin_allow_beta020",
+   "expected": -12.6,
+   "unit": "°C",
+   "formula": "",
+   "source": "computed",
+   "tolerance": 0.1
+  },
+  {
+   "id": "vmp.T70_gamma0.25",
+   "expected": 1020.8,
+   "unit": "V",
+   "formula": "28*41.08*(1-0.0025*(70-25)) ≥ 905 V start",
+   "source": "computed (γ assumed - not in files)",
+   "tolerance": 0.1
+  },
+  {
+   "id": "vmp.T70_gamma0.30",
+   "expected": 995.0,
+   "unit": "V",
+   "formula": "28*41.08*(1-0.003*(70-25)) ≥ 905 V start",
+   "source": "computed (γ assumed - not in files)",
+   "tolerance": 0.1
+  },
+  {
+   "id": "vmp.T70_gamma0.35",
+   "expected": 969.1,
+   "unit": "V",
+   "formula": "28*41.08*(1-0.0035*(70-25)) ≥ 905 V start",
+   "source": "computed (γ assumed - not in files)",
+   "tolerance": 0.1
+  },
+  {
+   "id": "current.cb16_isc_bif",
+   "expected": 292.5,
+   "unit": "A",
+   "formula": "Isc*1.1*16",
+   "source": "computed",
+   "tolerance": 0.1
+  },
+  {
+   "id": "current.cb16_design_125",
+   "expected": 365.6,
+   "unit": "A",
+   "formula": "Isc*1.1*16*1.25",
+   "source": "computed",
+   "tolerance": 0.1
+  },
+  {
+   "id": "current.cb12_isc_bif",
+   "expected": 219.4,
+   "unit": "A",
+   "formula": "",
+   "source": "computed",
+   "tolerance": 0.1
+  },
+  {
+   "id": "current.cb18_isc_bif",
+   "expected": 329.1,
+   "unit": "A",
+   "formula": "",
+   "source": "computed",
+   "tolerance": 0.1
+  },
+  {
+   "id": "current.mppt_5xcb16_impp_bif",
+   "expected": 1402.7,
+   "unit": "A",
+   "formula": "Impp*1.1*80 vs 1435 A (97.7 %)",
+   "source": "computed",
+   "tolerance": 0.1
+  },
+  {
+   "id": "r.al500_70C",
+   "expected": 0.07269,
+   "unit": "ohm/km",
+   "formula": "0.0605*(1+0.00403*50)",
+   "source": "IEC 60228 class 2 Al 500 mm2 R20 max 0.0605 (verify)",
+   "tolerance": 1e-05
+  },
+  {
+   "id": "dv.level2_al500_475.4m_16str",
+   "expected": {
+    "dv_v": 17.6,
+    "dv_pct": 1.53
+   },
+   "unit": "V / %",
+   "formula": "2*475.4/1000*R70*Impp*16; % of Vmp_string 1150.24 V",
+   "source": "DXF CB-SB distance + computed",
+   "tolerance": {
+    "dv_v": 0.1,
+    "dv_pct": 0.01
+   }
+  },
+  {
+   "id": "dv.level2_al500_475.4m_12str",
+   "expected": {
+    "dv_v": 13.2,
+    "dv_pct": 1.15
+   },
+   "unit": "V / %",
+   "formula": "2*475.4/1000*R70*Impp*12; % of Vmp_string 1150.24 V",
+   "source": "DXF CB-SB distance + computed",
+   "tolerance": {
+    "dv_v": 0.1,
+    "dv_pct": 0.01
+   }
+  },
+  {
+   "id": "dv.level2_al500_508.4m_16str",
+   "expected": {
+    "dv_v": 18.9,
+    "dv_pct": 1.64
+   },
+   "unit": "V / %",
+   "formula": "2*508.4/1000*R70*Impp*16; % of Vmp_string 1150.24 V",
+   "source": "DXF CB-SB distance + computed",
+   "tolerance": {
+    "dv_v": 0.1,
+    "dv_pct": 0.01
+   }
+  },
+  {
+   "id": "dv.level2_al500_508.4m_12str",
+   "expected": {
+    "dv_v": 14.1,
+    "dv_pct": 1.23
+   },
+   "unit": "V / %",
+   "formula": "2*508.4/1000*R70*Impp*12; % of Vmp_string 1150.24 V",
+   "source": "DXF CB-SB distance + computed",
+   "tolerance": {
+    "dv_v": 0.1,
+    "dv_pct": 0.01
+   }
+  },
+  {
+   "id": "dv.level2_al500_541.4m_16str",
+   "expected": {
+    "dv_v": 20.1,
+    "dv_pct": 1.75
+   },
+   "unit": "V / %",
+   "formula": "2*541.4/1000*R70*Impp*16; % of Vmp_string 1150.24 V",
+   "source": "DXF CB-SB distance + computed",
+   "tolerance": {
+    "dv_v": 0.1,
+    "dv_pct": 0.01
+   }
+  },
+  {
+   "id": "dv.level2_al500_541.4m_12str",
+   "expected": {
+    "dv_v": 15.1,
+    "dv_pct": 1.31
+   },
+   "unit": "V / %",
+   "formula": "2*541.4/1000*R70*Impp*12; % of Vmp_string 1150.24 V",
+   "source": "DXF CB-SB distance + computed",
+   "tolerance": {
+    "dv_v": 0.1,
+    "dv_pct": 0.01
+   }
+  },
+  {
+   "id": "pvsyst.Heq",
+   "expected": 1339.12,
+   "unit": "h",
+   "formula": "sum_h (EArray_h / Pnom_DC)^2 [h]; E_loss = P_loss_STC_at_Impp x Heq",
+   "source": "PVsyst hourly file",
+   "tolerance": 0.5
+  },
+  {
+   "id": "pvsyst.ohmloss_pct",
+   "expected": 1.5002,
+   "unit": "%",
+   "formula": "sum OhmLoss/(sum EArray+sum OhmLoss)",
+   "source": "PVsyst hourly file",
+   "tolerance": 0.01
+  },
+  {
+   "id": "pvsyst.t_amb_min",
+   "expected": -1.8,
+   "unit": "°C",
+   "formula": "",
+   "source": "PVsyst hourly file",
+   "tolerance": 0
+  },
+  {
+   "id": "pvsyst.t_array_max",
+   "expected": 64.274,
+   "unit": "°C",
+   "formula": "",
+   "source": "PVsyst hourly file",
+   "tolerance": 0.01
+  },
+  {
+   "id": "price.cu500_over_al500_study",
+   "expected": 9.51,
+   "unit": "-",
+   "formula": "Bloques Tipo!G31 / G34",
+   "source": "comparison workbook",
+   "tolerance": 0.01
+  },
+  {
+   "id": "price.cu500_over_al500_costos_ref_BR",
+   "expected": 3.38,
+   "unit": "-",
+   "formula": "COSTOS REF (P31+Q31)/(P25+Q25)",
+   "source": "comparison workbook",
+   "tolerance": 0.01
+  },
+  {
+   "id": "study.OP1.cost_usd_row8",
+   "expected": 2259432,
+   "unit": "USD/ITS",
+   "formula": "reference only - app is NOT expected to reproduce",
+   "source": "Bloques Tipo!J8",
+   "tolerance": null
+  },
+  {
+   "id": "study.OP1.dc_losses_pct",
+   "expected": 1.03,
+   "unit": "%",
+   "formula": "reference only",
+   "source": "memoria DC NIVEL (3)!AN57/AN67/AN68",
+   "tolerance": null
+  },
+  {
+   "id": "study.OP2.1.cost_usd_row8",
+   "expected": 5380268,
+   "unit": "USD/ITS",
+   "formula": "reference only - app is NOT expected to reproduce",
+   "source": "Bloques Tipo!P8",
+   "tolerance": null
+  },
+  {
+   "id": "study.OP2.1.dc_losses_pct",
+   "expected": 1.57,
+   "unit": "%",
+   "formula": "reference only",
+   "source": "memoria DC NIVEL (3)!AN57/AN67/AN68",
+   "tolerance": null
+  },
+  {
+   "id": "study.OP2.1a.cost_usd_row8",
+   "expected": 1272037,
+   "unit": "USD/ITS",
+   "formula": "reference only - app is NOT expected to reproduce",
+   "source": "Bloques Tipo!S8",
+   "tolerance": null
+  },
+  {
+   "id": "study.OP2.1a.dc_losses_pct",
+   "expected": 1.95,
+   "unit": "%",
+   "formula": "reference only",
+   "source": "memoria DC NIVEL (3)!AN57/AN67/AN68",
+   "tolerance": null
+  },
+  {
+   "id": "study.OP2.2.cost_usd_row8",
+   "expected": 1214264,
+   "unit": "USD/ITS",
+   "formula": "reference only - app is NOT expected to reproduce",
+   "source": "Bloques Tipo!W8",
+   "tolerance": null
+  },
+  {
+   "id": "study.OP2.2.dc_losses_pct",
+   "expected": 2.33,
+   "unit": "%",
+   "formula": "reference only",
+   "source": "memoria DC NIVEL (3)!AN57/AN67/AN68",
+   "tolerance": null
+  },
+  {
+   "id": "study.OP2.2a.cost_usd_row8",
+   "expected": 1204371,
+   "unit": "USD/ITS",
+   "formula": "reference only - app is NOT expected to reproduce",
+   "source": "Bloques Tipo!AD8",
+   "tolerance": null
+  },
+  {
+   "id": "study.OP2.2a.dc_losses_pct",
+   "expected": 1.81,
+   "unit": "%",
+   "formula": "reference only",
+   "source": "memoria DC NIVEL (3)!AN57/AN67/AN68",
+   "tolerance": null
+  },
+  {
+   "id": "study.OP3.1.cost_usd_row8",
+   "expected": 1132740,
+   "unit": "USD/ITS",
+   "formula": "reference only - app is NOT expected to reproduce",
+   "source": "Bloques Tipo!AG8",
+   "tolerance": null
+  },
+  {
+   "id": "study.OP3.1.dc_losses_pct",
+   "expected": 1.95,
+   "unit": "%",
+   "formula": "reference only",
+   "source": "memoria DC NIVEL (3)!AN57/AN67/AN68",
+   "tolerance": null
+  },
+  {
+   "id": "study.OP3.1a.cost_usd_row8",
+   "expected": 1427213,
+   "unit": "USD/ITS",
+   "formula": "reference only - app is NOT expected to reproduce",
+   "source": "Bloques Tipo!AJ8",
+   "tolerance": null
+  },
+  {
+   "id": "study.OP3.1a.dc_losses_pct",
+   "expected": 1.57,
+   "unit": "%",
+   "formula": "reference only",
+   "source": "memoria DC NIVEL (3)!AN57/AN67/AN68",
+   "tolerance": null
+  },
+  {
+   "id": "study.OP3.2.cost_usd_row8",
+   "expected": 4835096,
+   "unit": "USD/ITS",
+   "formula": "reference only - app is NOT expected to reproduce",
+   "source": "Bloques Tipo!AM8",
+   "tolerance": null
+  },
+  {
+   "id": "study.OP3.2.dc_losses_pct",
+   "expected": 1.95,
+   "unit": "%",
+   "formula": "reference only",
+   "source": "memoria DC NIVEL (3)!AN57/AN67/AN68",
+   "tolerance": null
+  },
+  {
+   "id": "fixture_tbd.t_record_min",
+   "expected": null,
+   "unit": "°C",
+   "formula": "",
+   "source": "Pablo / ASHRAE / SMN",
+   "tolerance": null
+  },
+  {
+   "id": "fixture_tbd.beta_voc_datasheet",
+   "expected": null,
+   "unit": "1/°C",
+   "formula": "",
+   "source": "module datasheet",
+   "tolerance": null
+  },
+  {
+   "id": "fixture_tbd.energy_price_usd_mwh",
+   "expected": null,
+   "unit": "USD/MWh",
+   "formula": "",
+   "source": "Pablo",
+   "tolerance": null
+  },
+  {
+   "id": "fixture_tbd.discount_rate",
+   "expected": null,
+   "unit": "-",
+   "formula": "",
+   "source": "Pablo",
+   "tolerance": null
+  },
+  {
+   "id": "fixture_tbd.box_max_current_a",
+   "expected": null,
+   "unit": "A",
+   "formula": "",
+   "source": "box datasheet",
+   "tolerance": null
+  }
+ ]
+}

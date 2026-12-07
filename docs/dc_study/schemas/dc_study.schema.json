@@ -1,0 +1,620 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "pvdesign/dc_study.schema.json",
+ "title": "DcStudy (stored at ItsPvBlock.dc_study)",
+ "description": "Authoritative field-level docs and units are in types.ts; this schema validates persisted JSON and API bodies.",
+ "type": "object",
+ "required": [
+  "version",
+  "name",
+  "price_library_id",
+  "region",
+  "module",
+  "station",
+  "box_types",
+  "cable_types",
+  "site",
+  "rules",
+  "economics",
+  "energy",
+  "alternatives"
+ ],
+ "properties": {
+  "version": {
+   "const": 1
+  },
+  "name": {
+   "type": "string"
+  },
+  "price_library_id": {
+   "type": "string"
+  },
+  "region": {
+   "enum": [
+    "MX",
+    "CL",
+    "BR",
+    "OTHER"
+   ]
+  },
+  "price_snapshot": {
+   "type": "array",
+   "items": {
+    "$ref": "price_library.schema.json#/$defs/PriceItem"
+   }
+  },
+  "module": {
+   "type": "object",
+   "required": [
+    "pmp_w",
+    "vmp_v",
+    "imp_a",
+    "voc_v",
+    "isc_a",
+    "alpha_isc_per_c",
+    "beta_voc_per_c",
+    "max_system_voltage_v",
+    "bifacial",
+    "bifacial_current_factor"
+   ],
+   "properties": {
+    "pmp_w": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "vmp_v": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "imp_a": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "voc_v": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "isc_a": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "alpha_isc_per_c": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 0.002
+    },
+    "beta_voc_per_c": {
+     "type": "number",
+     "minimum": -0.006,
+     "maximum": 0
+    },
+    "beta_vmp_per_c": {
+     "type": [
+      "number",
+      "null"
+     ]
+    },
+    "gamma_pmp_per_c": {
+     "type": [
+      "number",
+      "null"
+     ]
+    },
+    "noct_c": {
+     "type": [
+      "number",
+      "null"
+     ]
+    },
+    "max_series_fuse_a": {
+     "type": [
+      "number",
+      "null"
+     ]
+    },
+    "max_system_voltage_v": {
+     "type": "number"
+    },
+    "bifacial": {
+     "type": "boolean"
+    },
+    "bifaciality_pu": {
+     "type": [
+      "number",
+      "null"
+     ]
+    },
+    "bifacial_current_factor": {
+     "type": "number",
+     "minimum": 1,
+     "maximum": 1.4
+    }
+   }
+  },
+  "station": {
+   "type": "object",
+   "required": [
+    "model",
+    "vdc_max_v",
+    "mppt_min_v",
+    "mppt_max_v",
+    "mppt_count",
+    "dc_inputs_total",
+    "imax_per_mppt_a",
+    "s_rated_kva_by_temp",
+    "ac_power_basis_temp_c"
+   ],
+   "properties": {
+    "model": {
+     "type": "string"
+    },
+    "vdc_max_v": {
+     "type": "number"
+    },
+    "mppt_min_v": {
+     "type": "number"
+    },
+    "mppt_max_v": {
+     "type": "number"
+    },
+    "start_v": {
+     "type": [
+      "number",
+      "null"
+     ]
+    },
+    "mppt_count": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "dc_inputs_total": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "dc_inputs_per_mppt": {
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    "imax_per_mppt_a": {
+     "type": "number"
+    },
+    "isc_max_per_mppt_a": {
+     "type": [
+      "number",
+      "null"
+     ]
+    },
+    "isc_max_station_a": {
+     "type": [
+      "number",
+      "null"
+     ]
+    },
+    "s_rated_kva_by_temp": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "temp_c",
+       "kva"
+      ],
+      "properties": {
+       "temp_c": {
+        "type": "number"
+       },
+       "kva": {
+        "type": "number"
+       }
+      }
+     }
+    },
+    "ac_power_basis_temp_c": {
+     "type": "number"
+    }
+   }
+  },
+  "box_types": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "id",
+     "kind",
+     "inputs",
+     "outputs",
+     "rated_voltage_v"
+    ],
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "kind": {
+      "enum": [
+       "cb",
+       "csb",
+       "sb",
+       "tb_sb"
+      ]
+     },
+     "inputs": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "outputs": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "rated_current_a": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "rated_voltage_v": {
+      "type": "number"
+     },
+     "string_fuse_a": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "output_fuse_a": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "price_key": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  "cable_types": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "id",
+     "level",
+     "conductor",
+     "section_mm2",
+     "insulation",
+     "max_conductor_temp_c",
+     "r20_ohm_per_km",
+     "voltage_rating_dc_v"
+    ],
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "level": {
+      "enum": [
+       "N0",
+       "N1",
+       "N2",
+       "N3"
+      ]
+     },
+     "conductor": {
+      "enum": [
+       "Cu",
+       "Al"
+      ]
+     },
+     "section_mm2": {
+      "type": "number",
+      "exclusiveMinimum": 0
+     },
+     "conductor_class": {
+      "enum": [
+       2,
+       5
+      ]
+     },
+     "tinned": {
+      "type": "boolean"
+     },
+     "insulation": {
+      "enum": [
+       "XLPE",
+       "EPR",
+       "PV_EN50618",
+       "OTHER"
+      ]
+     },
+     "max_conductor_temp_c": {
+      "type": "number"
+     },
+     "r20_ohm_per_km": {
+      "type": "number",
+      "exclusiveMinimum": 0
+     },
+     "voltage_rating_dc_v": {
+      "type": "number"
+     },
+     "ampacity": {
+      "type": [
+       "object",
+       "null"
+      ]
+     },
+     "price_key": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  "site": {
+   "type": "object",
+   "required": [
+    "epsg",
+    "t_min_design_c",
+    "t_min_basis",
+    "t_amb_max_c"
+   ],
+   "properties": {
+    "epsg": {
+     "type": "integer"
+    },
+    "t_min_design_c": {
+     "type": "number"
+    },
+    "t_min_basis": {
+     "enum": [
+      "record_min",
+      "ashrae_extreme_annual_min",
+      "tmy_min",
+      "average_min",
+      "user"
+     ]
+    },
+    "t_min_candidates": {
+     "type": "array"
+    },
+    "t_amb_max_c": {
+     "type": "number"
+    },
+    "t_cell_max_c": {
+     "type": [
+      "number",
+      "null"
+     ]
+    },
+    "delta_t_cell_c": {
+     "type": [
+      "number",
+      "null"
+     ]
+    }
+   }
+  },
+  "rules": {
+   "type": "object",
+   "required": [
+    "current_rule",
+    "current_factors",
+    "vd_current_basis",
+    "vd_max_pct_path",
+    "conductor_temp_for_losses",
+    "allow_parallel_feeders_per_input",
+    "allow_split_tracker",
+    "cable_slack_pct",
+    "termination_tail_m"
+   ],
+   "properties": {
+    "current_rule": {
+     "enum": [
+      "IEC_62548",
+      "NEC_690_NOM_690",
+      "custom"
+     ]
+    },
+    "current_factors": {
+     "type": "array",
+     "items": {
+      "type": "number",
+      "minimum": 1
+     }
+    },
+    "vd_current_basis": {
+     "enum": [
+      "impp_stc",
+      "impp_stc_x_bif"
+     ]
+    },
+    "vd_max_pct_by_level": {
+     "type": "object"
+    },
+    "vd_max_pct_path": {
+     "type": [
+      "number",
+      "null"
+     ],
+     "description": "null in draft \u2192 lint VD_LIMIT_MISSING (warn); Atlas criterion TBD"
+    },
+    "conductor_temp_for_losses": {
+     "type": "object"
+    },
+    "allow_parallel_feeders_per_input": {
+     "type": "boolean"
+    },
+    "max_feeders_per_input": {
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    "allow_split_tracker": {
+     "type": "boolean"
+    },
+    "cable_slack_pct": {
+     "type": "number",
+     "minimum": 0
+    },
+    "termination_tail_m": {
+     "type": "number",
+     "minimum": 0
+    }
+   }
+  },
+  "economics": {
+   "type": "object",
+   "required": [
+    "energy_price_per_mwh",
+    "escalation_pct_per_year",
+    "discount_rate_pct",
+    "life_years",
+    "degradation_pct_per_year",
+    "contingency_pct",
+    "currency"
+   ],
+   "properties": {
+    "energy_price_per_mwh": {
+     "type": [
+      "number",
+      "null"
+     ],
+     "minimum": 0
+    },
+    "escalation_pct_per_year": {
+     "type": [
+      "number",
+      "null"
+     ]
+    },
+    "discount_rate_pct": {
+     "type": [
+      "number",
+      "null"
+     ],
+     "minimum": 0
+    },
+    "life_years": {
+     "type": [
+      "integer",
+      "null"
+     ],
+     "minimum": 1,
+     "maximum": 60
+    },
+    "degradation_pct_per_year": {
+     "type": [
+      "number",
+      "null"
+     ],
+     "minimum": 0
+    },
+    "contingency_pct": {
+     "type": [
+      "number",
+      "null"
+     ],
+     "minimum": 0
+    },
+    "currency": {
+     "type": "string"
+    }
+   },
+   "description": "Null values are allowed in a saved draft; POST /run returns 422 + lint ECON_MISSING (fail) until all are numbers."
+  },
+  "energy": {
+   "type": "object",
+   "required": [
+    "method",
+    "source",
+    "heq_h"
+   ],
+   "properties": {
+    "method": {
+     "enum": [
+      "loss_factor_hours",
+      "hourly"
+     ]
+    },
+    "source": {
+     "enum": [
+      "pvsyst_hourly_csv",
+      "user_heq"
+     ]
+    },
+    "heq_h": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 8760
+    },
+    "full_load_hours_h": {
+     "type": "number"
+    },
+    "pvsyst": {
+     "type": "object"
+    }
+   }
+  },
+  "alternatives": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "id",
+     "template_id",
+     "name",
+     "length_source"
+    ],
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "template_id": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "length_source": {
+      "enum": [
+       "geometry",
+       "manual_table"
+      ]
+     },
+     "parent_of": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "string"
+      }
+     },
+     "box_positions": {
+      "type": "array"
+     },
+     "box_to_input": {
+      "type": "object"
+     },
+     "manual_segments": {
+      "type": "array"
+     },
+     "overrides": {
+      "type": "object"
+     },
+     "locked": {
+      "type": "boolean"
+     }
+    }
+   }
+  },
+  "results": {
+   "type": "array"
+  },
+  "sensitivity": {
+   "type": "object"
+  },
+  "last_run_at": {
+   "type": [
+    "string",
+    "null"
+   ]
+  }
+ }
+}

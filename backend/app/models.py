@@ -2,7 +2,9 @@ from __future__ import annotations
 
 from typing import Any, List, Literal, Optional
 
-from pydantic import BaseModel, Field, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_serializer, model_validator
+
+from app.dc_study.models import DcStudy
 
 AssetKind = Literal[
     "module",
@@ -442,6 +444,7 @@ class ItsOptimizeSettings(BaseModel):
 
 
 class ItsPvBlock(BaseModel):
+    model_config = ConfigDict(extra="ignore")
     id: str
     name: str
     notes: str = ""
@@ -455,6 +458,14 @@ class ItsPvBlock(BaseModel):
     geo_trackers: list[GeoTracker] = Field(default_factory=list)
     geo_boundary: list[GeoRing] = Field(default_factory=list)
     tracker_poses: dict[str, TrackerPose] = Field(default_factory=dict)
+    dc_study: Optional[DcStudy] = None
+
+    @model_serializer(mode="wrap")
+    def _omit_empty_dc_study(self, handler):
+        data = handler(self)
+        if data.get("dc_study") is None:
+            data.pop("dc_study", None)
+        return data
 
 
 class ItsDesign(BaseModel):
@@ -480,6 +491,7 @@ class ItsBlockPatch(BaseModel):
     geo_trackers: Optional[list[GeoTracker]] = None
     geo_boundary: Optional[list[GeoRing]] = None
     tracker_poses: Optional[dict[str, TrackerPose]] = None
+    dc_study: Optional[DcStudy] = None
 
 
 class ItsWarning(BaseModel):

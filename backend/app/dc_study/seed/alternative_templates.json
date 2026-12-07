@@ -1,0 +1,631 @@
+{
+ "_comment": "Seed templates for the 8 study schemes + Pablo's DXF block. Box rated currents are null on purpose (not in study files) → lint BOX_RATING_MISSING until Pablo provides them.",
+ "box_types": [
+  {
+   "id": "cb12",
+   "kind": "cb",
+   "inputs": 12,
+   "outputs": 1,
+   "rated_current_a": null,
+   "rated_voltage_v": 1500,
+   "string_fuse_a": 25,
+   "price_key": "box.cb.12"
+  },
+  {
+   "id": "cb16",
+   "kind": "cb",
+   "inputs": 16,
+   "outputs": 1,
+   "rated_current_a": null,
+   "rated_voltage_v": 1500,
+   "string_fuse_a": 25,
+   "price_key": "box.cb.16"
+  },
+  {
+   "id": "cb18",
+   "kind": "cb",
+   "inputs": 18,
+   "outputs": 1,
+   "rated_current_a": null,
+   "rated_voltage_v": 1500,
+   "string_fuse_a": 25,
+   "price_key": "box.cb.18"
+  },
+  {
+   "id": "csb14",
+   "kind": "csb",
+   "inputs": 14,
+   "outputs": 1,
+   "rated_current_a": null,
+   "rated_voltage_v": 1500,
+   "string_fuse_a": 25,
+   "price_key": "box.csb.18"
+  },
+  {
+   "id": "csb18",
+   "kind": "csb",
+   "inputs": 18,
+   "outputs": 1,
+   "rated_current_a": null,
+   "rated_voltage_v": 1500,
+   "string_fuse_a": 25,
+   "price_key": "box.csb.18"
+  },
+  {
+   "id": "sb",
+   "kind": "sb",
+   "inputs": 1,
+   "outputs": 1,
+   "rated_current_a": null,
+   "rated_voltage_v": 1500,
+   "output_fuse_a": 500,
+   "price_key": "box.sb"
+  },
+  {
+   "id": "tb_sb",
+   "kind": "tb_sb",
+   "inputs": 1,
+   "outputs": 1,
+   "rated_current_a": null,
+   "rated_voltage_v": 1500,
+   "output_fuse_a": 500,
+   "price_key": "box.csb.18"
+  }
+ ],
+ "templates": [
+  {
+   "id": "OP1",
+   "name_es": "OP1 – ITS E-O, criterios CFE",
+   "name_en": "OP1 – E-W ITS, CFE criteria",
+   "archetype": "combiner",
+   "its_orientation": "E-W",
+   "box_types_allowed": [
+    "cb18",
+    "csb18",
+    "sb"
+   ],
+   "max_strings_per_box": 18,
+   "levels": [
+    {
+     "level": "N0",
+     "enabled": true,
+     "conductor": "Cu",
+     "allowed_sections_mm2": [
+      4
+     ],
+     "installation": "clip_on_tracker"
+    },
+    {
+     "level": "N1",
+     "enabled": true,
+     "conductor": "Cu",
+     "allowed_sections_mm2": [
+      6,
+      10
+     ],
+     "installation": "aerial_messenger"
+    },
+    {
+     "level": "N2",
+     "enabled": true,
+     "conductor": "Cu",
+     "allowed_sections_mm2": [
+      400,
+      500
+     ],
+     "installation": "buried_direct"
+    },
+    {
+     "level": "N3",
+     "enabled": true,
+     "conductor": "Cu",
+     "allowed_sections_mm2": [
+      400,
+      500
+     ],
+     "installation": "buried_direct"
+    }
+   ],
+   "paralleling": {
+    "mode": "none",
+    "feeders_per_input": 1
+   },
+   "notes": "Study: 36 CB 18-str + 4 C&SB; 36 SB. N2/N3 Cu 400 mm² in comparison table vs Cu 500 mm² in memoria. N2 installation not stated in extracted data → TBD (buried_direct placeholder).",
+   "source": {
+    "source": "study_file",
+    "note": "Bloque Tipo study folder OP1; values summarised in fixtures/mendizabal/parameters.json study_alternatives"
+   }
+  },
+  {
+   "id": "OP2.1",
+   "name_es": "OP2.1 – Cable solar Cu aéreo + Nivel 2 Cu aéreo",
+   "name_en": "OP2.1 – Cu string cable aerial + Cu Level 2 aerial",
+   "archetype": "combiner",
+   "its_orientation": "N-S",
+   "box_types_allowed": [
+    "cb18",
+    "csb18",
+    "sb"
+   ],
+   "max_strings_per_box": 18,
+   "levels": [
+    {
+     "level": "N0",
+     "enabled": true,
+     "conductor": "Cu",
+     "allowed_sections_mm2": [
+      4
+     ],
+     "installation": "clip_on_tracker"
+    },
+    {
+     "level": "N1",
+     "enabled": true,
+     "conductor": "Cu",
+     "allowed_sections_mm2": [
+      6,
+      10
+     ],
+     "installation": "aerial_messenger"
+    },
+    {
+     "level": "N2",
+     "enabled": true,
+     "conductor": "Cu",
+     "allowed_sections_mm2": [
+      500
+     ],
+     "installation": "aerial_messenger"
+    },
+    {
+     "level": "N3",
+     "enabled": true,
+     "conductor": "Cu",
+     "allowed_sections_mm2": [
+      500
+     ],
+     "installation": "buried_direct"
+    }
+   ],
+   "paralleling": {
+    "mode": "none",
+    "feeders_per_input": 1
+   },
+   "notes": "Study: 26 CB 18-str + 14 C&SB; 26 SB.",
+   "source": {
+    "source": "study_file",
+    "note": "Bloque Tipo study folder OP2.1; values summarised in fixtures/mendizabal/parameters.json study_alternatives"
+   }
+  },
+  {
+   "id": "OP2.1a",
+   "name_es": "OP2.1a – Cable solar Cu aéreo + Nivel 2 Al aéreo",
+   "name_en": "OP2.1a – Cu string cable + Al Level 2",
+   "archetype": "combiner",
+   "its_orientation": "N-S",
+   "box_types_allowed": [
+    "cb18",
+    "csb18",
+    "sb"
+   ],
+   "max_strings_per_box": 18,
+   "levels": [
+    {
+     "level": "N0",
+     "enabled": true,
+     "conductor": "Cu",
+     "allowed_sections_mm2": [
+      4
+     ],
+     "installation": "clip_on_tracker"
+    },
+    {
+     "level": "N1",
+     "enabled": true,
+     "conductor": "Cu",
+     "allowed_sections_mm2": [
+      6,
+      10,
+      16
+     ],
+     "installation": "aerial_messenger"
+    },
+    {
+     "level": "N2",
+     "enabled": true,
+     "conductor": "Al",
+     "allowed_sections_mm2": [
+      240
+     ],
+     "installation": "aerial_messenger"
+    },
+    {
+     "level": "N3",
+     "enabled": true,
+     "conductor": "Al",
+     "allowed_sections_mm2": [
+      500
+     ],
+     "installation": "buried_direct"
+    }
+   ],
+   "paralleling": {
+    "mode": "sb_merge",
+    "feeders_per_input": 2
+   },
+   "notes": "Study: 51 boxes for 40 DC inputs (26 CB + 25 C&SB) → paralleling must be declared, else lint BOXES_GT_INPUTS = fail.",
+   "source": {
+    "source": "study_file",
+    "note": "Bloque Tipo study folder OP2.1a; values summarised in fixtures/mendizabal/parameters.json study_alternatives"
+   }
+  },
+  {
+   "id": "OP2.2",
+   "name_es": "OP2.2 – Cable solar Al aéreo + Nivel 2 Al aéreo",
+   "name_en": "OP2.2 – Al string cable + Al Level 2",
+   "archetype": "combiner",
+   "its_orientation": "N-S",
+   "box_types_allowed": [
+    "cb18",
+    "csb18",
+    "sb"
+   ],
+   "max_strings_per_box": 18,
+   "levels": [
+    {
+     "level": "N0",
+     "enabled": true,
+     "conductor": "Cu",
+     "allowed_sections_mm2": [
+      4
+     ],
+     "installation": "clip_on_tracker"
+    },
+    {
+     "level": "N1",
+     "enabled": true,
+     "conductor": "Al",
+     "allowed_sections_mm2": [
+      6,
+      10,
+      16
+     ],
+     "installation": "aerial_messenger"
+    },
+    {
+     "level": "N2",
+     "enabled": true,
+     "conductor": "Al",
+     "allowed_sections_mm2": [
+      500
+     ],
+     "installation": "aerial_messenger"
+    },
+    {
+     "level": "N3",
+     "enabled": true,
+     "conductor": "Al",
+     "allowed_sections_mm2": [
+      500
+     ],
+     "installation": "buried_direct"
+    }
+   ],
+   "paralleling": {
+    "mode": "none",
+    "feeders_per_input": 1
+   },
+   "notes": "Study: 26 CB 18-str + 14 C&SB; 26 SB. Al 6 mm² is not an IEC 60228 class-2 Al size → lint CABLE_NONSTANDARD_SECTION (warn).",
+   "source": {
+    "source": "study_file",
+    "note": "Bloque Tipo study folder OP2.2; values summarised in fixtures/mendizabal/parameters.json study_alternatives"
+   }
+  },
+  {
+   "id": "OP2.2a",
+   "name_es": "OP2.2a – Al/Al, cajas ≤12 strings",
+   "name_en": "OP2.2a – Al/Al, boxes ≤12 strings",
+   "archetype": "combiner",
+   "its_orientation": "N-S",
+   "box_types_allowed": [
+    "cb12",
+    "sb"
+   ],
+   "max_strings_per_box": 12,
+   "levels": [
+    {
+     "level": "N0",
+     "enabled": true,
+     "conductor": "Cu",
+     "allowed_sections_mm2": [
+      4
+     ],
+     "installation": "clip_on_tracker"
+    },
+    {
+     "level": "N1",
+     "enabled": true,
+     "conductor": "Al",
+     "allowed_sections_mm2": [
+      6,
+      10,
+      16
+     ],
+     "installation": "aerial_messenger"
+    },
+    {
+     "level": "N2",
+     "enabled": true,
+     "conductor": "Al",
+     "allowed_sections_mm2": [
+      500
+     ],
+     "installation": "aerial_messenger"
+    },
+    {
+     "level": "N3",
+     "enabled": true,
+     "conductor": "Al",
+     "allowed_sections_mm2": [
+      500
+     ],
+     "installation": "buried_direct"
+    }
+   ],
+   "paralleling": {
+    "mode": "sb_merge",
+    "feeders_per_input": 2
+   },
+   "notes": "Study: 43×12+3×11+2×10+1×9+1×8 = 586 strings in 50 boxes (vs 592 strings) → lint STRING_COUNT_MISMATCH; 50 boxes > 40 inputs.",
+   "source": {
+    "source": "study_file",
+    "note": "Bloque Tipo study folder OP2.2a; values summarised in fixtures/mendizabal/parameters.json study_alternatives"
+   }
+  },
+  {
+   "id": "OP3.1",
+   "name_es": "OP3.1 – Cable continuo Al + arneses",
+   "name_en": "OP3.1 – Continuous Al cable + harnesses",
+   "archetype": "harness_bus",
+   "its_orientation": "N-S",
+   "box_types_allowed": [
+    "tb_sb"
+   ],
+   "max_strings_per_box": 16,
+   "levels": [
+    {
+     "level": "N0",
+     "enabled": true,
+     "conductor": "Cu",
+     "allowed_sections_mm2": [
+      4
+     ],
+     "installation": "clip_on_tracker"
+    },
+    {
+     "level": "N1",
+     "enabled": true,
+     "conductor": "Al",
+     "allowed_sections_mm2": [
+      50,
+      70,
+      95,
+      120
+     ],
+     "installation": "aerial_messenger",
+     "tapered": true
+    },
+    {
+     "level": "N2",
+     "enabled": false,
+     "conductor": "Al",
+     "allowed_sections_mm2": [
+      500
+     ],
+     "installation": "buried_direct"
+    },
+    {
+     "level": "N3",
+     "enabled": true,
+     "conductor": "Al",
+     "allowed_sections_mm2": [
+      500
+     ],
+     "installation": "buried_direct"
+    }
+   ],
+   "paralleling": {
+    "mode": "none",
+    "feeders_per_input": 1
+   },
+   "notes": "Study: 40 TB&SB, 592 harnesses (1 per string), N1 126 680 m, N3 5 932 m. max_strings_per_box 16 = 592/40 rounded up (14.8) — CONFIRM.",
+   "source": {
+    "source": "study_file",
+    "note": "Bloque Tipo study folder OP3.1; values summarised in fixtures/mendizabal/parameters.json study_alternatives"
+   }
+  },
+  {
+   "id": "OP3.1a",
+   "name_es": "OP3.1a – Cable continuo Al 500 mm² (v2)",
+   "name_en": "OP3.1a – Continuous Al 500 mm² (v2)",
+   "archetype": "harness_bus",
+   "its_orientation": "N-S",
+   "box_types_allowed": [
+    "tb_sb"
+   ],
+   "max_strings_per_box": 12,
+   "levels": [
+    {
+     "level": "N0",
+     "enabled": true,
+     "conductor": "Cu",
+     "allowed_sections_mm2": [
+      4
+     ],
+     "installation": "clip_on_tracker"
+    },
+    {
+     "level": "N1",
+     "enabled": true,
+     "conductor": "Al",
+     "allowed_sections_mm2": [
+      500
+     ],
+     "installation": "aerial_messenger",
+     "tapered": false
+    },
+    {
+     "level": "N2",
+     "enabled": false,
+     "conductor": "Al",
+     "allowed_sections_mm2": [
+      500
+     ],
+     "installation": "buried_direct"
+    },
+    {
+     "level": "N3",
+     "enabled": true,
+     "conductor": "Al",
+     "allowed_sections_mm2": [
+      500
+     ],
+     "installation": "buried_direct"
+    }
+   ],
+   "paralleling": {
+    "mode": "sb_merge",
+    "feeders_per_input": 2
+   },
+   "notes": "Study: 39×12+6×11+5×10+1×8 = 592 strings in 51 boxes > 40 inputs.",
+   "source": {
+    "source": "study_file",
+    "note": "Bloque Tipo study folder OP3.1a; values summarised in fixtures/mendizabal/parameters.json study_alternatives"
+   }
+  },
+  {
+   "id": "OP3.2",
+   "name_es": "OP3.2 – Cable continuo Cu + arneses",
+   "name_en": "OP3.2 – Continuous Cu cable + harnesses",
+   "archetype": "harness_bus",
+   "its_orientation": "N-S",
+   "box_types_allowed": [
+    "tb_sb"
+   ],
+   "max_strings_per_box": 16,
+   "levels": [
+    {
+     "level": "N0",
+     "enabled": true,
+     "conductor": "Cu",
+     "allowed_sections_mm2": [
+      4
+     ],
+     "installation": "clip_on_tracker"
+    },
+    {
+     "level": "N1",
+     "enabled": true,
+     "conductor": "Cu",
+     "allowed_sections_mm2": [
+      35,
+      50,
+      95,
+      120
+     ],
+     "installation": "aerial_messenger",
+     "tapered": true
+    },
+    {
+     "level": "N2",
+     "enabled": false,
+     "conductor": "Cu",
+     "allowed_sections_mm2": [
+      500
+     ],
+     "installation": "buried_direct"
+    },
+    {
+     "level": "N3",
+     "enabled": true,
+     "conductor": "Cu",
+     "allowed_sections_mm2": [
+      500
+     ],
+     "installation": "buried_direct"
+    }
+   ],
+   "paralleling": {
+    "mode": "none",
+    "feeders_per_input": 1
+   },
+   "notes": "Same quantities as OP3.1 in Cu.",
+   "source": {
+    "source": "study_file",
+    "note": "Bloque Tipo study folder OP3.2; values summarised in fixtures/mendizabal/parameters.json study_alternatives"
+   }
+  },
+  {
+   "id": "OPT_DXF",
+   "name_es": "Bloque de Pablo – 06_BloqueTipo (DXF)",
+   "name_en": "Pablo's block – 06_BloqueTipo (DXF)",
+   "archetype": "combiner",
+   "its_orientation": "N-S",
+   "box_types_allowed": [
+    "cb16",
+    "csb14",
+    "sb"
+   ],
+   "max_strings_per_box": 16,
+   "levels": [
+    {
+     "level": "N0",
+     "enabled": true,
+     "conductor": "Cu",
+     "allowed_sections_mm2": [
+      4
+     ],
+     "installation": "clip_on_tracker"
+    },
+    {
+     "level": "N1",
+     "enabled": true,
+     "conductor": "Al",
+     "allowed_sections_mm2": [
+      6,
+      10,
+      16
+     ],
+     "installation": "aerial_messenger"
+    },
+    {
+     "level": "N2",
+     "enabled": true,
+     "conductor": "Al",
+     "allowed_sections_mm2": [
+      500
+     ],
+     "installation": "aerial_messenger"
+    },
+    {
+     "level": "N3",
+     "enabled": true,
+     "conductor": "Al",
+     "allowed_sections_mm2": [
+      500
+     ],
+     "installation": "buried_direct"
+    }
+   ],
+   "paralleling": {
+    "mode": "none",
+    "feeders_per_input": 1
+   },
+   "notes": "Geometry from 06_BloqueTipo DXF: 26 CB×16 + 14 C&SB (8×12, 4×14, 1×13, 1×11) + 26 SB; N2 aerial 9 852.6 m + buried 3 670.3 m; N1 conductor assumed = OP2.2 (Al) → CONFIRM.",
+   "source": {
+    "source": "study_file",
+    "note": "Bloque Tipo study folder OPT_DXF; values summarised in fixtures/mendizabal/parameters.json study_alternatives"
+   }
+  }
+ ]
+}

@@ -1,0 +1,4183 @@
+{
+ "price_library": {
+  "id": "men-costos-ref",
+  "name": "Mendizabal study - COSTOS REF (MX/CL/BR)",
+  "currency": "USD",
+  "region_default": "MX",
+  "created_at": "2026-12-06",
+  "updated_at": "2026-12-06",
+  "price_date": null,
+  "price_date_note": "Workbook is undated - ask Pablo / Compras",
+  "items": [
+   {
+    "key": "costos_ref_r7",
+    "category": "its",
+    "description": "ITS 8800kW",
+    "unit": "pcs",
+    "region": "MX",
+    "currency": "USD",
+    "material_per_unit": 0,
+    "labor_per_unit": 0,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "J7/K7",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r7",
+    "category": "its",
+    "description": "ITS 8800kW",
+    "unit": "pcs",
+    "region": "CL",
+    "currency": "USD",
+    "material_per_unit": 0,
+    "labor_per_unit": 0,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "M7/N7",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r7",
+    "category": "its",
+    "description": "ITS 8800kW",
+    "unit": "pcs",
+    "region": "BR",
+    "currency": "USD",
+    "material_per_unit": 0,
+    "labor_per_unit": 0,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "P7/Q7",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r8",
+    "category": "cable",
+    "description": "CABLE SOLAR CU 6mm²",
+    "unit": "m",
+    "region": "MX",
+    "currency": "USD",
+    "material_per_unit": 0.92245,
+    "labor_per_unit": 0.07225,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "J8/K8",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r8",
+    "category": "cable",
+    "description": "CABLE SOLAR CU 6mm²",
+    "unit": "m",
+    "region": "CL",
+    "currency": "USD",
+    "material_per_unit": 0.89332,
+    "labor_per_unit": 0.09775,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "M8/N8",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r8",
+    "category": "cable",
+    "description": "CABLE SOLAR CU 6mm²",
+    "unit": "m",
+    "region": "BR",
+    "currency": "USD",
+    "material_per_unit": 0.971,
+    "labor_per_unit": 0.085,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "P8/Q8",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r9",
+    "category": "cable",
+    "description": "CABLE SOLAR CU 10mm²",
+    "unit": "m",
+    "region": "MX",
+    "currency": "USD",
+    "material_per_unit": 1.33475,
+    "labor_per_unit": 0.08508,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "J9/K9",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r9",
+    "category": "cable",
+    "description": "CABLE SOLAR CU 10mm²",
+    "unit": "m",
+    "region": "CL",
+    "currency": "USD",
+    "material_per_unit": 1.2926,
+    "labor_per_unit": 0.115109,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "M9/N9",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r9",
+    "category": "cable",
+    "description": "CABLE SOLAR CU 10mm²",
+    "unit": "m",
+    "region": "BR",
+    "currency": "USD",
+    "material_per_unit": 1.405,
+    "labor_per_unit": 0.100095,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "P9/Q9",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r10",
+    "category": "cable",
+    "description": "CABLE SOLAR CU 16mm²",
+    "unit": "m",
+    "region": "MX",
+    "currency": "USD",
+    "material_per_unit": 1.9532,
+    "labor_per_unit": 0.098889,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "J10/K10",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r10",
+    "category": "cable",
+    "description": "CABLE SOLAR CU 16mm²",
+    "unit": "m",
+    "region": "CL",
+    "currency": "USD",
+    "material_per_unit": 1.89152,
+    "labor_per_unit": 0.133791,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "M10/N10",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r10",
+    "category": "cable",
+    "description": "CABLE SOLAR CU 16mm²",
+    "unit": "m",
+    "region": "BR",
+    "currency": "USD",
+    "material_per_unit": 2.056,
+    "labor_per_unit": 0.11634,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "P10/Q10",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r11",
+    "category": "cable",
+    "description": "CABLE SOLAR CU 25mm²",
+    "unit": "m",
+    "region": "MX",
+    "currency": "USD",
+    "material_per_unit": 2.880875,
+    "labor_per_unit": 0.11407,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "J11/K11",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r11",
+    "category": "cable",
+    "description": "CABLE SOLAR CU 25mm²",
+    "unit": "m",
+    "region": "CL",
+    "currency": "USD",
+    "material_per_unit": 2.7899,
+    "labor_per_unit": 0.15433,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "M11/N11",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r11",
+    "category": "cable",
+    "description": "CABLE SOLAR CU 25mm²",
+    "unit": "m",
+    "region": "BR",
+    "currency": "USD",
+    "material_per_unit": 3.0325,
+    "labor_per_unit": 0.1342,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "P11/Q11",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r12",
+    "category": "cable",
+    "description": "CABLE SOLAR CU 35mm²",
+    "unit": "m",
+    "region": "MX",
+    "currency": "USD",
+    "material_per_unit": 3.911625,
+    "labor_per_unit": 0.127037,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "J12/K12",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r12",
+    "category": "cable",
+    "description": "CABLE SOLAR CU 35mm²",
+    "unit": "m",
+    "region": "CL",
+    "currency": "USD",
+    "material_per_unit": 3.7881,
+    "labor_per_unit": 0.171874,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "M12/N12",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r12",
+    "category": "cable",
+    "description": "CABLE SOLAR CU 35mm²",
+    "unit": "m",
+    "region": "BR",
+    "currency": "USD",
+    "material_per_unit": 4.1175,
+    "labor_per_unit": 0.149456,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "P12/Q12",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r13",
+    "category": "cable",
+    "description": "CABLE SOLAR AL 6mm²",
+    "unit": "m",
+    "region": "MX",
+    "currency": "USD",
+    "material_per_unit": 0.47352,
+    "labor_per_unit": 0.07225,
+    "price_date": null,
+    "estimated": true,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "J13/K13",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r13",
+    "category": "cable",
+    "description": "CABLE SOLAR AL 6mm²",
+    "unit": "m",
+    "region": "CL",
+    "currency": "USD",
+    "material_per_unit": 0.458567,
+    "labor_per_unit": 0.09775,
+    "price_date": null,
+    "estimated": true,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "M13/N13",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r13",
+    "category": "cable",
+    "description": "CABLE SOLAR AL 6mm²",
+    "unit": "m",
+    "region": "BR",
+    "currency": "USD",
+    "material_per_unit": 0.498442,
+    "labor_per_unit": 0.085,
+    "price_date": null,
+    "estimated": true,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "P13/Q13",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r14",
+    "category": "cable",
+    "description": "CABLE SOLAR AL 10mm²",
+    "unit": "m",
+    "region": "MX",
+    "currency": "USD",
+    "material_per_unit": 0.685165,
+    "labor_per_unit": 0.08508,
+    "price_date": null,
+    "estimated": true,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "J14/K14",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r14",
+    "category": "cable",
+    "description": "CABLE SOLAR AL 10mm²",
+    "unit": "m",
+    "region": "CL",
+    "currency": "USD",
+    "material_per_unit": 0.663529,
+    "labor_per_unit": 0.115109,
+    "price_date": null,
+    "estimated": true,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "M14/N14",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r14",
+    "category": "cable",
+    "description": "CABLE SOLAR AL 10mm²",
+    "unit": "m",
+    "region": "BR",
+    "currency": "USD",
+    "material_per_unit": 0.721227,
+    "labor_per_unit": 0.100095,
+    "price_date": null,
+    "estimated": true,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "P14/Q14",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r15",
+    "category": "cable",
+    "description": "CABLE SOLAR AL 16mm²",
+    "unit": "m",
+    "region": "MX",
+    "currency": "USD",
+    "material_per_unit": 1.002634,
+    "labor_per_unit": 0.098889,
+    "price_date": null,
+    "estimated": true,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "J15/K15",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r15",
+    "category": "cable",
+    "description": "CABLE SOLAR AL 16mm²",
+    "unit": "m",
+    "region": "CL",
+    "currency": "USD",
+    "material_per_unit": 0.970971,
+    "labor_per_unit": 0.133791,
+    "price_date": null,
+    "estimated": true,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "M15/N15",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r15",
+    "category": "cable",
+    "description": "CABLE SOLAR AL 16mm²",
+    "unit": "m",
+    "region": "BR",
+    "currency": "USD",
+    "material_per_unit": 1.055404,
+    "labor_per_unit": 0.11634,
+    "price_date": null,
+    "estimated": true,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "P15/Q15",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r16",
+    "category": "cable",
+    "description": "CABLE CONTINUO N1 AL- 25mm²",
+    "unit": "m",
+    "region": "MX",
+    "currency": "USD",
+    "material_per_unit": 2.196875,
+    "labor_per_unit": 0.414375,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "J16/K16",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r16",
+    "category": "cable",
+    "description": "CABLE CONTINUO N1 AL- 25mm²",
+    "unit": "m",
+    "region": "CL",
+    "currency": "USD",
+    "material_per_unit": 2.1275,
+    "labor_per_unit": 0.560625,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "M16/N16",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r16",
+    "category": "cable",
+    "description": "CABLE CONTINUO N1 AL- 25mm²",
+    "unit": "m",
+    "region": "BR",
+    "currency": "USD",
+    "material_per_unit": 2.3125,
+    "labor_per_unit": 0.4875,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "P16/Q16",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r17",
+    "category": "cable",
+    "description": "CABLE CONTINUO N1 AL- 35mm²",
+    "unit": "m",
+    "region": "MX",
+    "currency": "USD",
+    "material_per_unit": 2.448625,
+    "labor_per_unit": 0.461125,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "J17/K17",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r17",
+    "category": "cable",
+    "description": "CABLE CONTINUO N1 AL- 35mm²",
+    "unit": "m",
+    "region": "CL",
+    "currency": "USD",
+    "material_per_unit": 2.3713,
+    "labor_per_unit": 0.623875,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "M17/N17",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r17",
+    "category": "cable",
+    "description": "CABLE CONTINUO N1 AL- 35mm²",
+    "unit": "m",
+    "region": "BR",
+    "currency": "USD",
+    "material_per_unit": 2.5775,
+    "labor_per_unit": 0.5425,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "P17/Q17",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r18",
+    "category": "cable",
+    "description": "CABLE CONTINUO N1 AL- 50mm²",
+    "unit": "m",
+    "region": "MX",
+    "currency": "USD",
+    "material_per_unit": 2.82625,
+    "labor_per_unit": 0.53125,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "J18/K18",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r18",
+    "category": "cable",
+    "description": "CABLE CONTINUO N1 AL- 50mm²",
+    "unit": "m",
+    "region": "CL",
+    "currency": "USD",
+    "material_per_unit": 2.737,
+    "labor_per_unit": 0.71875,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "M18/N18",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r18",
+    "category": "cable",
+    "description": "CABLE CONTINUO N1 AL- 50mm²",
+    "unit": "m",
+    "region": "BR",
+    "currency": "USD",
+    "material_per_unit": 2.975,
+    "labor_per_unit": 0.625,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "P18/Q18",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r19",
+    "category": "cable",
+    "description": "CABLE CONTINUO N1 AL- 70mm²",
+    "unit": "m",
+    "region": "MX",
+    "currency": "USD",
+    "material_per_unit": 3.32975,
+    "labor_per_unit": 0.62475,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "J19/K19",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r19",
+    "category": "cable",
+    "description": "CABLE CONTINUO N1 AL- 70mm²",
+    "unit": "m",
+    "region": "CL",
+    "currency": "USD",
+    "material_per_unit": 3.2246,
+    "labor_per_unit": 0.84525,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "M19/N19",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r19",
+    "category": "cable",
+    "description": "CABLE CONTINUO N1 AL- 70mm²",
+    "unit": "m",
+    "region": "BR",
+    "currency": "USD",
+    "material_per_unit": 3.505,
+    "labor_per_unit": 0.735,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "P19/Q19",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r20",
+    "category": "cable",
+    "description": "CABLE CONTINUO N1 AL- 95mm²",
+    "unit": "m",
+    "region": "MX",
+    "currency": "USD",
+    "material_per_unit": 3.959125,
+    "labor_per_unit": 0.741625,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "J20/K20",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r20",
+    "category": "cable",
+    "description": "CABLE CONTINUO N1 AL- 95mm²",
+    "unit": "m",
+    "region": "CL",
+    "currency": "USD",
+    "material_per_unit": 3.8341,
+    "labor_per_unit": 1.003375,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "M20/N20",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r20",
+    "category": "cable",
+    "description": "CABLE CONTINUO N1 AL- 95mm²",
+    "unit": "m",
+    "region": "BR",
+    "currency": "USD",
+    "material_per_unit": 4.1675,
+    "labor_per_unit": 0.8725,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "P20/Q20",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r21",
+    "category": "cable",
+    "description": "CABLE CONTINUO N1 AL- 120mm²",
+    "unit": "m",
+    "region": "MX",
+    "currency": "USD",
+    "material_per_unit": 4.5885,
+    "labor_per_unit": 0.8585,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "J21/K21",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r21",
+    "category": "cable",
+    "description": "CABLE CONTINUO N1 AL- 120mm²",
+    "unit": "m",
+    "region": "CL",
+    "currency": "USD",
+    "material_per_unit": 4.4436,
+    "labor_per_unit": 1.1615,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "M21/N21",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r21",
+    "category": "cable",
+    "description": "CABLE CONTINUO N1 AL- 120mm²",
+    "unit": "m",
+    "region": "BR",
+    "currency": "USD",
+    "material_per_unit": 4.83,
+    "labor_per_unit": 1.01,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "P21/Q21",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r22",
+    "category": "cable",
+    "description": "CABLE NIVEL 2/BTCC AL - 240mm²",
+    "unit": "m",
+    "region": "MX",
+    "currency": "USD",
+    "material_per_unit": 6.4695,
+    "labor_per_unit": 1.6388,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "J22/K22",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r22",
+    "category": "cable",
+    "description": "CABLE NIVEL 2/BTCC AL - 240mm²",
+    "unit": "m",
+    "region": "CL",
+    "currency": "USD",
+    "material_per_unit": 6.2652,
+    "labor_per_unit": 2.2172,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "M22/N22",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r22",
+    "category": "cable",
+    "description": "CABLE NIVEL 2/BTCC AL - 240mm²",
+    "unit": "m",
+    "region": "BR",
+    "currency": "USD",
+    "material_per_unit": 6.81,
+    "labor_per_unit": 1.928,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "P22/Q22",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r23",
+    "category": "cable",
+    "description": "CABLE NIVEL 2/BTCC AL- 300mm²",
+    "unit": "m",
+    "region": "MX",
+    "currency": "USD",
+    "material_per_unit": 7.98,
+    "labor_per_unit": 2.006,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "J23/K23",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r23",
+    "category": "cable",
+    "description": "CABLE NIVEL 2/BTCC AL- 300mm²",
+    "unit": "m",
+    "region": "CL",
+    "currency": "USD",
+    "material_per_unit": 7.728,
+    "labor_per_unit": 2.714,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "M23/N23",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r23",
+    "category": "cable",
+    "description": "CABLE NIVEL 2/BTCC AL- 300mm²",
+    "unit": "m",
+    "region": "BR",
+    "currency": "USD",
+    "material_per_unit": 8.4,
+    "labor_per_unit": 2.36,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "P23/Q23",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r24",
+    "category": "cable",
+    "description": "CABLE NIVEL 2/BTCC AL- 400mm²",
+    "unit": "m",
+    "region": "MX",
+    "currency": "USD",
+    "material_per_unit": 10.4975,
+    "labor_per_unit": 2.618,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "J24/K24",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r24",
+    "category": "cable",
+    "description": "CABLE NIVEL 2/BTCC AL- 400mm²",
+    "unit": "m",
+    "region": "CL",
+    "currency": "USD",
+    "material_per_unit": 10.166,
+    "labor_per_unit": 3.542,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "M24/N24",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r24",
+    "category": "cable",
+    "description": "CABLE NIVEL 2/BTCC AL- 400mm²",
+    "unit": "m",
+    "region": "BR",
+    "currency": "USD",
+    "material_per_unit": 11.05,
+    "labor_per_unit": 3.08,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "P24/Q24",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r25",
+    "category": "cable",
+    "description": "CABLE NIVEL 2/BTCC AL- 500mm²",
+    "unit": "m",
+    "region": "MX",
+    "currency": "USD",
+    "material_per_unit": 13.015,
+    "labor_per_unit": 3.23,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "J25/K25",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r25",
+    "category": "cable",
+    "description": "CABLE NIVEL 2/BTCC AL- 500mm²",
+    "unit": "m",
+    "region": "CL",
+    "currency": "USD",
+    "material_per_unit": 12.604,
+    "labor_per_unit": 4.37,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "M25/N25",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r25",
+    "category": "cable",
+    "description": "CABLE NIVEL 2/BTCC AL- 500mm²",
+    "unit": "m",
+    "region": "BR",
+    "currency": "USD",
+    "material_per_unit": 13.7,
+    "labor_per_unit": 3.8,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "P25/Q25",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r26",
+    "category": "cable",
+    "description": "CABLE CONTINUO N1 CU- 25mm²",
+    "unit": "m",
+    "region": "MX",
+    "currency": "USD",
+    "material_per_unit": 4.054956,
+    "labor_per_unit": 0.683719,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "J26/K26",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r26",
+    "category": "cable",
+    "description": "CABLE CONTINUO N1 CU- 25mm²",
+    "unit": "m",
+    "region": "CL",
+    "currency": "USD",
+    "material_per_unit": 3.926905,
+    "labor_per_unit": 0.925031,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "M26/N26",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r26",
+    "category": "cable",
+    "description": "CABLE CONTINUO N1 CU- 25mm²",
+    "unit": "m",
+    "region": "BR",
+    "currency": "USD",
+    "material_per_unit": 4.268375,
+    "labor_per_unit": 0.804375,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "P26/Q26",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r27",
+    "category": "cable",
+    "description": "CABLE CONTINUO N1 CU- 35mm²",
+    "unit": "m",
+    "region": "MX",
+    "currency": "USD",
+    "material_per_unit": 5.049939,
+    "labor_per_unit": 0.760856,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "J27/K27",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r27",
+    "category": "cable",
+    "description": "CABLE CONTINUO N1 CU- 35mm²",
+    "unit": "m",
+    "region": "CL",
+    "currency": "USD",
+    "material_per_unit": 4.890467,
+    "labor_per_unit": 1.029394,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "M27/N27",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r27",
+    "category": "cable",
+    "description": "CABLE CONTINUO N1 CU- 35mm²",
+    "unit": "m",
+    "region": "BR",
+    "currency": "USD",
+    "material_per_unit": 5.315725,
+    "labor_per_unit": 0.895125,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "P27/Q27",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r28",
+    "category": "cable",
+    "description": "CABLE CONTINUO N1 CU- 50mm²",
+    "unit": "m",
+    "region": "MX",
+    "currency": "USD",
+    "material_per_unit": 6.542412,
+    "labor_per_unit": 0.876563,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "J28/K28",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r28",
+    "category": "cable",
+    "description": "CABLE CONTINUO N1 CU- 50mm²",
+    "unit": "m",
+    "region": "CL",
+    "currency": "USD",
+    "material_per_unit": 6.33581,
+    "labor_per_unit": 1.185937,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "M28/N28",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r28",
+    "category": "cable",
+    "description": "CABLE CONTINUO N1 CU- 50mm²",
+    "unit": "m",
+    "region": "BR",
+    "currency": "USD",
+    "material_per_unit": 6.88675,
+    "labor_per_unit": 1.03125,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "P28/Q28",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r29",
+    "category": "cable",
+    "description": "CABLE CONTINUO N1 CU- 95mm²",
+    "unit": "m",
+    "region": "MX",
+    "currency": "USD",
+    "material_per_unit": 11.019834,
+    "labor_per_unit": 1.223681,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "J29/K29",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r29",
+    "category": "cable",
+    "description": "CABLE CONTINUO N1 CU- 95mm²",
+    "unit": "m",
+    "region": "CL",
+    "currency": "USD",
+    "material_per_unit": 10.671839,
+    "labor_per_unit": 1.655569,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "M29/N29",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r29",
+    "category": "cable",
+    "description": "CABLE CONTINUO N1 CU- 95mm²",
+    "unit": "m",
+    "region": "BR",
+    "currency": "USD",
+    "material_per_unit": 11.599825,
+    "labor_per_unit": 1.439625,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "P29/Q29",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r30",
+    "category": "cable",
+    "description": "CABLE CONTINUO N1 CU- 120mm²",
+    "unit": "m",
+    "region": "MX",
+    "currency": "USD",
+    "material_per_unit": 13.50729,
+    "labor_per_unit": 1.416525,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "J30/K30",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r30",
+    "category": "cable",
+    "description": "CABLE CONTINUO N1 CU- 120mm²",
+    "unit": "m",
+    "region": "CL",
+    "currency": "USD",
+    "material_per_unit": 13.080744,
+    "labor_per_unit": 1.916475,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "M30/N30",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r30",
+    "category": "cable",
+    "description": "CABLE CONTINUO N1 CU- 120mm²",
+    "unit": "m",
+    "region": "BR",
+    "currency": "USD",
+    "material_per_unit": 14.2182,
+    "labor_per_unit": 1.6665,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "P30/Q30",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r31",
+    "category": "cable",
+    "description": "CABLE NIVEL 2/BTCC CU- 240mm²",
+    "unit": "m",
+    "region": "MX",
+    "currency": "USD",
+    "material_per_unit": 24.30708,
+    "labor_per_unit": 2.70402,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "J31/K31",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r31",
+    "category": "cable",
+    "description": "CABLE NIVEL 2/BTCC CU- 240mm²",
+    "unit": "m",
+    "region": "CL",
+    "currency": "USD",
+    "material_per_unit": 23.539488,
+    "labor_per_unit": 3.65838,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "M31/N31",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r31",
+    "category": "cable",
+    "description": "CABLE NIVEL 2/BTCC CU- 240mm²",
+    "unit": "m",
+    "region": "BR",
+    "currency": "USD",
+    "material_per_unit": 25.5864,
+    "labor_per_unit": 3.1812,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "P31/Q31",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r32",
+    "category": "cable",
+    "description": "CABLE NIVEL 2/BTCC CU- 300mm²",
+    "unit": "m",
+    "region": "MX",
+    "currency": "USD",
+    "material_per_unit": 30.276975,
+    "labor_per_unit": 3.3099,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "J32/K32",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r32",
+    "category": "cable",
+    "description": "CABLE NIVEL 2/BTCC CU- 300mm²",
+    "unit": "m",
+    "region": "CL",
+    "currency": "USD",
+    "material_per_unit": 29.32086,
+    "labor_per_unit": 4.4781,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "M32/N32",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r32",
+    "category": "cable",
+    "description": "CABLE NIVEL 2/BTCC CU- 300mm²",
+    "unit": "m",
+    "region": "BR",
+    "currency": "USD",
+    "material_per_unit": 31.8705,
+    "labor_per_unit": 3.894,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "P32/Q32",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r33",
+    "category": "cable",
+    "description": "CABLE NIVEL 2/BTCC CU- 400mm²",
+    "unit": "m",
+    "region": "MX",
+    "currency": "USD",
+    "material_per_unit": 40.2268,
+    "labor_per_unit": 4.3197,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "J33/K33",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r33",
+    "category": "cable",
+    "description": "CABLE NIVEL 2/BTCC CU- 400mm²",
+    "unit": "m",
+    "region": "CL",
+    "currency": "USD",
+    "material_per_unit": 38.95648,
+    "labor_per_unit": 5.8443,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "M33/N33",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r33",
+    "category": "cable",
+    "description": "CABLE NIVEL 2/BTCC CU- 400mm²",
+    "unit": "m",
+    "region": "BR",
+    "currency": "USD",
+    "material_per_unit": 42.344,
+    "labor_per_unit": 5.082,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "P33/Q33",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r34",
+    "category": "cable",
+    "description": "CABLE NIVEL 2/BTCC CU- 500mm²",
+    "unit": "m",
+    "region": "MX",
+    "currency": "USD",
+    "material_per_unit": 50.176625,
+    "labor_per_unit": 5.3295,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "J34/K34",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r34",
+    "category": "cable",
+    "description": "CABLE NIVEL 2/BTCC CU- 500mm²",
+    "unit": "m",
+    "region": "CL",
+    "currency": "USD",
+    "material_per_unit": 48.5921,
+    "labor_per_unit": 7.2105,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "M34/N34",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r34",
+    "category": "cable",
+    "description": "CABLE NIVEL 2/BTCC CU- 500mm²",
+    "unit": "m",
+    "region": "BR",
+    "currency": "USD",
+    "material_per_unit": 52.8175,
+    "labor_per_unit": 6.27,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "P34/Q34",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r35",
+    "category": "box",
+    "description": "CAJA DE FUSIBLES STRING BOX - 12 String",
+    "unit": "pcs",
+    "region": "MX",
+    "currency": "USD",
+    "material_per_unit": 636.5,
+    "labor_per_unit": 47.94,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "J35/K35",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r35",
+    "category": "box",
+    "description": "CAJA DE FUSIBLES STRING BOX - 12 String",
+    "unit": "pcs",
+    "region": "CL",
+    "currency": "USD",
+    "material_per_unit": 616.4,
+    "labor_per_unit": 64.86,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "M35/N35",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r35",
+    "category": "box",
+    "description": "CAJA DE FUSIBLES STRING BOX - 12 String",
+    "unit": "pcs",
+    "region": "BR",
+    "currency": "USD",
+    "material_per_unit": 670,
+    "labor_per_unit": 56.4,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "P35/Q35",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r36",
+    "category": "box",
+    "description": "CAJA DE FUSIBLES STRING BOX - 16 String",
+    "unit": "pcs",
+    "region": "MX",
+    "currency": "USD",
+    "material_per_unit": 741,
+    "labor_per_unit": 55.42,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "J36/K36",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r36",
+    "category": "box",
+    "description": "CAJA DE FUSIBLES STRING BOX - 16 String",
+    "unit": "pcs",
+    "region": "CL",
+    "currency": "USD",
+    "material_per_unit": 717.6,
+    "labor_per_unit": 74.98,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "M36/N36",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r36",
+    "category": "box",
+    "description": "CAJA DE FUSIBLES STRING BOX - 16 String",
+    "unit": "pcs",
+    "region": "BR",
+    "currency": "USD",
+    "material_per_unit": 780,
+    "labor_per_unit": 65.2,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "P36/Q36",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r37",
+    "category": "box",
+    "description": "CAJA DE FUSIBLES STRING BOX - 18 String",
+    "unit": "pcs",
+    "region": "MX",
+    "currency": "USD",
+    "material_per_unit": 793.25,
+    "labor_per_unit": 59.16,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "J37/K37",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r37",
+    "category": "box",
+    "description": "CAJA DE FUSIBLES STRING BOX - 18 String",
+    "unit": "pcs",
+    "region": "CL",
+    "currency": "USD",
+    "material_per_unit": 768.2,
+    "labor_per_unit": 80.04,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "M37/N37",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r37",
+    "category": "box",
+    "description": "CAJA DE FUSIBLES STRING BOX - 18 String",
+    "unit": "pcs",
+    "region": "BR",
+    "currency": "USD",
+    "material_per_unit": 835,
+    "labor_per_unit": 69.6,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "P37/Q37",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r38",
+    "category": "box",
+    "description": "CAJA STRING BOX CON SECCIONAMIENTO (HASTA 18 ENTRADAS)",
+    "unit": "pcs",
+    "region": "MX",
+    "currency": "USD",
+    "material_per_unit": 1154.25,
+    "labor_per_unit": 71.91,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "J38/K38",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r38",
+    "category": "box",
+    "description": "CAJA STRING BOX CON SECCIONAMIENTO (HASTA 18 ENTRADAS)",
+    "unit": "pcs",
+    "region": "CL",
+    "currency": "USD",
+    "material_per_unit": 1117.8,
+    "labor_per_unit": 97.29,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "M38/N38",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r38",
+    "category": "box",
+    "description": "CAJA STRING BOX CON SECCIONAMIENTO (HASTA 18 ENTRADAS)",
+    "unit": "pcs",
+    "region": "BR",
+    "currency": "USD",
+    "material_per_unit": 1215,
+    "labor_per_unit": 84.6,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "P38/Q38",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r39",
+    "category": "box",
+    "description": "CAJA DE SECCIONAMIENTO",
+    "unit": "pcs",
+    "region": "MX",
+    "currency": "USD",
+    "material_per_unit": 546.25,
+    "labor_per_unit": 46.75,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "J39/K39",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r39",
+    "category": "box",
+    "description": "CAJA DE SECCIONAMIENTO",
+    "unit": "pcs",
+    "region": "CL",
+    "currency": "USD",
+    "material_per_unit": 529,
+    "labor_per_unit": 63.25,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "M39/N39",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r39",
+    "category": "box",
+    "description": "CAJA DE SECCIONAMIENTO",
+    "unit": "pcs",
+    "region": "BR",
+    "currency": "USD",
+    "material_per_unit": 575,
+    "labor_per_unit": 55,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "P39/Q39",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r40",
+    "category": "harness",
+    "description": "ARNÉS 4mm² (CABLE+FUSIBLE+PERFORANTE 1STR-16/50MM²) (Positivo + Negativo)",
+    "unit": "pcs",
+    "region": "MX",
+    "currency": "USD",
+    "material_per_unit": 36.1,
+    "labor_per_unit": 5.1,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "J40/K40",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r40",
+    "category": "harness",
+    "description": "ARNÉS 4mm² (CABLE+FUSIBLE+PERFORANTE 1STR-16/50MM²) (Positivo + Negativo)",
+    "unit": "pcs",
+    "region": "CL",
+    "currency": "USD",
+    "material_per_unit": 34.96,
+    "labor_per_unit": 6.9,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "M40/N40",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r40",
+    "category": "harness",
+    "description": "ARNÉS 4mm² (CABLE+FUSIBLE+PERFORANTE 1STR-16/50MM²) (Positivo + Negativo)",
+    "unit": "pcs",
+    "region": "BR",
+    "currency": "USD",
+    "material_per_unit": 38,
+    "labor_per_unit": 6,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "P40/Q40",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r41",
+    "category": "harness",
+    "description": "ARNÉS 4mm² (CABLE+FUSIBLE+PERFORANTE 2STR-16/50MM²)",
+    "unit": "pcs",
+    "region": "MX",
+    "currency": "USD",
+    "material_per_unit": 55.1,
+    "labor_per_unit": 7.65,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "J41/K41",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r41",
+    "category": "harness",
+    "description": "ARNÉS 4mm² (CABLE+FUSIBLE+PERFORANTE 2STR-16/50MM²)",
+    "unit": "pcs",
+    "region": "CL",
+    "currency": "USD",
+    "material_per_unit": 53.36,
+    "labor_per_unit": 10.35,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "M41/N41",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r41",
+    "category": "harness",
+    "description": "ARNÉS 4mm² (CABLE+FUSIBLE+PERFORANTE 2STR-16/50MM²)",
+    "unit": "pcs",
+    "region": "BR",
+    "currency": "USD",
+    "material_per_unit": 58,
+    "labor_per_unit": 9,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "P41/Q41",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r42",
+    "category": "harness",
+    "description": "ARNÉS 4mm² (CABLE+FUSIBLE+PERFORANTE 3STR-16/50MM²)",
+    "unit": "pcs",
+    "region": "MX",
+    "currency": "USD",
+    "material_per_unit": 74.1,
+    "labor_per_unit": 10.2,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "J42/K42",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r42",
+    "category": "harness",
+    "description": "ARNÉS 4mm² (CABLE+FUSIBLE+PERFORANTE 3STR-16/50MM²)",
+    "unit": "pcs",
+    "region": "CL",
+    "currency": "USD",
+    "material_per_unit": 71.76,
+    "labor_per_unit": 13.8,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "M42/N42",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r42",
+    "category": "harness",
+    "description": "ARNÉS 4mm² (CABLE+FUSIBLE+PERFORANTE 3STR-16/50MM²)",
+    "unit": "pcs",
+    "region": "BR",
+    "currency": "USD",
+    "material_per_unit": 78,
+    "labor_per_unit": 12,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "P42/Q42",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r43",
+    "category": "harness",
+    "description": "ARNÉS 4mm² (CABLE+FUSIBLE+PERFORANTE 4STR-16/50MM²)",
+    "unit": "pcs",
+    "region": "MX",
+    "currency": "USD",
+    "material_per_unit": 93.1,
+    "labor_per_unit": 12.75,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "J43/K43",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r43",
+    "category": "harness",
+    "description": "ARNÉS 4mm² (CABLE+FUSIBLE+PERFORANTE 4STR-16/50MM²)",
+    "unit": "pcs",
+    "region": "CL",
+    "currency": "USD",
+    "material_per_unit": 90.16,
+    "labor_per_unit": 17.25,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "M43/N43",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r43",
+    "category": "harness",
+    "description": "ARNÉS 4mm² (CABLE+FUSIBLE+PERFORANTE 4STR-16/50MM²)",
+    "unit": "pcs",
+    "region": "BR",
+    "currency": "USD",
+    "material_per_unit": 98,
+    "labor_per_unit": 15,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "P43/Q43",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r44",
+    "category": "support",
+    "description": "CABLE DE ACERO PARA SUSPENSIÓN",
+    "unit": "m",
+    "region": "MX",
+    "currency": "USD",
+    "material_per_unit": 3.04,
+    "labor_per_unit": 0.935,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "J44/K44",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r44",
+    "category": "support",
+    "description": "CABLE DE ACERO PARA SUSPENSIÓN",
+    "unit": "m",
+    "region": "CL",
+    "currency": "USD",
+    "material_per_unit": 2.944,
+    "labor_per_unit": 1.265,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "M44/N44",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r44",
+    "category": "support",
+    "description": "CABLE DE ACERO PARA SUSPENSIÓN",
+    "unit": "m",
+    "region": "BR",
+    "currency": "USD",
+    "material_per_unit": 3.2,
+    "labor_per_unit": 1.1,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "P44/Q44",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r45",
+    "category": "support",
+    "description": "CONJUNTO MANO FRANCESA + ACCESORIOS PARA FIJACIÓN EN HINCA DE TRACKER",
+    "unit": "pcs",
+    "region": "MX",
+    "currency": "USD",
+    "material_per_unit": 46.55,
+    "labor_per_unit": 9.35,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "J45/K45",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r45",
+    "category": "support",
+    "description": "CONJUNTO MANO FRANCESA + ACCESORIOS PARA FIJACIÓN EN HINCA DE TRACKER",
+    "unit": "pcs",
+    "region": "CL",
+    "currency": "USD",
+    "material_per_unit": 45.08,
+    "labor_per_unit": 12.65,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "M45/N45",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r45",
+    "category": "support",
+    "description": "CONJUNTO MANO FRANCESA + ACCESORIOS PARA FIJACIÓN EN HINCA DE TRACKER",
+    "unit": "pcs",
+    "region": "BR",
+    "currency": "USD",
+    "material_per_unit": 49,
+    "labor_per_unit": 11,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "P45/Q45",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r46",
+    "category": "support",
+    "description": "CONJUNTO MANO FRANCESA + ACCESORIOS PARA FIJACIÓN EN HINCA MOTOR DE TRACKER",
+    "unit": "pcs",
+    "region": "MX",
+    "currency": "USD",
+    "material_per_unit": 46.55,
+    "labor_per_unit": 9.35,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "J46/K46",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r46",
+    "category": "support",
+    "description": "CONJUNTO MANO FRANCESA + ACCESORIOS PARA FIJACIÓN EN HINCA MOTOR DE TRACKER",
+    "unit": "pcs",
+    "region": "CL",
+    "currency": "USD",
+    "material_per_unit": 45.08,
+    "labor_per_unit": 12.65,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "M46/N46",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r46",
+    "category": "support",
+    "description": "CONJUNTO MANO FRANCESA + ACCESORIOS PARA FIJACIÓN EN HINCA MOTOR DE TRACKER",
+    "unit": "pcs",
+    "region": "BR",
+    "currency": "USD",
+    "material_per_unit": 49,
+    "labor_per_unit": 11,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "P46/Q46",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r47",
+    "category": "support",
+    "description": "HINCA METÁLICA",
+    "unit": "pcs",
+    "region": "MX",
+    "currency": "USD",
+    "material_per_unit": 95,
+    "labor_per_unit": 19.55,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "J47/K47",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r47",
+    "category": "support",
+    "description": "HINCA METÁLICA",
+    "unit": "pcs",
+    "region": "CL",
+    "currency": "USD",
+    "material_per_unit": 92,
+    "labor_per_unit": 26.45,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "M47/N47",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r47",
+    "category": "support",
+    "description": "HINCA METÁLICA",
+    "unit": "pcs",
+    "region": "BR",
+    "currency": "USD",
+    "material_per_unit": 100,
+    "labor_per_unit": 23,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "P47/Q47",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r48",
+    "category": "support",
+    "description": "SOPORTE PARA CONDUIT (1X 1.5M)",
+    "unit": "pcs",
+    "region": "MX",
+    "currency": "USD",
+    "material_per_unit": 16.15,
+    "labor_per_unit": 4.25,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "J48/K48",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r48",
+    "category": "support",
+    "description": "SOPORTE PARA CONDUIT (1X 1.5M)",
+    "unit": "pcs",
+    "region": "CL",
+    "currency": "USD",
+    "material_per_unit": 15.64,
+    "labor_per_unit": 5.75,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "M48/N48",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r48",
+    "category": "support",
+    "description": "SOPORTE PARA CONDUIT (1X 1.5M)",
+    "unit": "pcs",
+    "region": "BR",
+    "currency": "USD",
+    "material_per_unit": 17,
+    "labor_per_unit": 5,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "P48/Q48",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r49",
+    "category": "support",
+    "description": "CONDUIT PARA CABLE SOLAR",
+    "unit": "pcs",
+    "region": "MX",
+    "currency": "USD",
+    "material_per_unit": 13.3,
+    "labor_per_unit": 4.675,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "J49/K49",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r49",
+    "category": "support",
+    "description": "CONDUIT PARA CABLE SOLAR",
+    "unit": "pcs",
+    "region": "CL",
+    "currency": "USD",
+    "material_per_unit": 12.88,
+    "labor_per_unit": 6.325,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "M49/N49",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r49",
+    "category": "support",
+    "description": "CONDUIT PARA CABLE SOLAR",
+    "unit": "pcs",
+    "region": "BR",
+    "currency": "USD",
+    "material_per_unit": 14,
+    "labor_per_unit": 5.5,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "P49/Q49",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r50",
+    "category": "support",
+    "description": "MANO FRANCESA PARA FIJACIÓN EN ESTACA AUXILIAR",
+    "unit": "pcs",
+    "region": "MX",
+    "currency": "USD",
+    "material_per_unit": 46.55,
+    "labor_per_unit": 9.35,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "J50/K50",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r50",
+    "category": "support",
+    "description": "MANO FRANCESA PARA FIJACIÓN EN ESTACA AUXILIAR",
+    "unit": "pcs",
+    "region": "CL",
+    "currency": "USD",
+    "material_per_unit": 45.08,
+    "labor_per_unit": 12.65,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "M50/N50",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r50",
+    "category": "support",
+    "description": "MANO FRANCESA PARA FIJACIÓN EN ESTACA AUXILIAR",
+    "unit": "pcs",
+    "region": "BR",
+    "currency": "USD",
+    "material_per_unit": 49,
+    "labor_per_unit": 11,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "P50/Q50",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r51",
+    "category": "support",
+    "description": "SOPORTE DE ALUMINIO PARA FIJACIÓN DE MÓDULOS (CONTINUO N1)",
+    "unit": "pcs",
+    "region": "MX",
+    "currency": "USD",
+    "material_per_unit": 16.15,
+    "labor_per_unit": 6.8,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "J51/K51",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r51",
+    "category": "support",
+    "description": "SOPORTE DE ALUMINIO PARA FIJACIÓN DE MÓDULOS (CONTINUO N1)",
+    "unit": "pcs",
+    "region": "CL",
+    "currency": "USD",
+    "material_per_unit": 15.64,
+    "labor_per_unit": 9.2,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "M51/N51",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r51",
+    "category": "support",
+    "description": "SOPORTE DE ALUMINIO PARA FIJACIÓN DE MÓDULOS (CONTINUO N1)",
+    "unit": "pcs",
+    "region": "BR",
+    "currency": "USD",
+    "material_per_unit": 17,
+    "labor_per_unit": 8,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "P51/Q51",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r52",
+    "category": "support",
+    "description": "SOPORTE DE CABLES - 2 CIRCUITOS",
+    "unit": "pcs",
+    "region": "MX",
+    "currency": "USD",
+    "material_per_unit": 10.45,
+    "labor_per_unit": 3.1875,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "J52/K52",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r52",
+    "category": "support",
+    "description": "SOPORTE DE CABLES - 2 CIRCUITOS",
+    "unit": "pcs",
+    "region": "CL",
+    "currency": "USD",
+    "material_per_unit": 10.12,
+    "labor_per_unit": 4.3125,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "M52/N52",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r52",
+    "category": "support",
+    "description": "SOPORTE DE CABLES - 2 CIRCUITOS",
+    "unit": "pcs",
+    "region": "BR",
+    "currency": "USD",
+    "material_per_unit": 11,
+    "labor_per_unit": 3.75,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "P52/Q52",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r53",
+    "category": "support",
+    "description": "SOPORTE DE CABLES - 4 CIRCUITOS",
+    "unit": "pcs",
+    "region": "MX",
+    "currency": "USD",
+    "material_per_unit": 11.875,
+    "labor_per_unit": 3.825,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "J53/K53",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r53",
+    "category": "support",
+    "description": "SOPORTE DE CABLES - 4 CIRCUITOS",
+    "unit": "pcs",
+    "region": "CL",
+    "currency": "USD",
+    "material_per_unit": 11.5,
+    "labor_per_unit": 5.175,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "M53/N53",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r53",
+    "category": "support",
+    "description": "SOPORTE DE CABLES - 4 CIRCUITOS",
+    "unit": "pcs",
+    "region": "BR",
+    "currency": "USD",
+    "material_per_unit": 12.5,
+    "labor_per_unit": 4.5,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "P53/Q53",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r54",
+    "category": "support",
+    "description": "SOPORTE DE CABLES - 6 CIRCUITOS",
+    "unit": "pcs",
+    "region": "MX",
+    "currency": "USD",
+    "material_per_unit": 12.825,
+    "labor_per_unit": 4.25,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "J54/K54",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r54",
+    "category": "support",
+    "description": "SOPORTE DE CABLES - 6 CIRCUITOS",
+    "unit": "pcs",
+    "region": "CL",
+    "currency": "USD",
+    "material_per_unit": 12.42,
+    "labor_per_unit": 5.75,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "M54/N54",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r54",
+    "category": "support",
+    "description": "SOPORTE DE CABLES - 6 CIRCUITOS",
+    "unit": "pcs",
+    "region": "BR",
+    "currency": "USD",
+    "material_per_unit": 13.5,
+    "labor_per_unit": 5,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "P54/Q54",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r55",
+    "category": "support",
+    "description": "SOPORTE DE CABLES - 8 CIRCUITOS",
+    "unit": "pcs",
+    "region": "MX",
+    "currency": "USD",
+    "material_per_unit": 13.775,
+    "labor_per_unit": 4.675,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "J55/K55",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r55",
+    "category": "support",
+    "description": "SOPORTE DE CABLES - 8 CIRCUITOS",
+    "unit": "pcs",
+    "region": "CL",
+    "currency": "USD",
+    "material_per_unit": 13.34,
+    "labor_per_unit": 6.325,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "M55/N55",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r55",
+    "category": "support",
+    "description": "SOPORTE DE CABLES - 8 CIRCUITOS",
+    "unit": "pcs",
+    "region": "BR",
+    "currency": "USD",
+    "material_per_unit": 14.5,
+    "labor_per_unit": 5.5,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "P55/Q55",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r56",
+    "category": "support",
+    "description": "SOPORTE DE CABLES - 10 CIRCUITOS",
+    "unit": "pcs",
+    "region": "MX",
+    "currency": "USD",
+    "material_per_unit": 14.725,
+    "labor_per_unit": 5.1,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "J56/K56",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r56",
+    "category": "support",
+    "description": "SOPORTE DE CABLES - 10 CIRCUITOS",
+    "unit": "pcs",
+    "region": "CL",
+    "currency": "USD",
+    "material_per_unit": 14.26,
+    "labor_per_unit": 6.9,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "M56/N56",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r56",
+    "category": "support",
+    "description": "SOPORTE DE CABLES - 10 CIRCUITOS",
+    "unit": "pcs",
+    "region": "BR",
+    "currency": "USD",
+    "material_per_unit": 15.5,
+    "labor_per_unit": 6,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "P56/Q56",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r57",
+    "category": "support",
+    "description": "SOPORTE DE CABLES - 12 CIRCUITOS",
+    "unit": "pcs",
+    "region": "MX",
+    "currency": "USD",
+    "material_per_unit": 16.15,
+    "labor_per_unit": 5.525,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "J57/K57",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r57",
+    "category": "support",
+    "description": "SOPORTE DE CABLES - 12 CIRCUITOS",
+    "unit": "pcs",
+    "region": "CL",
+    "currency": "USD",
+    "material_per_unit": 15.64,
+    "labor_per_unit": 7.475,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "M57/N57",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r57",
+    "category": "support",
+    "description": "SOPORTE DE CABLES - 12 CIRCUITOS",
+    "unit": "pcs",
+    "region": "BR",
+    "currency": "USD",
+    "material_per_unit": 17,
+    "labor_per_unit": 6.5,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "P57/Q57",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r58",
+    "category": "support",
+    "description": "SOPORTE DE CABLES - 14 CIRCUITOS",
+    "unit": "pcs",
+    "region": "MX",
+    "currency": "USD",
+    "material_per_unit": 17.575,
+    "labor_per_unit": 5.95,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "J58/K58",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r58",
+    "category": "support",
+    "description": "SOPORTE DE CABLES - 14 CIRCUITOS",
+    "unit": "pcs",
+    "region": "CL",
+    "currency": "USD",
+    "material_per_unit": 17.02,
+    "labor_per_unit": 8.05,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "M58/N58",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r58",
+    "category": "support",
+    "description": "SOPORTE DE CABLES - 14 CIRCUITOS",
+    "unit": "pcs",
+    "region": "BR",
+    "currency": "USD",
+    "material_per_unit": 18.5,
+    "labor_per_unit": 7,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "P58/Q58",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r59",
+    "category": "trench",
+    "description": "APERTURA DE ZANJAS NIVEL 2 N-S (1 CIRCUITO, 0.55m x 1.27m)",
+    "unit": "m",
+    "region": "MX",
+    "currency": "USD",
+    "material_per_unit": 6.303962,
+    "labor_per_unit": 8.015287,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "J59/K59",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r59",
+    "category": "trench",
+    "description": "APERTURA DE ZANJAS NIVEL 2 N-S (1 CIRCUITO, 0.55m x 1.27m)",
+    "unit": "m",
+    "region": "CL",
+    "currency": "USD",
+    "material_per_unit": 6.10489,
+    "labor_per_unit": 10.844212,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "M59/N59",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r59",
+    "category": "trench",
+    "description": "APERTURA DE ZANJAS NIVEL 2 N-S (1 CIRCUITO, 0.55m x 1.27m)",
+    "unit": "m",
+    "region": "BR",
+    "currency": "USD",
+    "material_per_unit": 6.63575,
+    "labor_per_unit": 9.42975,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "P59/Q59",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r60",
+    "category": "trench",
+    "description": "APERTURA DE ZANJAS NIVEL 2 N-S (2 CIRCUITOS, 1m x 1.27m)",
+    "unit": "m",
+    "region": "MX",
+    "currency": "USD",
+    "material_per_unit": 11.46175,
+    "labor_per_unit": 14.57325,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "J60/K60",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r60",
+    "category": "trench",
+    "description": "APERTURA DE ZANJAS NIVEL 2 N-S (2 CIRCUITOS, 1m x 1.27m)",
+    "unit": "m",
+    "region": "CL",
+    "currency": "USD",
+    "material_per_unit": 11.0998,
+    "labor_per_unit": 19.71675,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "M60/N60",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r60",
+    "category": "trench",
+    "description": "APERTURA DE ZANJAS NIVEL 2 N-S (2 CIRCUITOS, 1m x 1.27m)",
+    "unit": "m",
+    "region": "BR",
+    "currency": "USD",
+    "material_per_unit": 12.065,
+    "labor_per_unit": 17.145,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "P60/Q60",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r61",
+    "category": "trench",
+    "description": "APERTURA DE ZANJAS (3 CIRCUITOS, 1.4m x 1.27m)",
+    "unit": "m",
+    "region": "MX",
+    "currency": "USD",
+    "material_per_unit": 16.04645,
+    "labor_per_unit": 20.40255,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "J61/K61",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r61",
+    "category": "trench",
+    "description": "APERTURA DE ZANJAS (3 CIRCUITOS, 1.4m x 1.27m)",
+    "unit": "m",
+    "region": "CL",
+    "currency": "USD",
+    "material_per_unit": 15.53972,
+    "labor_per_unit": 27.60345,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "M61/N61",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r61",
+    "category": "trench",
+    "description": "APERTURA DE ZANJAS (3 CIRCUITOS, 1.4m x 1.27m)",
+    "unit": "m",
+    "region": "BR",
+    "currency": "USD",
+    "material_per_unit": 16.891,
+    "labor_per_unit": 24.003,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "P61/Q61",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r62",
+    "category": "trench",
+    "description": "APERTURA DE ZANJAS (4 CIRCUITOS,  1.8m x 1.27m)",
+    "unit": "m",
+    "region": "MX",
+    "currency": "USD",
+    "material_per_unit": 20.63115,
+    "labor_per_unit": 26.23185,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "J62/K62",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r62",
+    "category": "trench",
+    "description": "APERTURA DE ZANJAS (4 CIRCUITOS,  1.8m x 1.27m)",
+    "unit": "m",
+    "region": "CL",
+    "currency": "USD",
+    "material_per_unit": 19.97964,
+    "labor_per_unit": 35.49015,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "M62/N62",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r62",
+    "category": "trench",
+    "description": "APERTURA DE ZANJAS (4 CIRCUITOS,  1.8m x 1.27m)",
+    "unit": "m",
+    "region": "BR",
+    "currency": "USD",
+    "material_per_unit": 21.717,
+    "labor_per_unit": 30.861,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "P62/Q62",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r63",
+    "category": "trench",
+    "description": "APERTURA DE ZANJAS (5 CIRCUITOS,  2.25m x 1.27m)",
+    "unit": "m",
+    "region": "MX",
+    "currency": "USD",
+    "material_per_unit": 25.788937,
+    "labor_per_unit": 32.789813,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "J63/K63",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r63",
+    "category": "trench",
+    "description": "APERTURA DE ZANJAS (5 CIRCUITOS,  2.25m x 1.27m)",
+    "unit": "m",
+    "region": "CL",
+    "currency": "USD",
+    "material_per_unit": 24.97455,
+    "labor_per_unit": 44.362687,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "M63/N63",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r63",
+    "category": "trench",
+    "description": "APERTURA DE ZANJAS (5 CIRCUITOS,  2.25m x 1.27m)",
+    "unit": "m",
+    "region": "BR",
+    "currency": "USD",
+    "material_per_unit": 27.14625,
+    "labor_per_unit": 38.57625,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "P63/Q63",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r64",
+    "category": "trench",
+    "description": "APERTURA DE ZANJAS (6 CIRCUITOS, 2.65m x 1.27m)",
+    "unit": "m",
+    "region": "MX",
+    "currency": "USD",
+    "material_per_unit": 30.373637,
+    "labor_per_unit": 38.619112,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "J64/K64",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r64",
+    "category": "trench",
+    "description": "APERTURA DE ZANJAS (6 CIRCUITOS, 2.65m x 1.27m)",
+    "unit": "m",
+    "region": "CL",
+    "currency": "USD",
+    "material_per_unit": 29.41447,
+    "labor_per_unit": 52.249387,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "M64/N64",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r64",
+    "category": "trench",
+    "description": "APERTURA DE ZANJAS (6 CIRCUITOS, 2.65m x 1.27m)",
+    "unit": "m",
+    "region": "BR",
+    "currency": "USD",
+    "material_per_unit": 31.97225,
+    "labor_per_unit": 45.43425,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "P64/Q64",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r65",
+    "category": "trench",
+    "description": "APERTURA DE ZANJAS (7 CIRCUITOS, 3.05m x 1.27m)",
+    "unit": "m",
+    "region": "MX",
+    "currency": "USD",
+    "material_per_unit": 34.958337,
+    "labor_per_unit": 44.448412,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "J65/K65",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r65",
+    "category": "trench",
+    "description": "APERTURA DE ZANJAS (7 CIRCUITOS, 3.05m x 1.27m)",
+    "unit": "m",
+    "region": "CL",
+    "currency": "USD",
+    "material_per_unit": 33.85439,
+    "labor_per_unit": 60.136087,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "M65/N65",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r65",
+    "category": "trench",
+    "description": "APERTURA DE ZANJAS (7 CIRCUITOS, 3.05m x 1.27m)",
+    "unit": "m",
+    "region": "BR",
+    "currency": "USD",
+    "material_per_unit": 36.79825,
+    "labor_per_unit": 52.29225,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "P65/Q65",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r66",
+    "category": "trench",
+    "description": "APERTURA DE ZANJAS (8 CIRCUITOS, 3.5m x 1.27m)",
+    "unit": "m",
+    "region": "MX",
+    "currency": "USD",
+    "material_per_unit": 40.116125,
+    "labor_per_unit": 51.006375,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "J66/K66",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r66",
+    "category": "trench",
+    "description": "APERTURA DE ZANJAS (8 CIRCUITOS, 3.5m x 1.27m)",
+    "unit": "m",
+    "region": "CL",
+    "currency": "USD",
+    "material_per_unit": 38.8493,
+    "labor_per_unit": 69.008625,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "M66/N66",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r66",
+    "category": "trench",
+    "description": "APERTURA DE ZANJAS (8 CIRCUITOS, 3.5m x 1.27m)",
+    "unit": "m",
+    "region": "BR",
+    "currency": "USD",
+    "material_per_unit": 42.2275,
+    "labor_per_unit": 60.0075,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "P66/Q66",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r67",
+    "category": "trench",
+    "description": "APERTURA DE ZANJAS (9 CIRCUITOS, 3.9m x 1.27m)",
+    "unit": "m",
+    "region": "MX",
+    "currency": "USD",
+    "material_per_unit": 44.700825,
+    "labor_per_unit": 56.835675,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "J67/K67",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r67",
+    "category": "trench",
+    "description": "APERTURA DE ZANJAS (9 CIRCUITOS, 3.9m x 1.27m)",
+    "unit": "m",
+    "region": "CL",
+    "currency": "USD",
+    "material_per_unit": 43.28922,
+    "labor_per_unit": 76.895325,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "M67/N67",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r67",
+    "category": "trench",
+    "description": "APERTURA DE ZANJAS (9 CIRCUITOS, 3.9m x 1.27m)",
+    "unit": "m",
+    "region": "BR",
+    "currency": "USD",
+    "material_per_unit": 47.0535,
+    "labor_per_unit": 66.8655,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "P67/Q67",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r68",
+    "category": "trench",
+    "description": "APERTURA DE ZANJAS (10 CIRCUITOS, 4.35m x 1.27m)",
+    "unit": "m",
+    "region": "MX",
+    "currency": "USD",
+    "material_per_unit": 49.858612,
+    "labor_per_unit": 63.393637,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "J68/K68",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r68",
+    "category": "trench",
+    "description": "APERTURA DE ZANJAS (10 CIRCUITOS, 4.35m x 1.27m)",
+    "unit": "m",
+    "region": "CL",
+    "currency": "USD",
+    "material_per_unit": 48.28413,
+    "labor_per_unit": 85.767862,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "M68/N68",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r68",
+    "category": "trench",
+    "description": "APERTURA DE ZANJAS (10 CIRCUITOS, 4.35m x 1.27m)",
+    "unit": "m",
+    "region": "BR",
+    "currency": "USD",
+    "material_per_unit": 52.48275,
+    "labor_per_unit": 74.58075,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "P68/Q68",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r69",
+    "category": "trench",
+    "description": "APERTURA DE ZANJAS (12 CIRCUITOS, 5.15m x 1.27m)",
+    "unit": "m",
+    "region": "MX",
+    "currency": "USD",
+    "material_per_unit": 59.028012,
+    "labor_per_unit": 75.052238,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "J69/K69",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r69",
+    "category": "trench",
+    "description": "APERTURA DE ZANJAS (12 CIRCUITOS, 5.15m x 1.27m)",
+    "unit": "m",
+    "region": "CL",
+    "currency": "USD",
+    "material_per_unit": 57.16397,
+    "labor_per_unit": 101.541263,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "M69/N69",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r69",
+    "category": "trench",
+    "description": "APERTURA DE ZANJAS (12 CIRCUITOS, 5.15m x 1.27m)",
+    "unit": "m",
+    "region": "BR",
+    "currency": "USD",
+    "material_per_unit": 62.13475,
+    "labor_per_unit": 88.29675,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "P69/Q69",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r70",
+    "category": "trench",
+    "description": "APERTURA DE ZANJAS (15 CIRCUITOS, 6.35m x 1.27m)",
+    "unit": "m",
+    "region": "MX",
+    "currency": "USD",
+    "material_per_unit": 72.782112,
+    "labor_per_unit": 92.540138,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "J70/K70",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r70",
+    "category": "trench",
+    "description": "APERTURA DE ZANJAS (15 CIRCUITOS, 6.35m x 1.27m)",
+    "unit": "m",
+    "region": "CL",
+    "currency": "USD",
+    "material_per_unit": 70.48373,
+    "labor_per_unit": 125.201363,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "M70/N70",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r70",
+    "category": "trench",
+    "description": "APERTURA DE ZANJAS (15 CIRCUITOS, 6.35m x 1.27m)",
+    "unit": "m",
+    "region": "BR",
+    "currency": "USD",
+    "material_per_unit": 76.61275,
+    "labor_per_unit": 108.87075,
+    "price_date": null,
+    "estimated": false,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "P70/Q70",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r71",
+    "category": "conduit",
+    "description": "TUBO PEAD 3\"",
+    "unit": "m",
+    "region": "MX",
+    "currency": "USD",
+    "material_per_unit": 2.464865,
+    "labor_per_unit": 0.796757,
+    "price_date": null,
+    "estimated": true,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "J71/K71",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r71",
+    "category": "conduit",
+    "description": "TUBO PEAD 3\"",
+    "unit": "m",
+    "region": "CL",
+    "currency": "USD",
+    "material_per_unit": 2.387027,
+    "labor_per_unit": 1.077965,
+    "price_date": null,
+    "estimated": true,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "M71/N71",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   },
+   {
+    "key": "costos_ref_r71",
+    "category": "conduit",
+    "description": "TUBO PEAD 3\"",
+    "unit": "m",
+    "region": "BR",
+    "currency": "USD",
+    "material_per_unit": 2.594595,
+    "labor_per_unit": 0.937361,
+    "price_date": null,
+    "estimated": true,
+    "source": {
+     "source": "study_file",
+     "file": "Tabla Comparativa*.xlsx (study folder root)",
+     "sheet": "COSTOS REF",
+     "cell": "P71/Q71",
+     "note": "BR is the base column; MX = BR material x0.95 / labour x0.85, CL = x0.92 / x1.15 (COSTOS REF!Y4:AA6)"
+    }
+   }
+  ]
+ },
+ "study_prices_as_used": {
+  "file": "Tabla Comparativa*.xlsx (study folder root)",
+  "sheet": "Bloques Tipo",
+  "column": "G",
+  "rows": [
+   {
+    "row": 11,
+    "description": "CABLE SOLAR CU 6mm²",
+    "unit": "m",
+    "total_per_unit": 2.23,
+    "hand_typed": true,
+    "formula": null
+   },
+   {
+    "row": 12,
+    "description": "CABLE SOLAR CU 10mm²",
+    "unit": "m",
+    "total_per_unit": 3.17,
+    "hand_typed": true,
+    "formula": null
+   },
+   {
+    "row": 13,
+    "description": "CABLE SOLAR CU 16mm²",
+    "unit": "m",
+    "total_per_unit": 4.59,
+    "hand_typed": true,
+    "formula": null
+   },
+   {
+    "row": 14,
+    "description": "CABLE SOLAR AL 6mm²",
+    "unit": "m",
+    "total_per_unit": 1.7,
+    "hand_typed": true,
+    "formula": null
+   },
+   {
+    "row": 15,
+    "description": "CABLE SOLAR AL 10mm²",
+    "unit": "m",
+    "total_per_unit": 2.36,
+    "hand_typed": true,
+    "formula": null
+   },
+   {
+    "row": 16,
+    "description": "CABLE SOLAR AL 16mm²",
+    "unit": "m",
+    "total_per_unit": 3.34,
+    "hand_typed": true,
+    "formula": null
+   },
+   {
+    "row": 17,
+    "description": "CABLE CONTINUO N1 AL- 25mm²",
+    "unit": "m",
+    "total_per_unit": 2.64,
+    "hand_typed": true,
+    "formula": null
+   },
+   {
+    "row": 18,
+    "description": "CABLE CONTINUO N1 AL- 35mm²",
+    "unit": "m",
+    "total_per_unit": 2.88,
+    "hand_typed": true,
+    "formula": null
+   },
+   {
+    "row": 19,
+    "description": "CABLE CONTINUO N1 AL- 50mm²",
+    "unit": "m",
+    "total_per_unit": 3.25,
+    "hand_typed": true,
+    "formula": null
+   },
+   {
+    "row": 20,
+    "description": "CABLE CONTINUO N1 CU- 35mm²",
+    "unit": "m",
+    "total_per_unit": 10.88,
+    "hand_typed": true,
+    "formula": null
+   },
+   {
+    "row": 21,
+    "description": "CABLE CONTINUO N1 CU- 50mm²",
+    "unit": "m",
+    "total_per_unit": 15.01,
+    "hand_typed": true,
+    "formula": null
+   },
+   {
+    "row": 22,
+    "description": "CABLE CONTINUO N1 CU- 95mm²",
+    "unit": "m",
+    "total_per_unit": 27.57,
+    "hand_typed": true,
+    "formula": null
+   },
+   {
+    "row": 23,
+    "description": "CABLE CONTINUO N1 CU- 120mm²",
+    "unit": "m",
+    "total_per_unit": 34.44,
+    "hand_typed": true,
+    "formula": null
+   },
+   {
+    "row": 24,
+    "description": "CABLE CONTINUO N1 AL- 50mm²",
+    "unit": "m",
+    "total_per_unit": 3.5999999999999996,
+    "hand_typed": false,
+    "formula": "=IFERROR(_xlfn.XLOOKUP($E24,'COSTOS REF'!$D:$D,'COSTOS REF'!H:H),0)"
+   },
+   {
+    "row": 25,
+    "description": "CABLE CONTINUO N1 AL- 70mm²",
+    "unit": "m",
+    "total_per_unit": 4.24,
+    "hand_typed": false,
+    "formula": "=IFERROR(_xlfn.XLOOKUP($E25,'COSTOS REF'!$D:$D,'COSTOS REF'!H:H),0)"
+   },
+   {
+    "row": 26,
+    "description": "CABLE CONTINUO N1 AL- 95mm²",
+    "unit": "m",
+    "total_per_unit": 4.52,
+    "hand_typed": true,
+    "formula": null
+   },
+   {
+    "row": 27,
+    "description": "CABLE CONTINUO N1 AL- 120mm²",
+    "unit": "m",
+    "total_per_unit": 5.13,
+    "hand_typed": true,
+    "formula": null
+   },
+   {
+    "row": 28,
+    "description": "CABLE NIVEL 2/BTCC AL - 240mm²",
+    "unit": "m",
+    "total_per_unit": 8.28,
+    "hand_typed": true,
+    "formula": null
+   },
+   {
+    "row": 30,
+    "description": "CABLE NIVEL 2/BTCC CU- 400mm²",
+    "unit": "m",
+    "total_per_unit": 112.07,
+    "hand_typed": true,
+    "formula": null
+   },
+   {
+    "row": 31,
+    "description": "CABLE NIVEL 2/BTCC CU- 500mm²",
+    "unit": "m",
+    "total_per_unit": 139.55,
+    "hand_typed": true,
+    "formula": null
+   },
+   {
+    "row": 32,
+    "description": "CABLE NIVEL 2/BTCC AL - 240mm²",
+    "unit": "m",
+    "total_per_unit": 8.15,
+    "hand_typed": true,
+    "formula": null
+   },
+   {
+    "row": 33,
+    "description": "CABLE NIVEL 2/BTCC AL- 400mm²",
+    "unit": "m",
+    "total_per_unit": 12.26,
+    "hand_typed": true,
+    "formula": null
+   },
+   {
+    "row": 34,
+    "description": "CABLE NIVEL 2/BTCC AL- 500mm²",
+    "unit": "m",
+    "total_per_unit": 14.68,
+    "hand_typed": true,
+    "formula": null
+   },
+   {
+    "row": 35,
+    "description": "TUBO PEAD 3\"",
+    "unit": "m",
+    "total_per_unit": 3.87,
+    "hand_typed": true,
+    "formula": null
+   },
+   {
+    "row": 37,
+    "description": "ARNÉS 4mm² (CABLE+FUSIBLE+PERFORANTE 1STR-16/50MM²) (Positivo + Negativo)",
+    "unit": "und",
+    "total_per_unit": 44,
+    "hand_typed": false,
+    "formula": "=IFERROR(_xlfn.XLOOKUP($E37,'COSTOS REF'!$D:$D,'COSTOS REF'!H:H),0)"
+   },
+   {
+    "row": 40,
+    "description": "CABLE DE ACERO PARA SUSPENSIÓN",
+    "unit": "m",
+    "total_per_unit": 4.300000000000001,
+    "hand_typed": false,
+    "formula": "=IFERROR(_xlfn.XLOOKUP($E40,'COSTOS REF'!$D:$D,'COSTOS REF'!H:H),0)"
+   },
+   {
+    "row": 41,
+    "description": "CONJUNTO MANO FRANCESA + ACCESORIOS PARA FIJACIÓN EN HINCA DE TRACKER",
+    "unit": "und",
+    "total_per_unit": 60,
+    "hand_typed": false,
+    "formula": "=IFERROR(_xlfn.XLOOKUP($E41,'COSTOS REF'!$D:$D,'COSTOS REF'!H:H),0)"
+   },
+   {
+    "row": 42,
+    "description": "CONJUNTO MANO FRANCESA + ACCESORIOS PARA FIJACIÓN EN HINCA MOTOR DE TRACKER",
+    "unit": "und",
+    "total_per_unit": 60,
+    "hand_typed": false,
+    "formula": "=IFERROR(_xlfn.XLOOKUP($E42,'COSTOS REF'!$D:$D,'COSTOS REF'!H:H),0)"
+   },
+   {
+    "row": 43,
+    "description": "HINCA METÁLICA",
+    "unit": "und",
+    "total_per_unit": 123,
+    "hand_typed": false,
+    "formula": "=IFERROR(_xlfn.XLOOKUP($E43,'COSTOS REF'!$D:$D,'COSTOS REF'!H:H),0)"
+   },
+   {
+    "row": 44,
+    "description": "MANO FRANCESA PARA FIJACIÓN EN ESTACA AUXILIAR",
+    "unit": "und",
+    "total_per_unit": 60,
+    "hand_typed": false,
+    "formula": "=IFERROR(_xlfn.XLOOKUP($E44,'COSTOS REF'!$D:$D,'COSTOS REF'!H:H),0)"
+   },
+   {
+    "row": 45,
+    "description": "SOPORTE DE ALUMINIO PARA FIJACIÓN DE MÓDULOS (CONTINUO N1)",
+    "unit": "und",
+    "total_per_unit": 25,
+    "hand_typed": false,
+    "formula": "=IFERROR(_xlfn.XLOOKUP($E45,'COSTOS REF'!$D:$D,'COSTOS REF'!H:H),0)"
+   },
+   {
+    "row": 46,
+    "description": "SOPORTE DE CABLES - 2 CIRCUITOS",
+    "unit": "und",
+    "total_per_unit": 14.75,
+    "hand_typed": false,
+    "formula": "=IFERROR(_xlfn.XLOOKUP($E46,'COSTOS REF'!$D:$D,'COSTOS REF'!H:H),0)"
+   },
+   {
+    "row": 47,
+    "description": "SOPORTE DE CABLES - 4 CIRCUITOS",
+    "unit": "und",
+    "total_per_unit": 17,
+    "hand_typed": false,
+    "formula": "=IFERROR(_xlfn.XLOOKUP($E47,'COSTOS REF'!$D:$D,'COSTOS REF'!H:H),0)"
+   },
+   {
+    "row": 48,
+    "description": "SOPORTE DE CABLES - 6 CIRCUITOS",
+    "unit": "und",
+    "total_per_unit": 18.5,
+    "hand_typed": false,
+    "formula": "=IFERROR(_xlfn.XLOOKUP($E48,'COSTOS REF'!$D:$D,'COSTOS REF'!H:H),0)"
+   },
+   {
+    "row": 49,
+    "description": "SOPORTE DE CABLES - 8 CIRCUITOS",
+    "unit": "und",
+    "total_per_unit": 20,
+    "hand_typed": false,
+    "formula": "=IFERROR(_xlfn.XLOOKUP($E49,'COSTOS REF'!$D:$D,'COSTOS REF'!H:H),0)"
+   },
+   {
+    "row": 50,
+    "description": "SOPORTE DE CABLES - 10 CIRCUITOS",
+    "unit": "und",
+    "total_per_unit": 21.5,
+    "hand_typed": false,
+    "formula": "=IFERROR(_xlfn.XLOOKUP($E50,'COSTOS REF'!$D:$D,'COSTOS REF'!H:H),0)"
+   },
+   {
+    "row": 51,
+    "description": "SOPORTE DE CABLES - 14 CIRCUITOS",
+    "unit": "und",
+    "total_per_unit": 25.5,
+    "hand_typed": false,
+    "formula": "=IFERROR(_xlfn.XLOOKUP($E51,'COSTOS REF'!$D:$D,'COSTOS REF'!H:H),0)"
+   },
+   {
+    "row": 52,
+    "description": "CONDUIT PARA CABLE SOLAR",
+    "unit": "und",
+    "total_per_unit": 19.5,
+    "hand_typed": false,
+    "formula": "=IFERROR(_xlfn.XLOOKUP($E52,'COSTOS REF'!$D:$D,'COSTOS REF'!H:H),0)"
+   },
+   {
+    "row": 53,
+    "description": "CAJA DE FUSIBLES STRING BOX - 12 String",
+    "unit": "und",
+    "total_per_unit": 726.4,
+    "hand_typed": false,
+    "formula": "=IFERROR(_xlfn.XLOOKUP($E53,'COSTOS REF'!$D:$D,'COSTOS REF'!H:H),0)"
+   },
+   {
+    "row": 54,
+    "description": "CAJA DE FUSIBLES STRING BOX - 18 String",
+    "unit": "und",
+    "total_per_unit": 904.6,
+    "hand_typed": false,
+    "formula": "=IFERROR(_xlfn.XLOOKUP($E54,'COSTOS REF'!$D:$D,'COSTOS REF'!H:H),0)"
+   },
+   {
+    "row": 55,
+    "description": "CAJA STRING BOX CON SECCIONAMIENTO (HASTA 18 ENTRADAS)",
+    "unit": "und",
+    "total_per_unit": 1299.6,
+    "hand_typed": false,
+    "formula": "=IFERROR(_xlfn.XLOOKUP($E55,'COSTOS REF'!$D:$D,'COSTOS REF'!H:H),0)"
+   },
+   {
+    "row": 56,
+    "description": "CAJA DE SECCIONAMIENTO",
+    "unit": "und",
+    "total_per_unit": 630,
+    "hand_typed": false,
+    "formula": "=IFERROR(_xlfn.XLOOKUP($E56,'COSTOS REF'!$D:$D,'COSTOS REF'!H:H),0)"
+   },
+   {
+    "row": 57,
+    "description": "FUSIBLE 25A 1500Vdc (STRING, CB)",
+    "unit": "und",
+    "total_per_unit": 0,
+    "hand_typed": false,
+    "formula": "=IFERROR(_xlfn.XLOOKUP($E57,'COSTOS REF'!$D:$D,'COSTOS REF'!H:H),0)"
+   },
+   {
+    "row": 58,
+    "description": "FUSIBLE 500A 1500Vdc (CAJA SECCIONADORA)",
+    "unit": "und",
+    "total_per_unit": 0,
+    "hand_typed": false,
+    "formula": "=IFERROR(_xlfn.XLOOKUP($E58,'COSTOS REF'!$D:$D,'COSTOS REF'!H:H),0)"
+   },
+   {
+    "row": 59,
+    "description": "CONECTOR MC4 N0 (MACHO + HEMBRA)",
+    "unit": "und",
+    "total_per_unit": 0,
+    "hand_typed": false,
+    "formula": "=IFERROR(_xlfn.XLOOKUP($E59,'COSTOS REF'!$D:$D,'COSTOS REF'!H:H),0)"
+   },
+   {
+    "row": 60,
+    "description": "CONECTOR MC4 N1 (MACHO + HEMBRA)",
+    "unit": "und",
+    "total_per_unit": 0,
+    "hand_typed": false,
+    "formula": "=IFERROR(_xlfn.XLOOKUP($E60,'COSTOS REF'!$D:$D,'COSTOS REF'!H:H),0)"
+   },
+   {
+    "row": 63,
+    "description": "APERTURA DE ZANJAS NIVEL 2 N-S (1 CIRCUITO, 0.55m x 1.27m)",
+    "unit": "m",
+    "total_per_unit": 16.0655,
+    "hand_typed": false,
+    "formula": "=IFERROR(_xlfn.XLOOKUP($E63,'COSTOS REF'!$D:$D,'COSTOS REF'!H:H),0)"
+   },
+   {
+    "row": 64,
+    "description": "APERTURA DE ZANJAS NIVEL 2 N-S (2 CIRCUITOS, 1m x 1.27m)",
+    "unit": "m",
+    "total_per_unit": 29.21,
+    "hand_typed": false,
+    "formula": "=IFERROR(_xlfn.XLOOKUP($E64,'COSTOS REF'!$D:$D,'COSTOS REF'!H:H),0)"
+   },
+   {
+    "row": 65,
+    "description": "APERTURA DE ZANJAS (3 CIRCUITOS, 1.4m x 1.27m)",
+    "unit": "m",
+    "total_per_unit": 40.894000000000005,
+    "hand_typed": false,
+    "formula": "=IFERROR(_xlfn.XLOOKUP($E65,'COSTOS REF'!$D:$D,'COSTOS REF'!H:H),0)"
+   },
+   {
+    "row": 66,
+    "description": "APERTURA DE ZANJAS (4 CIRCUITOS,  1.8m x 1.27m)",
+    "unit": "m",
+    "total_per_unit": 52.578,
+    "hand_typed": false,
+    "formula": "=IFERROR(_xlfn.XLOOKUP($E66,'COSTOS REF'!$D:$D,'COSTOS REF'!H:H),0)"
+   },
+   {
+    "row": 67,
+    "description": "APERTURA DE ZANJAS (5 CIRCUITOS,  2.25m x 1.27m)",
+    "unit": "m",
+    "total_per_unit": 65.7225,
+    "hand_typed": false,
+    "formula": "=IFERROR(_xlfn.XLOOKUP($E67,'COSTOS REF'!$D:$D,'COSTOS REF'!H:H),0)"
+   },
+   {
+    "row": 68,
+    "description": "APERTURA DE ZANJAS (6 CIRCUITOS, 2.65m x 1.27m)",
+    "unit": "m",
+    "total_per_unit": 77.4065,
+    "hand_typed": false,
+    "formula": "=IFERROR(_xlfn.XLOOKUP($E68,'COSTOS REF'!$D:$D,'COSTOS REF'!H:H),0)"
+   },
+   {
+    "row": 69,
+    "description": "APERTURA DE ZANJAS (7 CIRCUITOS, 3.05m x 1.27m)",
+    "unit": "m",
+    "total_per_unit": 89.09049999999999,
+    "hand_typed": false,
+    "formula": "=IFERROR(_xlfn.XLOOKUP($E69,'COSTOS REF'!$D:$D,'COSTOS REF'!H:H),0)"
+   },
+   {
+    "row": 70,
+    "description": "APERTURA DE ZANJAS (8 CIRCUITOS, 3.5m x 1.27m)",
+    "unit": "m",
+    "total_per_unit": 102.23500000000001,
+    "hand_typed": false,
+    "formula": "=IFERROR(_xlfn.XLOOKUP($E70,'COSTOS REF'!$D:$D,'COSTOS REF'!H:H),0)"
+   },
+   {
+    "row": 71,
+    "description": "APERTURA DE ZANJAS (9 CIRCUITOS, 3.9m x 1.27m)",
+    "unit": "m",
+    "total_per_unit": 113.919,
+    "hand_typed": false,
+    "formula": "=IFERROR(_xlfn.XLOOKUP($E71,'COSTOS REF'!$D:$D,'COSTOS REF'!H:H),0)"
+   },
+   {
+    "row": 72,
+    "description": "APERTURA DE ZANJAS (10 CIRCUITOS, 4.35m x 1.27m)",
+    "unit": "m",
+    "total_per_unit": 127.06349999999999,
+    "hand_typed": false,
+    "formula": "=IFERROR(_xlfn.XLOOKUP($E72,'COSTOS REF'!$D:$D,'COSTOS REF'!H:H),0)"
+   },
+   {
+    "row": 73,
+    "description": "APERTURA DE ZANJAS (12 CIRCUITOS, 5.15m x 1.27m)",
+    "unit": "m",
+    "total_per_unit": 150.4315,
+    "hand_typed": false,
+    "formula": "=IFERROR(_xlfn.XLOOKUP($E73,'COSTOS REF'!$D:$D,'COSTOS REF'!H:H),0)"
+   }
+  ],
+  "finding": "Cable rows are typed values; non-cable rows look up COSTOS REF column H (Brazil base). Not like-for-like with MX."
+ }
+}

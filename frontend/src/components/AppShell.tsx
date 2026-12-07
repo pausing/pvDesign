@@ -17,6 +17,7 @@ export function AppShell({ module }: { module: AppModule }) {
   const ctx = useProject(id);
   const plantsHref = module === "layout_config" ? "/layout-config" : "/its";
   const groupingActive = location.pathname.endsWith("/grouping");
+  const dcStudyActive = location.pathname.includes("/dc-study");
   const quantitiesActive = location.pathname.endsWith("/quantities");
   const hierarchyActive = location.pathname.endsWith("/hierarchy");
   const assetsActive = location.pathname.endsWith("/assets") && !location.pathname.endsWith("/asset-list");
@@ -149,6 +150,18 @@ export function AppShell({ module }: { module: AppModule }) {
                 }
               >
                 Grouping
+              </NavLink>
+              <NavLink
+                to="dc-study/import"
+                className={() =>
+                  `rounded-md px-3 py-1.5 text-[13px] ${
+                    dcStudyActive
+                      ? "bg-accent-dim text-accent"
+                      : "text-muted hover:bg-raised hover:text-text"
+                  }`
+                }
+              >
+                Estudio DC
               </NavLink>
               <NavLink
                 to="asset-list"
