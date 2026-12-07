@@ -98,8 +98,12 @@ export function symbolMetres(kind: ItsItemKind, settings?: ItsPlacementSettings 
 export function equipmentScreenSize(kind: ItsPlacedItem["kind"], zoom: number, block?: ItsPvBlock): { w: number; h: number } {
   if (block) {
     const metres = symbolMetres(kind, block.placement_settings);
-    const { sx, sy } = blockMetreScale(block);
-    return { w: metres / sx, h: metres / sy };
+    const { sx } = blockMetreScale(block);
+    // Grid cells are anisotropic (width vs length). Size symbols with the E-W
+    // (width) metre scale so CB/SB/ITS stay square and comparable to tracker width.
+    const px = metres / (sx || 1);
+    const aspect = kind === "its" ? 0.7 : 0.85;
+    return { w: px, h: px * aspect };
   }
   const pxW = kind === "its" ? 96 : kind === "sectioning_box" ? 78 : 70;
   const pxH = kind === "its" ? 52 : 40;
