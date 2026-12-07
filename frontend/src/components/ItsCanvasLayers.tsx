@@ -1,6 +1,7 @@
 import type { MouseEvent } from "react";
 import type { ItsPlacedItem, ItsPlacementSettings, ItsPvBlock } from "../types/project";
 import { equipmentScreenSize } from "../lib/geo";
+import { equipmentHitSize } from "../lib/itsPointer";
 import {
   assetAnchor,
   capacityOf,
@@ -218,6 +219,7 @@ export function EquipmentMarks({
         const label = item.kind === "its" ? "ITS" : item.kind === "sectioning_box" ? "SB" : "CB";
         if (geo) {
           const { w, h } = equipmentScreenSize(item.kind, zoom, block);
+          const hit = equipmentHitSize(item.kind, zoom, block);
           const fs = 11 / zoom;
           const rot = item.rotation_deg ?? 0;
           return (
@@ -226,8 +228,10 @@ export function EquipmentMarks({
               transform={`translate(${item.x} ${item.y}) rotate(${rot})`}
               className="cursor-pointer"
               onMouseDown={(e) => onDown(e, item)}
+              onDoubleClick={(e) => onDown(e, item)}
             >
               <g transform="scale(1,-1)">
+                <rect x={-hit.w / 2} y={-hit.h / 2} width={hit.w} height={hit.h} fill="transparent" />
                 <path d={symbolPath(item.kind, w, h)} fill={fill} stroke={stroke} strokeWidth={(picked ? 2 : 1.2) / zoom} />
                 <text x={0} y={-2 / zoom} textAnchor="middle" fill="#e8eaef" fontSize={fs}>
                   {item.name}
@@ -240,6 +244,7 @@ export function EquipmentMarks({
           );
         }
         const { w, h } = equipmentScreenSize(item.kind, zoom, block);
+        const hit = equipmentHitSize(item.kind, zoom, block);
         const ax = assetAnchor(item, block);
         return (
           <g
@@ -247,7 +252,9 @@ export function EquipmentMarks({
             transform={`translate(${ax.x} ${ax.y}) rotate(${item.rotation_deg ?? 0})`}
             className="cursor-pointer"
             onMouseDown={(e) => onDown(e, item)}
+            onDoubleClick={(e) => onDown(e, item)}
           >
+            <rect x={-hit.w / 2} y={-hit.h / 2} width={hit.w} height={hit.h} fill="transparent" />
             <path d={symbolPath(item.kind, w, h)} fill={fill} stroke={stroke} strokeWidth={picked ? 2 : 1} />
             <text x={0} y={-Math.max(2, h * 0.08)} textAnchor="middle" fill="#e8eaef" fontSize={Math.max(3, Math.min(10, h * 0.35))}>
               {item.name}

@@ -186,9 +186,8 @@ export function ItsPlacementPage() {
         <div className="border-b border-line px-4 py-3">
           <h2 className="text-[15px] font-medium">Placement</h2>
           <p className="text-[12px] text-muted">
-            Move assets on the same canvas as Grouping. Rotation 0 = tracker axis N-S, clockwise from north. Click a
-            CB/SB to select its trackers. Magnet snap is per plant. Manual tracker moves are allowed here.
-            Optimize/Distribute still never move trackers.
+            Drag a CB/SB/ITS to move it (grid magnet + undo). Double-click or Alt-click a box to select its trackers —
+            or use Select children. Rotation 0 = tracker axis N-S. Optimize/Distribute still never move trackers.
           </p>
         </div>
         <div className="flex flex-wrap gap-2 border-b border-line px-4 py-2">
@@ -275,7 +274,7 @@ export function ItsPlacementPage() {
                 setMenu(null);
               }}
             >
-              Select children of CB/SB
+              Select children of CB/SB (or double-click / Alt-click)
             </button>
             <button
               className="block w-full px-3 py-1.5 text-left hover:bg-raised"
@@ -395,6 +394,7 @@ export function ItsPlacementPage() {
               <div className="flex flex-wrap gap-1">
                 <Button
                   variant="ghost"
+                  title="Select trackers under this CB/SB (also double-click or Alt-click the box)"
                   onClick={() => {
                     const id = selection[0];
                     const kids = descendantTrackerIds(block, id);
